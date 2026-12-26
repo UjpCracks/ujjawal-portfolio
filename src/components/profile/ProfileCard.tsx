@@ -40,8 +40,12 @@ export function ProfileCard({
   isSyncing = false,
   onRefreshSync,
 }: ProfileCardProps) {
-  const [psOpen, setPsOpen] = useState(false);
-  const [devOpen, setDevOpen] = useState(false);
+  const [psOpen, setPsOpen] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 768 : true
+  );
+  const [devOpen, setDevOpen] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 768 : true
+  );
   const problemSolving = platforms.filter((p) => p.category === 'problem-solving');
   const development = platforms.filter((p) => p.category === 'development');
 
@@ -104,17 +108,23 @@ export function ProfileCard({
             iconClassName="h-3.5 w-3.5"
             className="inline-flex items-center text-zinc-400 transition-colors hover:text-white"
           />
-          <a href={getSafeHref(contact.linkedinUrl)} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="hover:text-white">
-            <Linkedin className="h-3.5 w-3.5" />
-          </a>
-          {contact.xUrl && (
-            <a href={getSafeHref(contact.xUrl)} target="_blank" rel="noopener noreferrer" aria-label="X" className="hover:text-white">
-              <XMark className="h-3 w-3" />
+          <SimpleTooltip content="Message on LinkedIn">
+            <a href={getSafeHref(contact.linkedinUrl)} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="hover:text-white">
+              <Linkedin className="h-3.5 w-3.5" />
             </a>
+          </SimpleTooltip>
+          {contact.xUrl && (
+            <SimpleTooltip content="Message on X (@UjjawalPat68300)">
+              <a href={getSafeHref(contact.xUrl)} target="_blank" rel="noopener noreferrer" aria-label="X" className="hover:text-white">
+                <XMark className="h-3 w-3" />
+              </a>
+            </SimpleTooltip>
           )}
-          <a href={getSafeHref(contact.githubUrl)} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="hover:text-white">
-            <Github className="h-3.5 w-3.5" />
-          </a>
+          <SimpleTooltip content="GitHub">
+            <a href={getSafeHref(contact.githubUrl)} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="hover:text-white">
+              <Github className="h-3.5 w-3.5" />
+            </a>
+          </SimpleTooltip>
           <SimpleTooltip content="Resume">
             <a
               href={getSafeHref('https://drive.google.com/file/d/1ap6kQhug8IfD57ZGls3R6TZpB_btqxMF/view?usp=sharing')}
@@ -158,23 +168,22 @@ export function ProfileCard({
         <p className="text-[11px] leading-relaxed text-zinc-400">{profile.about}</p>
       </div>
 
-      {/* Problem Solving Stats — collapsible on phone, always open on desktop */}
+      {/* Problem Solving Stats — collapsible */}
       <div className="space-y-1">
         <button
           type="button"
           onClick={() => setPsOpen((prev) => !prev)}
           aria-expanded={psOpen}
-          className="flex w-full items-center justify-between rounded-md bg-[#252525] px-2.5 py-1.5 text-[11px] font-semibold text-zinc-100 md:pointer-events-none"
+          className="flex w-full cursor-pointer items-center justify-between rounded-md bg-[#252525] px-2.5 py-1.5 text-[11px] font-semibold text-zinc-100 transition-colors hover:bg-[#2c2c2c]"
         >
           <span>Problem Solving Stats</span>
-          <ChevronUp className="hidden h-3 w-3 text-zinc-400 md:block" />
           {psOpen ? (
-            <ChevronUp className="h-3 w-3 text-zinc-400 md:hidden" />
+            <ChevronUp className="h-3 w-3 text-zinc-400" />
           ) : (
-            <ChevronDown className="h-3 w-3 text-zinc-400 md:hidden" />
+            <ChevronDown className="h-3 w-3 text-zinc-400" />
           )}
         </button>
-        <div className={`${psOpen ? 'block' : 'hidden'} ml-3 divide-y divide-white/6 pl-1 pr-1 md:block`}>
+        <div className={`${psOpen ? 'block' : 'hidden'} ml-3 divide-y divide-white/6 pl-1 pr-1`}>
           {problemSolving.map((p) => (
             <div key={p.id} className="flex items-center justify-between gap-2 py-2 text-[11px]">
               <div className="flex min-w-0 items-center gap-2.5">
@@ -198,23 +207,22 @@ export function ProfileCard({
         </div>
       </div>
 
-      {/* Development Stats — collapsible on phone, always open on desktop */}
+      {/* Development Stats — collapsible */}
       <div className="space-y-1">
         <button
           type="button"
           onClick={() => setDevOpen((prev) => !prev)}
           aria-expanded={devOpen}
-          className="flex w-full items-center justify-between rounded-md bg-[#252525] px-2.5 py-1.5 text-[11px] font-semibold text-zinc-100 md:pointer-events-none"
+          className="flex w-full cursor-pointer items-center justify-between rounded-md bg-[#252525] px-2.5 py-1.5 text-[11px] font-semibold text-zinc-100 transition-colors hover:bg-[#2c2c2c]"
         >
           <span>Development Stats</span>
-          <ChevronUp className="hidden h-3 w-3 text-zinc-400 md:block" />
           {devOpen ? (
-            <ChevronUp className="h-3 w-3 text-zinc-400 md:hidden" />
+            <ChevronUp className="h-3 w-3 text-zinc-400" />
           ) : (
-            <ChevronDown className="h-3 w-3 text-zinc-400 md:hidden" />
+            <ChevronDown className="h-3 w-3 text-zinc-400" />
           )}
         </button>
-        <div className={`${devOpen ? 'block' : 'hidden'} ml-3 divide-y divide-white/6 pl-1 pr-1 md:block`}>
+        <div className={`${devOpen ? 'block' : 'hidden'} ml-3 divide-y divide-white/6 pl-1 pr-1`}>
           {development.map((p) => (
             <div key={p.id} className="flex items-center justify-between gap-2 py-2 text-[11px]">
               <div className="flex min-w-0 items-center gap-2.5">
