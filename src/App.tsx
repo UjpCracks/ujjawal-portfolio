@@ -65,6 +65,30 @@ export default function App() {
   const [snapshot, setSnapshot] = useState<LiveSnapshot | null>(() => readCachedSnapshot());
   const [isSyncing, setIsSyncing] = useState(false);
   const [syncError, setSyncError] = useState<string | null>(null);
+  const [selectedCertIdsState, setSelectedCertIdsState] = useState<string[] | null>(() => {
+    try {
+      const raw = window.localStorage.getItem('ujjawal_portfolio_selected_certs_v1');
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : null;
+    } catch {
+      return null;
+    }
+  });
+  const [featuredCertId, setFeaturedCertId] = useState<string | null>(() => {
+    try {
+      return window.localStorage.getItem('ujjawal_portfolio_featured_cert_v1');
+    } catch {
+      return null;
+    }
+  });
+  const [featuredProjectId, setFeaturedProjectId] = useState<string | null>(() => {
+    try {
+      return window.localStorage.getItem('ujjawal_portfolio_featured_project_v1');
+    } catch {
+      return null;
+    }
+  });
 
   // Always land at the Hero section (top of page) on fresh open or reload
   useEffect(() => {
@@ -319,6 +343,48 @@ export default function App() {
     (leetcodeStats.contestsAttended ?? 0) +
     codeforcesStats.contestsAttended;
   const syncStatusLabel = formatSyncLabel(snapshot, isSyncing);
+
+  const selectedCertIds = useMemo(() => {
+    if (selectedCertIdsState !== null) return new Set(selectedCertIdsState);
+    return new Set(credlyCredentials.filter((c) => c.isRecent).map((c) => c.id));
+  }, [selectedCertIdsState, credlyCredentials]);
+
+  const selectedCredentials = useMemo(
+    () => credlyCredentials.filter((c) => selectedCertIds.has(c.id)),
+    [credlyCredentials, selectedCertIds]
+  );
+
+  const handleToggleSelectCert = (id: string) => {
+    const base =
+      selectedCertIdsState !== null
+        ? selectedCertIdsState
+        : credlyCredentials.filter((c) => c.isRecent).map((c) => c.id);
+    const next = base.includes(id) ? base.filter((x) => x !== id) : [...base, id];
+    setSelectedCertIdsState(next);
+    try {
+      window.localStorage.setItem('ujjawal_portfolio_selected_certs_v1', JSON.stringify(next));
+    } catch {
+      // Ignore storage quota / private browsing restrictions
+    }
+  };
+
+  const handleFeatureCert = (id: string) => {
+    setFeaturedCertId(id);
+    try {
+      window.localStorage.setItem('ujjawal_portfolio_featured_cert_v1', id);
+    } catch {
+      // Ignore storage quota / private browsing restrictions
+    }
+  };
+
+  const handleFeatureProject = (id: string) => {
+    setFeaturedProjectId(id);
+    try {
+      window.localStorage.setItem('ujjawal_portfolio_featured_project_v1', id);
+    } catch {
+      // Ignore storage quota / private browsing restrictions
+    }
+  };
 
   // Single reliable scroll listener controlling both top navbar and sidebar visibility
   // (avoids IntersectionObserver missing heroWrapRef during AnimatePresence exits).
@@ -646,6 +712,8 @@ export default function App() {
                       <FeaturedRow
                         certificates={credlyCredentials}
                         projects={projects}
+                        featuredCertId={featuredCertId}
+                        featuredProjectId={featuredProjectId}
                         onViewAllCertificates={() => handleSelectSection('certifications')}
                         onViewAllProjects={() => handleSelectSection('projects')}
                       />
@@ -695,16 +763,29 @@ export default function App() {
 
             {activeView === 'certifications' && (
               <CertificationsPreviewSection
-                credentials={credlyCredentials}
+                credentials={selectedCredentials}
+                totalCredlyCount={credlyCredentials.length}
+                featuredCertId={featuredCertId}
+                onFeatureCert={handleFeatureCert}
                 onViewAll={() => handleSelectSection('credly')}
               />
             )}
 
             {activeView === 'credly' && (
-              <CredlySection credentials={credlyCredentials} />
+              <CredlySection
+                credentials={credlyCredentials}
+                selectedCertIds={selectedCertIds}
+                onToggleSelectCert={handleToggleSelectCert}
+              />
             )}
 
-            {activeView === 'projects' && <ProjectsSection projects={projects} />}
+            {activeView === 'projects' && (
+              <ProjectsSection
+                projects={projects}
+                featuredProjectId={featuredProjectId}
+                onFeatureProject={handleFeatureProject}
+              />
+            )}
 
             {activeView === 'help' && <HelpSection />}
           </motion.main>

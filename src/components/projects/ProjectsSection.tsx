@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ExternalLink, FolderGit2, Github } from 'lucide-react';
+import { ExternalLink, FolderGit2, Github, Star } from 'lucide-react';
 import { getSafeHref } from '../../core/utils/security';
 import { DemoDataPill } from '../ui/Primitives';
 import type { ProjectItem } from '../../core/types';
@@ -27,7 +27,15 @@ function ProjectCardPreview({ project }: { project: ProjectItem }) {
   );
 }
 
-export function ProjectsSection({ projects }: { projects: ProjectItem[] }) {
+export function ProjectsSection({
+  projects,
+  featuredProjectId,
+  onFeatureProject,
+}: {
+  projects: ProjectItem[];
+  featuredProjectId: string | null;
+  onFeatureProject: (id: string) => void;
+}) {
   return (
     <section id="projects" className="scroll-mt-20 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -74,27 +82,53 @@ export function ProjectsSection({ projects }: { projects: ProjectItem[] }) {
               </div>
             </div>
 
-            <div className="flex items-center gap-4 border-t border-white/6 px-4 py-3 text-xs">
-              <a
-                href={getSafeHref(project.repoUrl)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-zinc-300 transition-colors hover:text-white"
-              >
-                <Github className="h-3.5 w-3.5" />
-                Repository
-              </a>
-              {project.liveUrl && (
+            <div className="flex items-center justify-between gap-4 border-t border-white/6 px-4 py-3 text-xs">
+              <div className="flex items-center gap-4">
                 <a
-                  href={getSafeHref(project.liveUrl)}
+                  href={getSafeHref(project.repoUrl)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-[#3b82f6] hover:underline"
+                  className="inline-flex items-center gap-1.5 text-zinc-300 transition-colors hover:text-white"
                 >
-                  Live
-                  <ExternalLink className="h-3 w-3" />
+                  <Github className="h-3.5 w-3.5" />
+                  Repository
                 </a>
-              )}
+                {project.liveUrl && (
+                  <a
+                    href={getSafeHref(project.liveUrl)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-[#3b82f6] hover:underline"
+                  >
+                    Live
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => onFeatureProject(project.id)}
+                aria-label={
+                  featuredProjectId === project.id
+                    ? `Featured project: ${project.name}`
+                    : `Feature ${project.name} on dashboard`
+                }
+                aria-pressed={featuredProjectId === project.id}
+                title={
+                  featuredProjectId === project.id
+                    ? 'Featured on dashboard'
+                    : 'Show in Featured Project'
+                }
+                className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-white/5"
+              >
+                <Star
+                  className={`h-4 w-4 transition-all duration-200 ${
+                    featuredProjectId === project.id
+                      ? 'fill-white text-white'
+                      : 'text-white/25 hover:text-white/70'
+                  }`}
+                />
+              </button>
             </div>
           </article>
         ))}

@@ -1,18 +1,22 @@
 import { useState } from 'react';
-import { Award, BadgeCheck, ExternalLink } from 'lucide-react';
+import { Award, BadgeCheck, Check, ExternalLink, Star } from 'lucide-react';
 import { getSafeHref } from '../../core/utils/security';
 import { DemoDataPill } from '../ui/Primitives';
 import type { CredlyCredential } from '../../core/types';
 
 export function CertificationsPreviewSection({
   credentials,
+  totalCredlyCount,
+  featuredCertId,
+  onFeatureCert,
   onViewAll,
 }: {
   credentials: CredlyCredential[];
+  totalCredlyCount: number;
+  featuredCertId: string | null;
+  onFeatureCert: (id: string) => void;
   onViewAll: () => void;
 }) {
-  const recent = credentials.filter((c) => c.isRecent).slice(0, 2);
-
   return (
     <section id="certifications" className="scroll-mt-20 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -22,31 +26,84 @@ export function CertificationsPreviewSection({
             Recent Certifications
           </h3>
           <p className="text-xs text-zinc-500">
-            Professional credentials preview — separate from coding-platform badges.
+            Showing certificates selected from Credly Credentials. Click a star to feature it on the dashboard.
           </p>
         </div>
         <div className="flex items-center gap-2.5">
-          <DemoDataPill text="PLACEHOLDER" />
+          <DemoDataPill text="SELECTED" />
           <button
             type="button"
             onClick={onViewAll}
             className="rounded-lg border border-white/12 bg-[#181818] px-3 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:border-white/25 hover:text-white"
           >
-            View All ({credentials.length})
+            View All ({totalCredlyCount})
           </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {recent.map((cred) => (
-          <CredentialCard key={cred.id} credential={cred} />
-        ))}
-      </div>
+      {credentials.length > 0 ? (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {credentials.map((cred) => (
+            <CredentialCard
+              key={cred.id}
+              credential={cred}
+              action={
+                <button
+                  type="button"
+                  onClick={() => onFeatureCert(cred.id)}
+                  aria-label={
+                    featuredCertId === cred.id
+                      ? `Featured certificate: ${cred.title}`
+                      : `Feature ${cred.title} on dashboard`
+                  }
+                  aria-pressed={featuredCertId === cred.id}
+                  title={
+                    featuredCertId === cred.id
+                      ? 'Featured on dashboard'
+                      : 'Show in Featured Certificate'
+                  }
+                  className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-white/5"
+                >
+                  <Star
+                    className={`h-4 w-4 transition-all duration-200 ${
+                      featuredCertId === cred.id
+                        ? 'fill-white text-white'
+                        : 'text-white/25 hover:text-white/70'
+                    }`}
+                  />
+                </button>
+              }
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="dashboard-card flex flex-col items-center justify-center gap-2 p-8 text-center">
+          <p className="text-sm font-medium text-zinc-300">No certificates selected yet</p>
+          <p className="text-xs text-zinc-500">
+            Open Credly Credentials and click the circle on any card to display it here.
+          </p>
+          <button
+            type="button"
+            onClick={onViewAll}
+            className="mt-2 rounded-lg border border-white/12 bg-[#181818] px-3 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:border-white/25 hover:text-white"
+          >
+            Go to Credly Credentials
+          </button>
+        </div>
+      )}
     </section>
   );
 }
 
-export function CredlySection({ credentials }: { credentials: CredlyCredential[] }) {
+export function CredlySection({
+  credentials,
+  selectedCertIds,
+  onToggleSelectCert,
+}: {
+  credentials: CredlyCredential[];
+  selectedCertIds: Set<string>;
+  onToggleSelectCert: (id: string) => void;
+}) {
   const [showAll, setShowAll] = useState(true);
   const displayed = showAll ? credentials : credentials.slice(0, 2);
 
@@ -59,7 +116,7 @@ export function CredlySection({ credentials }: { credentials: CredlyCredential[]
             Credly Credentials
           </h3>
           <p className="text-xs text-zinc-500">
-            Primary source for verified professional credentials once your public Credly URL is connected.
+            Click the circle on a card to show it in the Certifications section.
           </p>
         </div>
         <button
@@ -72,35 +129,67 @@ export function CredlySection({ credentials }: { credentials: CredlyCredential[]
       </div>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        {displayed.map((cred) => (
-          <CredentialCard key={cred.id} credential={cred} />
-        ))}
+        {displayed.map((cred) => {
+          const isSelected = selectedCertIds.has(cred.id);
+          return (
+            <CredentialCard
+              key={cred.id}
+              credential={cred}
+              action={
+                <button
+                  type="button"
+                  onClick={() => onToggleSelectCert(cred.id)}
+                  aria-label={
+                    isSelected
+                      ? `Remove ${cred.title} from Certifications`
+                      : `Show ${cred.title} in Certifications`
+                  }
+                  aria-pressed={isSelected}
+                  title={isSelected ? 'Shown in Certifications' : 'Add to Certifications'}
+                  className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-all duration-200 ${
+                    isSelected
+                      ? 'border-[#22c55e] bg-[#22c55e]/15 text-[#22c55e]'
+                      : 'border-white/25 bg-transparent text-transparent hover:border-white/60'
+                  }`}
+                >
+                  {isSelected && <Check className="h-3 w-3 stroke-[2.75]" />}
+                </button>
+              }
+            />
+          );
+        })}
       </div>
     </section>
   );
 }
 
-function CredentialCard({ credential }: { credential: CredlyCredential }) {
+function CredentialCard({
+  credential,
+  action,
+}: {
+  credential: CredlyCredential;
+  action?: React.ReactNode;
+}) {
   return (
     <article className="dashboard-card flex flex-col justify-between p-4">
       <div>
-      <div className="mb-3 flex items-center justify-between gap-2">
-        {credential.imageUrl ? (
-          <img
-            src={credential.imageUrl}
-            alt={credential.title}
-            className="h-12 w-12 rounded-lg bg-[#161616] object-contain p-1"
-            loading="lazy"
-          />
-        ) : (
-          <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/12 bg-[#161616] font-mono-num text-xs font-bold text-[#22c55e]">
-            {credential.badgeCode}
+        <div className="mb-3 flex items-center justify-between gap-2">
+          {credential.imageUrl ? (
+            <img
+              src={credential.imageUrl}
+              alt={credential.title}
+              className="h-12 w-12 rounded-lg bg-[#161616] object-contain p-1"
+              loading="lazy"
+            />
+          ) : (
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/12 bg-[#161616] font-mono-num text-xs font-bold text-[#22c55e]">
+              {credential.badgeCode}
+            </span>
+          )}
+          <span className="font-mono-num text-[10px] text-zinc-500">
+            {credential.issueDate}
           </span>
-        )}
-        <span className="font-mono-num text-[10px] text-zinc-500">
-          {credential.issueDate}
-        </span>
-      </div>
+        </div>
         <h4 className="text-sm font-semibold text-zinc-100">{credential.title}</h4>
         <p className="mt-1 text-xs text-zinc-400">{credential.issuer}</p>
         {credential.credentialId && (
@@ -115,25 +204,28 @@ function CredentialCard({ credential }: { credential: CredlyCredential }) {
         )}
       </div>
 
-      <div className="mt-4 flex items-center gap-3 border-t border-white/6 pt-3 text-[11px]">
-        <a
-          href={getSafeHref(credential.verificationUrl)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 font-medium text-[#3b82f6] hover:underline"
-        >
-          Verify
-          <ExternalLink className="h-3 w-3" />
-        </a>
-        <a
-          href={getSafeHref(credential.credlyUrl)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 text-zinc-400 hover:text-white"
-        >
-          Credly Link
-          <ExternalLink className="h-3 w-3" />
-        </a>
+      <div className="mt-4 flex items-center justify-between gap-3 border-t border-white/6 pt-3 text-[11px]">
+        <div className="flex items-center gap-3">
+          <a
+            href={getSafeHref(credential.verificationUrl)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 font-medium text-[#3b82f6] hover:underline"
+          >
+            Verify
+            <ExternalLink className="h-3 w-3" />
+          </a>
+          <a
+            href={getSafeHref(credential.credlyUrl)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-zinc-400 hover:text-white"
+          >
+            Credly Link
+            <ExternalLink className="h-3 w-3" />
+          </a>
+        </div>
+        {action}
       </div>
     </article>
   );
