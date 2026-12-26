@@ -1,0 +1,1067 @@
+{
+  "fetchedAt": "2026-12-26T06:34:57.217Z",
+  "sources": {
+    "github": true,
+    "leetcode": true,
+    "geeksforgeeks": true,
+    "hackerrank": true,
+    "codechef": true,
+    "credly": true,
+    "codeforces": true
+  },
+  "github": {
+    "publicRepos": 5,
+    "followers": 2,
+    "stars": 2,
+    "publicContributions": 0,
+    "topLanguages": [
+      {
+        "name": "HTML",
+        "share": 75
+      },
+      {
+        "name": "Jupyter Notebook",
+        "share": 25
+      }
+    ],
+    "recentActivity": [
+      {
+        "repo": "Fake_news_detection",
+        "summary": "The project is inspired by the increasing spread of misinformation online and the need for automated systems that can help users quickly assess the credibility of news content.",
+        "date": "Sept 2026"
+      },
+      {
+        "repo": "Regenre",
+        "summary": "Re:Genre is an AI-powered movie recommendation system that suggests films based on similarity using content-based filtering. It provides a clean, modern UI and dynamically fetches movie posters using OMDb",
+        "date": "Sept 2026"
+      },
+      {
+        "repo": "ner_landslide",
+        "summary": "Updated repository",
+        "date": "Aug 2026"
+      }
+    ]
+  },
+  "projects": [
+    {
+      "id": "gh-1220912198",
+      "name": "Fake_news_detection",
+      "description": "The project is inspired by the increasing spread of misinformation online and the need for automated systems that can help users quickly assess the credibility of news content.",
+      "technologies": [
+        "Jupyter Notebook"
+      ],
+      "status": "Active",
+      "repoUrl": "https://github.com/UjpCracks/Fake_news_detection",
+      "screenshotLabel": "FAKE_NEWS_DETECTION • GITHUB",
+      "stars": 1
+    },
+    {
+      "id": "gh-1203466072",
+      "name": "Regenre",
+      "description": "Re:Genre is an AI-powered movie recommendation system that suggests films based on similarity using content-based filtering. It provides a clean, modern UI and dynamically fetches movie posters using OMDb",
+      "technologies": [
+        "HTML"
+      ],
+      "status": "Active",
+      "repoUrl": "https://github.com/UjpCracks/Regenre",
+      "liveUrl": "https://regenre.vercel.app/",
+      "screenshotLabel": "REGENRE • GITHUB",
+      "stars": 1
+    },
+    {
+      "id": "gh-1351887216",
+      "name": "ner_landslide",
+      "description": "Public repository by @UjpCracks.",
+      "technologies": [
+        "HTML"
+      ],
+      "status": "Active",
+      "repoUrl": "https://github.com/UjpCracks/ner_landslide",
+      "liveUrl": "https://ner-landslide-rust.vercel.app/",
+      "screenshotLabel": "NER_LANDSLIDE • GITHUB",
+      "stars": 0
+    },
+    {
+      "id": "gh-1335352376",
+      "name": "Kashi_a-quiet-listening-room",
+      "description": "Kashi — A Quiet Listening Room  Kashi is a minimalist, immersive music player inspired by the timeless atmosphere of Varanasi. Instead of streaming music from a server, it lets users select a local music folder and listen to their own collection directly in the browser.",
+      "technologies": [
+        "HTML"
+      ],
+      "status": "Active",
+      "repoUrl": "https://github.com/UjpCracks/Kashi_a-quiet-listening-room",
+      "liveUrl": "https://kashi-a-quiet-listening-room.vercel.app/",
+      "screenshotLabel": "KASHI_A-QUIET-LISTEN • GITHUB",
+      "stars": 0
+    }
+  ],
+  "leetcode": {
+    "solved": 35,
+    "easy": 32,
+    "easyTotal": 982,
+    "medium": 3,
+    "mediumTotal": 2166,
+    "hard": 0,
+    "hardTotal": 1004,
+    "contestRating": 0,
+    "contestsAttended": 0,
+    "contestSolved": 0,
+    "globalRanking": 3652456,
+    "badgesCount": 0,
+    "annualSubmissions": 77
+  },
+  "topics": [
+    {
+      "topic": "Math",
+      "count": 23
+    },
+    {
+      "topic": "Array",
+      "count": 17
+    },
+    {
+      "topic": "Sorting",
+      "count": 6
+    },
+    {
+      "topic": "Hash Table",
+      "count": 6
+    },
+    {
+      "topic": "Simulation",
+      "count": 4
+    },
+    {
+      "topic": "Bit Manipulation",
+      "count": 4
+    },
+    {
+      "topic": "Greedy",
+      "count": 3
+    },
+    {
+      "topic": "String",
+      "count": 2
+    },
+    {
+      "topic": "Two Pointers",
+      "count": 2
+    },
+    {
+      "topic": "Recursion",
+      "count": 2
+    },
+    {
+      "topic": "Binary Search",
+      "count": 1
+    },
+    {
+      "topic": "Divide and Conquer",
+      "count": 1
+    }
+  ],
+  "geeksforgeeks": {
+    "solved": 30,
+    "codingScore": 42,
+    "basic": 18,
+    "easy": 12,
+    "medium": 0,
+    "hard": 0,
+    "basicTotal": 466,
+    "easyTotal": 1041,
+    "mediumTotal": 1174,
+    "hardTotal": 240,
+    "instituteRank": 525,
+    "badgesCount": 0
+  },
+  "hackerrank": {
+    "solved": 17,
+    "skills": [
+      "C++",
+      "Python",
+      "Sql"
+    ],
+    "badgesCount": 3,
+    "certificatesCount": 0
+  },
+  "codechef": {
+    "rating": 763,
+    "maxRating": 763,
+    "stars": 1,
+    "contestsAttended": 1,
+    "globalRank": 189141,
+    "problemsSolved": 11,
+    "latestContest": {
+      "name": "Latest Rated Contest",
+      "date": "",
+      "rank": 189141,
+      "rating": 763
+    },
+    "ratingHistory": [
+      {
+        "label": "Now",
+        "rating": 763,
+        "date": "Current"
+      }
+    ]
+  },
+  "codeforces": {
+    "rating": 0,
+    "maxRating": 0,
+    "rank": "Unrated",
+    "contestsAttended": 0,
+    "problemsSolved": 0,
+    "contestSolved": 0
+  },
+  "badges": [
+    {
+      "id": "hr-cpp",
+      "title": "C++",
+      "platform": "hackerrank",
+      "imageLabel": "CPP",
+      "subtitle": "1★ • 3 solved",
+      "stars": 1,
+      "solved": 3,
+      "sourceUrl": "https://www.hackerrank.com/profile/patelujjawal98"
+    },
+    {
+      "id": "hr-python",
+      "title": "Python",
+      "platform": "hackerrank",
+      "imageLabel": "Python",
+      "subtitle": "1★ • 6 solved",
+      "stars": 1,
+      "solved": 6,
+      "sourceUrl": "https://www.hackerrank.com/profile/patelujjawal98"
+    },
+    {
+      "id": "hr-sql",
+      "title": "Sql",
+      "platform": "hackerrank",
+      "imageLabel": "Sql",
+      "subtitle": "1★ • 8 solved",
+      "stars": 1,
+      "solved": 8,
+      "sourceUrl": "https://www.hackerrank.com/profile/patelujjawal98"
+    }
+  ],
+  "credentials": [
+    {
+      "id": "credly-878c6e51-3642-4b9f-9353-a8dab6b2bbf8",
+      "title": "Data Fundamentals",
+      "issuer": "IBM SkillsBuild",
+      "issueDate": "Dec 2026",
+      "expirationDate": null,
+      "credentialId": "878c6e51-3642-4b9f-9353-a8dab6b2bbf8",
+      "verificationUrl": "https://www.credly.com/badges/878c6e51-3642-4b9f-9353-a8dab6b2bbf8/public_url",
+      "credlyUrl": "https://www.credly.com/users/ujjawal-patel.dfc86c92",
+      "badgeCode": "DF",
+      "imageUrl": "https://images.credly.com/images/edaf0f19-2df0-4759-8871-7b1b44687f53/image.png",
+      "isRecent": true
+    },
+    {
+      "id": "credly-5b709085-35a5-44b1-ac5a-46fce9e1d82e",
+      "title": "Generative AI Essentials: Using LLMs to Work with Data",
+      "issuer": "IBM SkillsBuild",
+      "issueDate": "Dec 2026",
+      "expirationDate": null,
+      "credentialId": "5b709085-35a5-44b1-ac5a-46fce9e1d82e",
+      "verificationUrl": "https://www.credly.com/badges/5b709085-35a5-44b1-ac5a-46fce9e1d82e/public_url",
+      "credlyUrl": "https://www.credly.com/users/ujjawal-patel.dfc86c92",
+      "badgeCode": "GA",
+      "imageUrl": "https://images.credly.com/images/f3f8fc51-e8e4-4b1e-b9a9-44100cf3c465/Generative_20AI_20Essentials_20Using_20LLMs_20to_20Work_20with_20Data.png",
+      "isRecent": true
+    },
+    {
+      "id": "credly-4c82141f-65ca-4068-a8a6-23465ca1eb88",
+      "title": "Generative AI in Action",
+      "issuer": "IBM SkillsBuild",
+      "issueDate": "Dec 2026",
+      "expirationDate": null,
+      "credentialId": "4c82141f-65ca-4068-a8a6-23465ca1eb88",
+      "verificationUrl": "https://www.credly.com/badges/4c82141f-65ca-4068-a8a6-23465ca1eb88/public_url",
+      "credlyUrl": "https://www.credly.com/users/ujjawal-patel.dfc86c92",
+      "badgeCode": "GA",
+      "imageUrl": "https://images.credly.com/images/8d1fe454-ecd2-40c1-b79f-b97ad326f8ea/Generative_20AI_20in_20action.png",
+      "isRecent": true
+    },
+    {
+      "id": "credly-c9180297-77ad-43dd-a6b7-6978ee9a6df3",
+      "title": "AWS Academy Graduate - Machine Learning for Natural Language Processing - Training Badge",
+      "issuer": "Amazon Web Services Training and Certification",
+      "issueDate": "Dec 2026",
+      "expirationDate": null,
+      "credentialId": "c9180297-77ad-43dd-a6b7-6978ee9a6df3",
+      "verificationUrl": "https://www.credly.com/badges/c9180297-77ad-43dd-a6b7-6978ee9a6df3/public_url",
+      "credlyUrl": "https://www.credly.com/users/ujjawal-patel.dfc86c92",
+      "badgeCode": "AA",
+      "imageUrl": "https://images.credly.com/images/683b2e3c-0d28-42a2-ab84-7203a209f9d0/blob",
+      "isRecent": true
+    },
+    {
+      "id": "credly-c7e0acb4-fc59-450b-a97d-014b9afceb1f",
+      "title": "AWS Academy Graduate - Machine Learning Foundations - Training Badge",
+      "issuer": "Amazon Web Services Training and Certification",
+      "issueDate": "Jul 2026",
+      "expirationDate": null,
+      "credentialId": "c7e0acb4-fc59-450b-a97d-014b9afceb1f",
+      "verificationUrl": "https://www.credly.com/badges/c7e0acb4-fc59-450b-a97d-014b9afceb1f/public_url",
+      "credlyUrl": "https://www.credly.com/users/ujjawal-patel.dfc86c92",
+      "badgeCode": "AA",
+      "imageUrl": "https://images.credly.com/images/727c2754-d727-4e27-a1aa-3de2425ce239/blob",
+      "isRecent": false
+    },
+    {
+      "id": "credly-2cc825ff-e53a-4f02-b06d-e232c315ee01",
+      "title": "Data Analytics Essentials",
+      "issuer": "Cisco",
+      "issueDate": "Jun 2026",
+      "expirationDate": null,
+      "credentialId": "2cc825ff-e53a-4f02-b06d-e232c315ee01",
+      "verificationUrl": "https://www.credly.com/badges/2cc825ff-e53a-4f02-b06d-e232c315ee01/public_url",
+      "credlyUrl": "https://www.credly.com/users/ujjawal-patel.dfc86c92",
+      "badgeCode": "DA",
+      "imageUrl": "https://images.credly.com/images/1fdfeaeb-e61c-4450-bdfe-a07bd4e715df/image.png",
+      "isRecent": false
+    },
+    {
+      "id": "credly-dcd45297-accd-4e65-899c-e74b0455a54d",
+      "title": "Introduction to Modern AI",
+      "issuer": "Cisco",
+      "issueDate": "Jun 2026",
+      "expirationDate": null,
+      "credentialId": "dcd45297-accd-4e65-899c-e74b0455a54d",
+      "verificationUrl": "https://www.credly.com/badges/dcd45297-accd-4e65-899c-e74b0455a54d/public_url",
+      "credlyUrl": "https://www.credly.com/users/ujjawal-patel.dfc86c92",
+      "badgeCode": "IT",
+      "imageUrl": "https://images.credly.com/images/e2d12302-10f9-40d4-8ff1-066a7008b61d/blob",
+      "isRecent": false
+    },
+    {
+      "id": "credly-62cb4582-85da-4756-8581-fdc44f8209a0",
+      "title": "Find Insights with AI",
+      "issuer": "Cisco",
+      "issueDate": "Jun 2026",
+      "expirationDate": null,
+      "credentialId": "62cb4582-85da-4756-8581-fdc44f8209a0",
+      "verificationUrl": "https://www.credly.com/badges/62cb4582-85da-4756-8581-fdc44f8209a0/public_url",
+      "credlyUrl": "https://www.credly.com/users/ujjawal-patel.dfc86c92",
+      "badgeCode": "FI",
+      "imageUrl": "https://images.credly.com/images/5ba48a47-11b2-452f-a641-5184ba2f6a67/blob",
+      "isRecent": false
+    },
+    {
+      "id": "credly-0772136d-da11-41a2-8ecf-825b8e597867",
+      "title": "Introduction to Data Science",
+      "issuer": "Cisco",
+      "issueDate": "Jun 2026",
+      "expirationDate": null,
+      "credentialId": "0772136d-da11-41a2-8ecf-825b8e597867",
+      "verificationUrl": "https://www.credly.com/badges/0772136d-da11-41a2-8ecf-825b8e597867/public_url",
+      "credlyUrl": "https://www.credly.com/users/ujjawal-patel.dfc86c92",
+      "badgeCode": "IT",
+      "imageUrl": "https://images.credly.com/images/b38a42e0-dc58-4ce2-b6c0-28d978e8aaad/image.png",
+      "isRecent": false
+    },
+    {
+      "id": "credly-0140ae86-6225-45e1-a715-3770379c4b0c",
+      "title": "Python Essentials 2",
+      "issuer": "Cisco",
+      "issueDate": "Apr 2026",
+      "expirationDate": null,
+      "credentialId": "0140ae86-6225-45e1-a715-3770379c4b0c",
+      "verificationUrl": "https://www.credly.com/badges/0140ae86-6225-45e1-a715-3770379c4b0c/public_url",
+      "credlyUrl": "https://www.credly.com/users/ujjawal-patel.dfc86c92",
+      "badgeCode": "PE",
+      "imageUrl": "https://images.credly.com/images/3f802526-7274-4230-91ab-f6d1a35340e6/image.png",
+      "isRecent": false
+    },
+    {
+      "id": "credly-57a397d5-696b-42bd-8d80-e4526ed81d0c",
+      "title": "Python Essentials 1",
+      "issuer": "Cisco",
+      "issueDate": "Dec 2025",
+      "expirationDate": null,
+      "credentialId": "57a397d5-696b-42bd-8d80-e4526ed81d0c",
+      "verificationUrl": "https://www.credly.com/badges/57a397d5-696b-42bd-8d80-e4526ed81d0c/public_url",
+      "credlyUrl": "https://www.credly.com/users/ujjawal-patel.dfc86c92",
+      "badgeCode": "PE",
+      "imageUrl": "https://images.credly.com/images/68c0b94d-f6ac-40b1-a0e0-921439eb092e/image.png",
+      "isRecent": false
+    },
+    {
+      "id": "credly-77a316f0-b412-4a68-82d6-d6908717d63b",
+      "title": "Introduction to Red Hat OpenShift Applications (DO101 - RHA) - Ver. 4.6",
+      "issuer": "Red Hat",
+      "issueDate": "Nov 2025",
+      "expirationDate": null,
+      "credentialId": "77a316f0-b412-4a68-82d6-d6908717d63b",
+      "verificationUrl": "https://www.credly.com/badges/77a316f0-b412-4a68-82d6-d6908717d63b/public_url",
+      "credlyUrl": "https://www.credly.com/users/ujjawal-patel.dfc86c92",
+      "badgeCode": "IT",
+      "imageUrl": "https://images.credly.com/images/25ba2767-ac7b-49cf-9f2f-864bd1a552f4/blob",
+      "isRecent": false
+    },
+    {
+      "id": "credly-3d4178d8-9aad-49a1-8136-36035e52e9e3",
+      "title": "AWS Academy Graduate - Generative AI Foundations - Training Badge",
+      "issuer": "Amazon Web Services Training and Certification",
+      "issueDate": "Sept 2025",
+      "expirationDate": null,
+      "credentialId": "3d4178d8-9aad-49a1-8136-36035e52e9e3",
+      "verificationUrl": "https://www.credly.com/badges/3d4178d8-9aad-49a1-8136-36035e52e9e3/public_url",
+      "credlyUrl": "https://www.credly.com/users/ujjawal-patel.dfc86c92",
+      "badgeCode": "AA",
+      "imageUrl": "https://images.credly.com/images/7fa09e71-4149-4d59-9066-14fc8a3e0f39/blob",
+      "isRecent": false
+    },
+    {
+      "id": "credly-49e7d543-3bbd-4215-b825-02f3fceaf0bb",
+      "title": "Derive Insights from BigQuery Data Skill Badge",
+      "issuer": "Google Cloud",
+      "issueDate": "Jun 2025",
+      "expirationDate": null,
+      "credentialId": "49e7d543-3bbd-4215-b825-02f3fceaf0bb",
+      "verificationUrl": "https://www.credly.com/badges/49e7d543-3bbd-4215-b825-02f3fceaf0bb/public_url",
+      "credlyUrl": "https://www.credly.com/users/ujjawal-patel.dfc86c92",
+      "badgeCode": "DI",
+      "imageUrl": "https://images.credly.com/images/11088b22-7be5-4fe3-995d-c014514c8dc3/image.png",
+      "isRecent": false
+    },
+    {
+      "id": "credly-c4f7af2f-6735-495b-81ac-afd19422d338",
+      "title": "Develop Serverless Apps with Firebase Skill Badge",
+      "issuer": "Google Cloud",
+      "issueDate": "Jun 2025",
+      "expirationDate": null,
+      "credentialId": "c4f7af2f-6735-495b-81ac-afd19422d338",
+      "verificationUrl": "https://www.credly.com/badges/c4f7af2f-6735-495b-81ac-afd19422d338/public_url",
+      "credlyUrl": "https://www.credly.com/users/ujjawal-patel.dfc86c92",
+      "badgeCode": "DS",
+      "imageUrl": "https://images.credly.com/images/826e89a5-1a1d-4e6c-b740-531957965a78/image.png",
+      "isRecent": false
+    },
+    {
+      "id": "credly-0c3a799c-7efd-4416-8d44-7b7fc833dfd1",
+      "title": "Discover and Protect Sensitive Data Across Your Ecosystem Skill Badge",
+      "issuer": "Google Cloud",
+      "issueDate": "Jun 2025",
+      "expirationDate": null,
+      "credentialId": "0c3a799c-7efd-4416-8d44-7b7fc833dfd1",
+      "verificationUrl": "https://www.credly.com/badges/0c3a799c-7efd-4416-8d44-7b7fc833dfd1/public_url",
+      "credlyUrl": "https://www.credly.com/users/ujjawal-patel.dfc86c92",
+      "badgeCode": "DA",
+      "imageUrl": "https://images.credly.com/images/a380b061-fd3a-4cb4-8835-9efa241a35a5/blob",
+      "isRecent": false
+    },
+    {
+      "id": "credly-482153a5-b053-40f6-a609-85fa78a5ce4a",
+      "title": "Implement Cloud Collaboration and Productivity Workflows",
+      "issuer": "Google Cloud",
+      "issueDate": "Jun 2025",
+      "expirationDate": null,
+      "credentialId": "482153a5-b053-40f6-a609-85fa78a5ce4a",
+      "verificationUrl": "https://www.credly.com/badges/482153a5-b053-40f6-a609-85fa78a5ce4a/public_url",
+      "credlyUrl": "https://www.credly.com/users/ujjawal-patel.dfc86c92",
+      "badgeCode": "IC",
+      "imageUrl": "https://images.credly.com/images/b104c89f-3aae-4594-8f54-38c645e43d07/blob",
+      "isRecent": false
+    },
+    {
+      "id": "credly-e1df2209-e6eb-49d2-877d-39520602295c",
+      "title": "Manage Kubernetes in Google Cloud Skill Badge",
+      "issuer": "Google Cloud",
+      "issueDate": "Jun 2025",
+      "expirationDate": null,
+      "credentialId": "e1df2209-e6eb-49d2-877d-39520602295c",
+      "verificationUrl": "https://www.credly.com/badges/e1df2209-e6eb-49d2-877d-39520602295c/public_url",
+      "credlyUrl": "https://www.credly.com/users/ujjawal-patel.dfc86c92",
+      "badgeCode": "MK",
+      "imageUrl": "https://images.credly.com/images/20cd679d-43c3-460e-979a-8feba38eaba6/image.png",
+      "isRecent": false
+    },
+    {
+      "id": "credly-65c67fa4-3826-45c4-9463-f2cc5464cd85",
+      "title": "C Essentials 1",
+      "issuer": "Cisco",
+      "issueDate": "Jun 2025",
+      "expirationDate": null,
+      "credentialId": "65c67fa4-3826-45c4-9463-f2cc5464cd85",
+      "verificationUrl": "https://www.credly.com/badges/65c67fa4-3826-45c4-9463-f2cc5464cd85/public_url",
+      "credlyUrl": "https://www.credly.com/users/ujjawal-patel.dfc86c92",
+      "badgeCode": "CE",
+      "imageUrl": "https://images.credly.com/images/440f3466-4d13-490e-9afd-5f2747f47806/image.png",
+      "isRecent": false
+    },
+    {
+      "id": "credly-bd33dd72-f408-452e-af91-cd35834fe7e0",
+      "title": "Build Event-Driven Applications with Eventarc",
+      "issuer": "Google Cloud",
+      "issueDate": "Apr 2025",
+      "expirationDate": null,
+      "credentialId": "bd33dd72-f408-452e-af91-cd35834fe7e0",
+      "verificationUrl": "https://www.credly.com/badges/bd33dd72-f408-452e-af91-cd35834fe7e0/public_url",
+      "credlyUrl": "https://www.credly.com/users/ujjawal-patel.dfc86c92",
+      "badgeCode": "BE",
+      "imageUrl": "https://images.credly.com/images/7466c1ae-92f3-4988-ba3e-cec2d7ad4dc1/blob",
+      "isRecent": false
+    },
+    {
+      "id": "credly-7c912645-2ed9-45c4-9b07-eea2736ea0c9",
+      "title": "Build Serverless Applications with Cloud Run Functions",
+      "issuer": "Google Cloud",
+      "issueDate": "Apr 2025",
+      "expirationDate": null,
+      "credentialId": "7c912645-2ed9-45c4-9b07-eea2736ea0c9",
+      "verificationUrl": "https://www.credly.com/badges/7c912645-2ed9-45c4-9b07-eea2736ea0c9/public_url",
+      "credlyUrl": "https://www.credly.com/users/ujjawal-patel.dfc86c92",
+      "badgeCode": "BS",
+      "imageUrl": "https://images.credly.com/images/68d09678-1374-4c02-a021-13657a5431c7/blob",
+      "isRecent": false
+    },
+    {
+      "id": "credly-b9d8af9a-e000-4e4b-88be-f6d03a260f35",
+      "title": "Deploy and Secure Serverless APIs with API Gateway",
+      "issuer": "Google Cloud",
+      "issueDate": "Apr 2025",
+      "expirationDate": null,
+      "credentialId": "b9d8af9a-e000-4e4b-88be-f6d03a260f35",
+      "verificationUrl": "https://www.credly.com/badges/b9d8af9a-e000-4e4b-88be-f6d03a260f35/public_url",
+      "credlyUrl": "https://www.credly.com/users/ujjawal-patel.dfc86c92",
+      "badgeCode": "DA",
+      "imageUrl": "https://images.credly.com/images/bb5df9eb-54d0-4671-bed3-efb034c0682d/blob",
+      "isRecent": false
+    },
+    {
+      "id": "credly-232c1ad1-49c6-4710-993c-c6adbaa2d384",
+      "title": "Set Up an App Dev Environment on Google Cloud Skill Badge",
+      "issuer": "Google Cloud",
+      "issueDate": "Apr 2025",
+      "expirationDate": null,
+      "credentialId": "232c1ad1-49c6-4710-993c-c6adbaa2d384",
+      "verificationUrl": "https://www.credly.com/badges/232c1ad1-49c6-4710-993c-c6adbaa2d384/public_url",
+      "credlyUrl": "https://www.credly.com/users/ujjawal-patel.dfc86c92",
+      "badgeCode": "SU",
+      "imageUrl": "https://images.credly.com/images/42326d44-14ff-4eda-b9c5-7d8f12919253/image.png",
+      "isRecent": false
+    },
+    {
+      "id": "credly-ec25d9d1-8e1d-4224-b717-874b6ee33351",
+      "title": "Store, Process, and Manage Data on Google Cloud - Command Line Skill Badge",
+      "issuer": "Google Cloud",
+      "issueDate": "Apr 2025",
+      "expirationDate": null,
+      "credentialId": "ec25d9d1-8e1d-4224-b717-874b6ee33351",
+      "verificationUrl": "https://www.credly.com/badges/ec25d9d1-8e1d-4224-b717-874b6ee33351/public_url",
+      "credlyUrl": "https://www.credly.com/users/ujjawal-patel.dfc86c92",
+      "badgeCode": "SP",
+      "imageUrl": "https://images.credly.com/images/42242faf-e2ec-4c2c-aa57-8c27b190dd83/image.png",
+      "isRecent": false
+    },
+    {
+      "id": "credly-7a3e4411-3c49-4697-bad2-c67b3a94d32f",
+      "title": "Explore Generative AI with the Vertex AI Gemini API Skill Badge",
+      "issuer": "Google Cloud",
+      "issueDate": "Apr 2025",
+      "expirationDate": null,
+      "credentialId": "7a3e4411-3c49-4697-bad2-c67b3a94d32f",
+      "verificationUrl": "https://www.credly.com/badges/7a3e4411-3c49-4697-bad2-c67b3a94d32f/public_url",
+      "credlyUrl": "https://www.credly.com/users/ujjawal-patel.dfc86c92",
+      "badgeCode": "EG",
+      "imageUrl": "https://images.credly.com/images/9ecc031b-5f5a-418d-8397-1612c0f40fce/image.png",
+      "isRecent": false
+    },
+    {
+      "id": "credly-89a9553c-5e6a-4c44-8b4d-a46d9a824c8f",
+      "title": "Get Started with Dataplex Skill Badge",
+      "issuer": "Google Cloud",
+      "issueDate": "Apr 2025",
+      "expirationDate": null,
+      "credentialId": "89a9553c-5e6a-4c44-8b4d-a46d9a824c8f",
+      "verificationUrl": "https://www.credly.com/badges/89a9553c-5e6a-4c44-8b4d-a46d9a824c8f/public_url",
+      "credlyUrl": "https://www.credly.com/users/ujjawal-patel.dfc86c92",
+      "badgeCode": "GS",
+      "imageUrl": "https://images.credly.com/images/1aa38026-5e9d-45f5-becc-288601568ad5/image.png",
+      "isRecent": false
+    },
+    {
+      "id": "credly-0dc10d00-1f6f-45e0-beb1-694cf9c904f8",
+      "title": "Monitoring in Google Cloud Skill Badge",
+      "issuer": "Google Cloud",
+      "issueDate": "Apr 2025",
+      "expirationDate": null,
+      "credentialId": "0dc10d00-1f6f-45e0-beb1-694cf9c904f8",
+      "verificationUrl": "https://www.credly.com/badges/0dc10d00-1f6f-45e0-beb1-694cf9c904f8/public_url",
+      "credlyUrl": "https://www.credly.com/users/ujjawal-patel.dfc86c92",
+      "badgeCode": "MI",
+      "imageUrl": "https://images.credly.com/images/5a9654e8-37e5-4043-8a94-eeb0f98a2a9c/image.png",
+      "isRecent": false
+    },
+    {
+      "id": "credly-bc8fc8e5-545e-45f6-8c7f-e887c2f7a2cc",
+      "title": "Implement Event-Driven Messaging and Automation Workflows",
+      "issuer": "Google Cloud",
+      "issueDate": "Apr 2025",
+      "expirationDate": null,
+      "credentialId": "bc8fc8e5-545e-45f6-8c7f-e887c2f7a2cc",
+      "verificationUrl": "https://www.credly.com/badges/bc8fc8e5-545e-45f6-8c7f-e887c2f7a2cc/public_url",
+      "credlyUrl": "https://www.credly.com/users/ujjawal-patel.dfc86c92",
+      "badgeCode": "IE",
+      "imageUrl": "https://images.credly.com/images/81d18a6f-00e5-42bf-83ca-c05f61b72f84/blob",
+      "isRecent": false
+    },
+    {
+      "id": "credly-5bd3edbb-d177-4ea8-83ab-0cf454b070c3",
+      "title": "Build LookML Objects in Looker Skill Badge",
+      "issuer": "Google Cloud",
+      "issueDate": "Apr 2025",
+      "expirationDate": null,
+      "credentialId": "5bd3edbb-d177-4ea8-83ab-0cf454b070c3",
+      "verificationUrl": "https://www.credly.com/badges/5bd3edbb-d177-4ea8-83ab-0cf454b070c3/public_url",
+      "credlyUrl": "https://www.credly.com/users/ujjawal-patel.dfc86c92",
+      "badgeCode": "BL",
+      "imageUrl": "https://images.credly.com/images/2607a61b-7f94-43d7-bb97-3e811312c53e/image.png",
+      "isRecent": false
+    },
+    {
+      "id": "credly-f3ebc0e4-ab24-4ea8-9db4-ec3a543c5de7",
+      "title": "Perform Predictive Data Analysis in BigQuery Skill Badge",
+      "issuer": "Google Cloud",
+      "issueDate": "Apr 2025",
+      "expirationDate": null,
+      "credentialId": "f3ebc0e4-ab24-4ea8-9db4-ec3a543c5de7",
+      "verificationUrl": "https://www.credly.com/badges/f3ebc0e4-ab24-4ea8-9db4-ec3a543c5de7/public_url",
+      "credlyUrl": "https://www.credly.com/users/ujjawal-patel.dfc86c92",
+      "badgeCode": "PP",
+      "imageUrl": "https://images.credly.com/images/d41246ef-1f8e-4b3a-b93d-034e7c66e309/image.png",
+      "isRecent": false
+    },
+    {
+      "id": "credly-6bca08d3-352d-4e1e-8bc6-7fcb8a172f28",
+      "title": "Build Infrastructure with Terraform on Google Cloud Skill Badge",
+      "issuer": "Google Cloud",
+      "issueDate": "Apr 2025",
+      "expirationDate": null,
+      "credentialId": "6bca08d3-352d-4e1e-8bc6-7fcb8a172f28",
+      "verificationUrl": "https://www.credly.com/badges/6bca08d3-352d-4e1e-8bc6-7fcb8a172f28/public_url",
+      "credlyUrl": "https://www.credly.com/users/ujjawal-patel.dfc86c92",
+      "badgeCode": "BI",
+      "imageUrl": "https://images.credly.com/images/b18154fb-9bd3-47e5-a6f1-554be512947d/image.png",
+      "isRecent": false
+    },
+    {
+      "id": "credly-9e76c572-ce74-441b-bd8d-932206d784e5",
+      "title": "Get Started with Looker Skill Badge",
+      "issuer": "Google Cloud",
+      "issueDate": "Apr 2025",
+      "expirationDate": null,
+      "credentialId": "9e76c572-ce74-441b-bd8d-932206d784e5",
+      "verificationUrl": "https://www.credly.com/badges/9e76c572-ce74-441b-bd8d-932206d784e5/public_url",
+      "credlyUrl": "https://www.credly.com/users/ujjawal-patel.dfc86c92",
+      "badgeCode": "GS",
+      "imageUrl": "https://images.credly.com/images/6f45928f-206d-4340-98fd-ef9605fd8606/image.png",
+      "isRecent": false
+    },
+    {
+      "id": "credly-46ee3dca-dc93-454b-b23f-9d5649ce17e4",
+      "title": "Networking Fundamentals on Google Cloud Skill Badge",
+      "issuer": "Google Cloud",
+      "issueDate": "Apr 2025",
+      "expirationDate": null,
+      "credentialId": "46ee3dca-dc93-454b-b23f-9d5649ce17e4",
+      "verificationUrl": "https://www.credly.com/badges/46ee3dca-dc93-454b-b23f-9d5649ce17e4/public_url",
+      "credlyUrl": "https://www.credly.com/users/ujjawal-patel.dfc86c92",
+      "badgeCode": "NF",
+      "imageUrl": "https://images.credly.com/images/6edf3d92-7a1f-425f-aa2b-d17223df9cf7/image.png",
+      "isRecent": false
+    },
+    {
+      "id": "credly-cefc0048-4236-4b04-976f-5abd4a370594",
+      "title": "Protect Sensitive Data with Data Loss Prevention Skill Badge",
+      "issuer": "Google Cloud",
+      "issueDate": "Apr 2025",
+      "expirationDate": null,
+      "credentialId": "cefc0048-4236-4b04-976f-5abd4a370594",
+      "verificationUrl": "https://www.credly.com/badges/cefc0048-4236-4b04-976f-5abd4a370594/public_url",
+      "credlyUrl": "https://www.credly.com/users/ujjawal-patel.dfc86c92",
+      "badgeCode": "PS",
+      "imageUrl": "https://images.credly.com/images/81b8d708-19b5-4381-8ee1-576dcb20f536/image.png",
+      "isRecent": false
+    },
+    {
+      "id": "credly-1cfc4305-e822-47de-9c23-794e0f024354",
+      "title": "Implement Cloud Storage and Data Protection Solutions",
+      "issuer": "Google Cloud",
+      "issueDate": "Apr 2025",
+      "expirationDate": null,
+      "credentialId": "1cfc4305-e822-47de-9c23-794e0f024354",
+      "verificationUrl": "https://www.credly.com/badges/1cfc4305-e822-47de-9c23-794e0f024354/public_url",
+      "credlyUrl": "https://www.credly.com/users/ujjawal-patel.dfc86c92",
+      "badgeCode": "IC",
+      "imageUrl": "https://images.credly.com/images/88e2d83e-e9ab-4615-a98b-c8536869e4e6/blob",
+      "isRecent": false
+    },
+    {
+      "id": "credly-7e1d068f-8899-47bf-8b72-3a975726121d",
+      "title": "Streaming Analytics into BigQuery Skill Badge",
+      "issuer": "Google Cloud",
+      "issueDate": "Apr 2025",
+      "expirationDate": null,
+      "credentialId": "7e1d068f-8899-47bf-8b72-3a975726121d",
+      "verificationUrl": "https://www.credly.com/badges/7e1d068f-8899-47bf-8b72-3a975726121d/public_url",
+      "credlyUrl": "https://www.credly.com/users/ujjawal-patel.dfc86c92",
+      "badgeCode": "SA",
+      "imageUrl": "https://images.credly.com/images/3934ff47-3ef9-40cb-82d2-66a40d33886a/image.png",
+      "isRecent": false
+    },
+    {
+      "id": "credly-5d0e33ed-f4a1-4d5a-8283-e04dbb11eebb",
+      "title": "The Basics of Google Cloud Compute Skill Badge",
+      "issuer": "Google Cloud",
+      "issueDate": "Apr 2025",
+      "expirationDate": null,
+      "credentialId": "5d0e33ed-f4a1-4d5a-8283-e04dbb11eebb",
+      "verificationUrl": "https://www.credly.com/badges/5d0e33ed-f4a1-4d5a-8283-e04dbb11eebb/public_url",
+      "credlyUrl": "https://www.credly.com/users/ujjawal-patel.dfc86c92",
+      "badgeCode": "TB",
+      "imageUrl": "https://images.credly.com/images/7623fefd-ebbd-4d8f-a053-f41dca852d9e/image.png",
+      "isRecent": false
+    },
+    {
+      "id": "credly-396231dc-8d7a-4d0e-9274-e461800d3cd9",
+      "title": "Analyze Sentiment with Natural Language API Skill Badge",
+      "issuer": "Google Cloud",
+      "issueDate": "Apr 2025",
+      "expirationDate": null,
+      "credentialId": "396231dc-8d7a-4d0e-9274-e461800d3cd9",
+      "verificationUrl": "https://www.credly.com/badges/396231dc-8d7a-4d0e-9274-e461800d3cd9/public_url",
+      "credlyUrl": "https://www.credly.com/users/ujjawal-patel.dfc86c92",
+      "badgeCode": "AS",
+      "imageUrl": "https://images.credly.com/images/bd687b0c-3959-4e06-b511-6623e32b8fdb/image.png",
+      "isRecent": false
+    },
+    {
+      "id": "credly-8aacbb62-c0eb-446e-9069-bed5f6355b9a",
+      "title": "C++ Essentials 1",
+      "issuer": "Cisco",
+      "issueDate": "Mar 2025",
+      "expirationDate": null,
+      "credentialId": "8aacbb62-c0eb-446e-9069-bed5f6355b9a",
+      "verificationUrl": "https://www.credly.com/badges/8aacbb62-c0eb-446e-9069-bed5f6355b9a/public_url",
+      "credlyUrl": "https://www.credly.com/users/ujjawal-patel.dfc86c92",
+      "badgeCode": "CE",
+      "imageUrl": "https://images.credly.com/images/fd262680-b0e1-41e0-bd03-6f9ea2b0c4e8/image.png",
+      "isRecent": false
+    }
+  ],
+  "activities": [
+    {
+      "id": "lc-1778284800",
+      "platform": "leetcode",
+      "occurredAt": "2026-05-09T00:00:00.000Z",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
+      "id": "lc-1781136000",
+      "platform": "leetcode",
+      "occurredAt": "2026-06-11T00:00:00.000Z",
+      "solvedCount": 2,
+      "accepted": true
+    },
+    {
+      "id": "lc-1797206400",
+      "platform": "leetcode",
+      "occurredAt": "2026-12-14T00:00:00.000Z",
+      "solvedCount": 5,
+      "accepted": true
+    },
+    {
+      "id": "lc-1797292800",
+      "platform": "leetcode",
+      "occurredAt": "2026-12-15T00:00:00.000Z",
+      "solvedCount": 4,
+      "accepted": true
+    },
+    {
+      "id": "lc-1797379200",
+      "platform": "leetcode",
+      "occurredAt": "2026-12-16T00:00:00.000Z",
+      "solvedCount": 5,
+      "accepted": true
+    },
+    {
+      "id": "lc-1797465600",
+      "platform": "leetcode",
+      "occurredAt": "2026-12-17T00:00:00.000Z",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
+      "id": "lc-1797552000",
+      "platform": "leetcode",
+      "occurredAt": "2026-12-18T00:00:00.000Z",
+      "solvedCount": 6,
+      "accepted": true
+    },
+    {
+      "id": "lc-1797724800",
+      "platform": "leetcode",
+      "occurredAt": "2026-12-20T00:00:00.000Z",
+      "solvedCount": 8,
+      "accepted": true
+    },
+    {
+      "id": "lc-1797811200",
+      "platform": "leetcode",
+      "occurredAt": "2026-12-21T00:00:00.000Z",
+      "solvedCount": 17,
+      "accepted": true
+    },
+    {
+      "id": "lc-1797897600",
+      "platform": "leetcode",
+      "occurredAt": "2026-12-22T00:00:00.000Z",
+      "solvedCount": 10,
+      "accepted": true
+    },
+    {
+      "id": "lc-1797984000",
+      "platform": "leetcode",
+      "occurredAt": "2026-12-23T00:00:00.000Z",
+      "solvedCount": 8,
+      "accepted": true
+    },
+    {
+      "id": "lc-1798070400",
+      "platform": "leetcode",
+      "occurredAt": "2026-12-24T00:00:00.000Z",
+      "solvedCount": 5,
+      "accepted": true
+    },
+    {
+      "id": "lc-1798156800",
+      "platform": "leetcode",
+      "occurredAt": "2026-12-25T00:00:00.000Z",
+      "solvedCount": 4,
+      "accepted": true
+    },
+    {
+      "id": "lc-1798243200",
+      "platform": "leetcode",
+      "occurredAt": "2026-12-26T00:00:00.000Z",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
+      "id": "gfg-Basic-700269",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-19",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
+      "id": "gfg-Basic-700712",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-23",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
+      "id": "gfg-Basic-701018",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-22",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
+      "id": "gfg-Basic-701019",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-22",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
+      "id": "gfg-Basic-701217",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-16",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
+      "id": "gfg-Basic-703297",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-16",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
+      "id": "gfg-Basic-703457",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-24",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
+      "id": "gfg-Basic-703903",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-22",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
+      "id": "gfg-Basic-703913",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-20",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
+      "id": "gfg-Basic-703926",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-22",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
+      "id": "gfg-Basic-704025",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-25",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
+      "id": "gfg-Basic-704184",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-25",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
+      "id": "gfg-Basic-704983",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-22",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
+      "id": "gfg-Basic-705359",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-15",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
+      "id": "gfg-Basic-705382",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-20",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
+      "id": "gfg-Basic-878750",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-25",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
+      "id": "gfg-Basic-923431",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-15",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
+      "id": "gfg-Basic-923479",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-15",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
+      "id": "gfg-Easy-700714",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-21",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
+      "id": "gfg-Easy-700889",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-24",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
+      "id": "gfg-Easy-701210",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-24",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
+      "id": "gfg-Easy-702922",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-17",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
+      "id": "gfg-Easy-703089",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-16",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
+      "id": "gfg-Easy-703190",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-18",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
+      "id": "gfg-Easy-703783",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-15",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
+      "id": "gfg-Easy-703905",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-14",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
+      "id": "gfg-Easy-703915",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-14",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
+      "id": "gfg-Easy-703932",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-14",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
+      "id": "gfg-Easy-705338",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-15",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
+      "id": "gfg-Easy-705563",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-15",
+      "solvedCount": 1,
+      "accepted": true
+    }
+  ]
+}

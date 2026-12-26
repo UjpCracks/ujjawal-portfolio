@@ -1,0 +1,539 @@
+const TIMEOUT_MS = 12_000;
+const UA = 'Mozilla/5.0 (compatible; UjjawalPortfolioSync/1.0)';
+
+export const PLATFORM_HANDLES = {
+  github: 'UjpCracks',
+  leetcode: 'UjjuP',
+  geeksforgeeks: 'patelujjegx5',
+  hackerrank: 'patelujjawal98',
+  codechef: 'ujjawalp',
+  codeforces: 'ujjup',
+  credly: 'ujjawal-patel.dfc86c92',
+};
+
+function safeHttps(url, fallback = '') {
+  if (!url || typeof url !== 'string') return fallback;
+  try {
+    const parsed = new URL(url.trim());
+    return parsed.protocol === 'https:' ? parsed.toString() : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function formatMonthYear(dateStr) {
+  if (!dateStr) return '';
+  const dt = new Date(dateStr);
+  if (Number.isNaN(dt.getTime())) return String(dateStr);
+  return new Intl.DateTimeFormat('en-GB', {
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(dt);
+}
+
+function makeBadgeCode(title) {
+  const words = String(title || 'CR')
+    .replace(/[^a-zA-Z0-9\s]/g, ' ')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
+  return (words[0] || 'CR').slice(0, 3).toUpperCase();
+}
+
+async function fetchWithRetry(url, opts = {}, retries = 2, baseDelayMs = 400) {
+  let lastErr;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const res = await fetch(url, {
+        ...opts,
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+        headers: { 'User-Agent': UA, ...(opts.headers || {}) },
+      });
+      if (res.ok) return res;
+      // Don't retry 4xx client errors except 429 Too Many Requests
+      if (res.status >= 400 && res.status < 500 && res.status !== 429) {
+        throw new Error(`${url} -> HTTP ${res.status}`);
+      }
+      lastErr = new Error(`${url} -> HTTP ${res.status}`);
+    } catch (err) {
+      lastErr = err;
+    }
+    if (attempt < retries) {
+      const jitter = Math.floor(Math.random() * 150);
+      await new Promise((r) => setTimeout(r, baseDelayMs * 2 ** attempt + jitter));
+    }
+  }
+  throw lastErr;
+}
+
+async function fetchJson(url, opts = {}) {
+  const res = await fetchWithRetry(url, opts);
+  return res.json();
+}
+
+async function fetchText(url, opts = {}) {
+  const res = await fetchWithRetry(url, opts);
+  return res.text();
+}
+
+async function fetchGitHub() {
+  const handle = PLATFORM_HANDLES.github;
+  const headers = { Accept: 'application/vnd.github+json' };
+  const [user, repos] = await Promise.all([
+    fetchJson(`https://api.github.com/users/${handle}`, { headers }),
+    fetchJson(`https://api.github.com/users/${handle}/repos?sort=updated&per_page=15`, {
+      headers,
+    }),
+  ]);
+
+  const nonForks = Array.isArray(repos) ? repos.filter((r) => !r.fork) : [];
+  const source = nonForks.length > 0 ? nonForks : Array.isArray(repos) ? repos : [];
+
+  let stars = 0;
+  const langCounts = {};
+  for (const r of source) {
+    stars += Number.isFinite(r.stargazers_count) ? r.stargazers_count : 0;
+    if (r.language) langCounts[r.language] = (langCounts[r.language] || 0) + 1;
+  }
+  const langTotal = Object.values(langCounts).reduce((a, b) => a + b, 0) || 1;
+  const topLanguages = Object.entries(langCounts)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 4)
+    .map(([name, c]) => ({ name, share: Math.round((c / langTotal) * 100) }));
+
+  const projects = source.slice(0, 9).map((repo) => ({
+    id: `gh-${repo.id}`,
+    name: repo.name,
+    description: repo.description?.trim() || `Public repository by @${handle}.`,
+    technologies: [
+      ...(repo.language ? [repo.language] : []),
+      ...(Array.isArray(repo.topics) ? repo.topics.slice(0, 3) : []),
+    ],
+    status: 'Active',
+    repoUrl: safeHttps(repo.html_url, `https://github.com/${handle}`),
+    liveUrl: repo.homepage ? safeHttps(repo.homepage) || undefined : undefined,
+    screenshotLabel: `${repo.name.toUpperCase().slice(0, 20)} • GITHUB`,
+    stars: repo.stargazers_count || 0,
+  }));
+
+  return {
+    stats: {
+      publicRepos: typeof user.public_repos === 'number' ? user.public_repos : source.length,
+      followers: typeof user.followers === 'number' ? user.followers : 0,
+      stars,
+      publicContributions: 0,
+      topLanguages,
+      recentActivity: source.slice(0, 3).map((r) => ({
+        repo: r.name,
+        summary: r.description || 'Updated repository',
+        date: formatMonthYear(r.updated_at),
+      })),
+    },
+    projects,
+  };
+}
+
+async function fetchLeetCode() {
+  const query = `query ($username: String!) {
+    allQuestionsCount { difficulty count }
+    matchedUser(username: $username) {
+      username
+      profile { ranking }
+      submitStatsGlobal { acSubmissionNum { difficulty count } }
+      tagProblemCounts {
+        advanced { tagName problemsSolved }
+        intermediate { tagName problemsSolved }
+        fundamental { tagName problemsSolved }
+      }
+      badges { id displayName icon creationDate }
+      userCalendar { streak totalActiveDays submissionCalendar }
+    }
+    userContestRanking(username: $username) {
+      rating
+      globalRanking
+      attendedContestsCount
+    }
+    userContestRankingHistory(username: $username) {
+      attended
+      problemsSolved
+    }
+  }`;
+
+  const json = await fetchJson('https://leetcode.com/graphql', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Referer: 'https://leetcode.com' },
+    body: JSON.stringify({ query, variables: { username: PLATFORM_HANDLES.leetcode } }),
+  });
+
+  const user = json?.data?.matchedUser;
+  if (!user) throw new Error('LeetCode user not found');
+
+  const acList = user.submitStatsGlobal?.acSubmissionNum || [];
+  const getCount = (diff) => acList.find((x) => x.difficulty === diff)?.count || 0;
+  const allList = json?.data?.allQuestionsCount || [];
+  const getCatalog = (diff, fallback) => allList.find((x) => x.difficulty === diff)?.count || fallback;
+
+  const calendarRaw = user.userCalendar?.submissionCalendar;
+  const activities = [];
+  let annualSubmissions = 0;
+  if (calendarRaw) {
+    const parsed = JSON.parse(calendarRaw);
+    for (const [epochSec, count] of Object.entries(parsed)) {
+      const n = Number(count);
+      if (Number.isFinite(n) && n > 0) {
+        annualSubmissions += n;
+        const iso = new Date(Number(epochSec) * 1000).toISOString();
+        activities.push({
+          id: `lc-${epochSec}`,
+          platform: 'leetcode',
+          occurredAt: iso,
+          solvedCount: n,
+          accepted: true,
+        });
+      }
+    }
+  }
+
+  const tagMap = {};
+  const tagGroups = user.tagProblemCounts || {};
+  for (const grp of ['fundamental', 'intermediate', 'advanced']) {
+    for (const item of tagGroups[grp] || []) {
+      if (item?.tagName && item?.problemsSolved > 0) {
+        tagMap[item.tagName] = (tagMap[item.tagName] || 0) + item.problemsSolved;
+      }
+    }
+  }
+  const topics = Object.entries(tagMap)
+    .map(([topic, count]) => ({ topic, count }))
+    .sort((a, b) => b.count - a.count);
+
+  const badges = (user.badges || []).map((b) => ({
+    id: `lc-badge-${b.id}`,
+    title: b.displayName || 'LeetCode Badge',
+    platform: 'leetcode',
+    imageLabel: 'LC',
+    imageUrl: b.icon ? safeHttps(b.icon.startsWith('http') ? b.icon : `https://leetcode.com${b.icon}`) : undefined,
+    achievedAt: formatMonthYear(b.creationDate),
+    sourceUrl: `https://leetcode.com/u/${PLATFORM_HANDLES.leetcode}/`,
+  }));
+
+  const contest = json?.data?.userContestRanking;
+  const contestHistory = Array.isArray(json?.data?.userContestRankingHistory)
+    ? json.data.userContestRankingHistory
+    : [];
+  const contestSolved = contestHistory.reduce(
+    (sum, item) => sum + (item?.attended ? Number(item.problemsSolved) || 0 : 0),
+    0
+  );
+  const solved = getCount('All');
+  const easy = getCount('Easy');
+  const medium = getCount('Medium');
+  const hard = getCount('Hard');
+
+  return {
+    stats: {
+      solved,
+      easy,
+      easyTotal: getCatalog('Easy', 982),
+      medium,
+      mediumTotal: getCatalog('Medium', 2166),
+      hard,
+      hardTotal: getCatalog('Hard', 1004),
+      contestRating: contest?.rating ? Math.round(contest.rating) : 0,
+      contestsAttended: contest?.attendedContestsCount || 0,
+      contestSolved,
+      globalRanking: user.profile?.ranking || 0,
+      badgesCount: badges.length,
+      annualSubmissions,
+    },
+    topics,
+    badges,
+    activities,
+  };
+}
+
+async function fetchGeeksforGeeks() {
+  const handle = PLATFORM_HANDLES.geeksforgeeks;
+  const [subJson, html, catBasic, catEasy, catMed, catHard] = await Promise.all([
+    fetchJson('https://practiceapi.geeksforgeeks.org/api/v1/user/problems/submissions/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ handle, requestType: '', year: '', month: '' }),
+    }),
+    fetchText(`https://www.geeksforgeeks.org/profile/${handle}`).catch(() => ''),
+    fetchJson('https://practiceapi.geeksforgeeks.org/api/vr/problems/?pageMode=explore&page=1&difficulty=-1').catch(() => null),
+    fetchJson('https://practiceapi.geeksforgeeks.org/api/vr/problems/?pageMode=explore&page=1&difficulty=0').catch(() => null),
+    fetchJson('https://practiceapi.geeksforgeeks.org/api/vr/problems/?pageMode=explore&page=1&difficulty=1').catch(() => null),
+    fetchJson('https://practiceapi.geeksforgeeks.org/api/vr/problems/?pageMode=explore&page=1&difficulty=2').catch(() => null),
+  ]);
+
+  const result = subJson?.result || {};
+  const countBucket = (k) => (result[k] && typeof result[k] === 'object' ? Object.keys(result[k]).length : 0);
+
+  const school = countBucket('School');
+  const basic = countBucket('Basic');
+  const easy = countBucket('Easy');
+  const medium = countBucket('Medium');
+  const hard = countBucket('Hard');
+  const computedTotal = school + basic + easy + medium + hard;
+
+  // Build qualifying activity events strictly from GFG user_subtime timestamps (IST)
+  const activities = [];
+  for (const bucket of ['School', 'Basic', 'Easy', 'Medium', 'Hard']) {
+    const items = result[bucket];
+    if (!items || typeof items !== 'object') continue;
+    for (const [id, entry] of Object.entries(items)) {
+      const subtime = entry?.user_subtime;
+      if (!subtime || typeof subtime !== 'string') continue;
+      // GFG timestamps are recorded in IST (YYYY-MM-DD HH:mm:ss)
+      const dateOnly = subtime.slice(0, 10);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(dateOnly)) {
+        activities.push({
+          id: `gfg-${bucket}-${id}`,
+          platform: 'geeksforgeeks',
+          occurredAt: dateOnly,
+          solvedCount: 1,
+          accepted: true,
+        });
+      }
+    }
+  }
+
+  const htmlSolved = Number(html.match(/total_problems_solved\\?":\s*(\d+)/)?.[1] || 0);
+  const instRank = Number(html.match(/institute_rank\\?":\s*(\d+)/)?.[1] || 0);
+  const codingScore = Number(html.match(/\\"score\\":\s*(\d+)/)?.[1] || html.match(/"score":\s*(\d+)/)?.[1] || 0);
+
+  return {
+    stats: {
+      solved: computedTotal || htmlSolved,
+      codingScore,
+      basic: school + basic,
+      easy,
+      medium,
+      hard,
+      basicTotal: Number(catBasic?.total || 466),
+      easyTotal: Number(catEasy?.total || 1041),
+      mediumTotal: Number(catMed?.total || 1174),
+      hardTotal: Number(catHard?.total || 240),
+      instituteRank: instRank > 0 ? instRank : null,
+      badgesCount: 0,
+    },
+    activities,
+  };
+}
+
+async function fetchHackerRank() {
+  const handle = PLATFORM_HANDLES.hackerrank;
+  const json = await fetchJson(`https://www.hackerrank.com/rest/hackers/${handle}/badges`, {
+    headers: { Accept: 'application/json' },
+  });
+
+  const models = Array.isArray(json?.models) ? json.models : [];
+  let totalSolved = 0;
+  const skills = [];
+  const badges = [];
+
+  for (const m of models) {
+    if (typeof m.solved === 'number') totalSolved += m.solved;
+    if (m.badge_name) skills.push(m.badge_name);
+    if (m.stars > 0 || m.solved > 0) {
+      badges.push({
+        id: `hr-${m.badge_type || m.badge_name}`,
+        title: m.badge_name || 'HackerRank Badge',
+        platform: 'hackerrank',
+        imageLabel: m.badge_short_name || m.badge_name || 'HR',
+        subtitle: `${m.stars || 0}★ • ${m.solved || 0} solved`,
+        stars: m.stars || 0,
+        solved: m.solved || 0,
+        sourceUrl: `https://www.hackerrank.com/profile/${handle}`,
+      });
+    }
+  }
+
+  return {
+    stats: {
+      solved: totalSolved,
+      skills,
+      badgesCount: badges.length,
+      certificatesCount: 0,
+    },
+    badges,
+  };
+}
+
+async function fetchCodeChef() {
+  const handle = PLATFORM_HANDLES.codechef;
+  const html = await fetchText(`https://www.codechef.com/users/${handle}`);
+
+  const rating = Number(html.match(/class="rating-number">\s*(\d+)/)?.[1] || 0);
+  const maxRating = Number(html.match(/Highest Rating\s*(\d+)/)?.[1] || rating);
+  const starRaw = html.match(/class="rating-star"[^>]*>([\s\S]*?)<\/span>/)?.[1] || '';
+  const stars = (starRaw.match(/&#9733;|★/g) || []).length || (rating >= 1400 ? 2 : rating > 0 ? 1 : 0);
+  const globalRank = Number(html.match(/ratings\/all">\s*<strong>\s*(\d+)\s*<\/strong>/i)?.[1] || 0);
+  const problemsSolved = Number(html.match(/Total Problems Solved:\s*(\d+)/i)?.[1] || 0);
+  const contestsAttended = Number(html.match(/Contests\s*\((\d+)\)/i)?.[1] || 0);
+
+  return {
+    stats: {
+      rating,
+      maxRating,
+      stars,
+      contestsAttended,
+      globalRank,
+      problemsSolved,
+      latestContest: {
+        name: contestsAttended > 0 ? 'Latest Rated Contest' : 'No contests yet',
+        date: '',
+        rank: globalRank,
+        rating,
+      },
+      ratingHistory: rating > 0 ? [{ label: 'Now', rating, date: 'Current' }] : [],
+    },
+  };
+}
+
+async function fetchCredly() {
+  const handle = PLATFORM_HANDLES.credly;
+  const json = await fetchJson(`https://www.credly.com/users/${handle}/badges.json`, {
+    headers: { Accept: 'application/json' },
+  });
+  const data = Array.isArray(json?.data) ? json.data : [];
+
+  const credentials = data.map((b, idx) => {
+    const title = b.badge_template?.name || 'Verified Credential';
+    const issuer = b.issuer?.entities?.[0]?.entity?.name || 'Credly Issuer';
+    const badgeUrl = `https://www.credly.com/badges/${b.id}/public_url`;
+    return {
+      id: `credly-${b.id}`,
+      title,
+      issuer,
+      issueDate: formatMonthYear(b.issued_at_date),
+      expirationDate: b.expires_at_date ? formatMonthYear(b.expires_at_date) : null,
+      credentialId: b.id,
+      verificationUrl: safeHttps(badgeUrl, `https://www.credly.com/users/${handle}`),
+      credlyUrl: `https://www.credly.com/users/${handle}`,
+      badgeCode: makeBadgeCode(title),
+      imageUrl: safeHttps(b.image_url) || undefined,
+      isRecent: idx < 4,
+    };
+  });
+
+  return { credentials };
+}
+
+async function fetchCodeforces() {
+  const handle = PLATFORM_HANDLES.codeforces;
+  const [infoJson, ratingJson, statusJson] = await Promise.all([
+    fetchJson(`https://codeforces.com/api/user.info?handles=${encodeURIComponent(handle)}`),
+    fetchJson(`https://codeforces.com/api/user.rating?handle=${encodeURIComponent(handle)}`).catch(() => ({ result: [] })),
+    fetchJson(`https://codeforces.com/api/user.status?handle=${encodeURIComponent(handle)}`).catch(() => ({ result: [] })),
+  ]);
+
+  const user = infoJson?.result?.[0];
+  if (!user) throw new Error('Codeforces user not found');
+
+  const ratings = Array.isArray(ratingJson?.result) ? ratingJson.result : [];
+  const contestsAttended = ratings.length;
+  const bestRank =
+    contestsAttended > 0
+      ? Math.min(...ratings.map((c) => Number(c.rank)).filter((n) => Number.isFinite(n) && n > 0))
+      : undefined;
+
+  const solvedSet = new Set();
+  const contestSolvedSet = new Set();
+  const activities = [];
+  for (const sub of Array.isArray(statusJson?.result) ? statusJson.result : []) {
+    if (sub?.verdict === 'OK' && sub?.problem?.name) {
+      const key = `${sub.problem.contestId ?? ''}-${sub.problem.index ?? ''}-${sub.problem.name}`;
+      if (!solvedSet.has(key)) {
+        solvedSet.add(key);
+        if (typeof sub.creationTimeSeconds === 'number') {
+          activities.push({
+            id: `cf-${sub.id ?? key}`,
+            platform: 'codeforces',
+            occurredAt: new Date(sub.creationTimeSeconds * 1000).toISOString(),
+            solvedCount: 1,
+            accepted: true,
+          });
+        }
+      }
+      if (sub?.author?.participantType === 'CONTESTANT') {
+        contestSolvedSet.add(key);
+      }
+    }
+  }
+
+  return {
+    stats: {
+      rating: typeof user.rating === 'number' ? user.rating : 0,
+      maxRating: typeof user.maxRating === 'number' ? user.maxRating : 0,
+      rank: user.rank ? String(user.rank).replace(/\b\w/g, (c) => c.toUpperCase()) : 'Unrated',
+      contestsAttended,
+      problemsSolved: solvedSet.size,
+      contestSolved: contestSolvedSet.size,
+      ...(Number.isFinite(bestRank) ? { bestRank } : {}),
+    },
+    activities,
+  };
+}
+
+/**
+ * Fetches all 7 platforms in parallel. Partial failures degrade gracefully
+ * while reporting which sources succeeded.
+ */
+export async function fetchAllLivePortfolioData() {
+  const results = await Promise.allSettled([
+    fetchGitHub(),
+    fetchLeetCode(),
+    fetchGeeksforGeeks(),
+    fetchHackerRank(),
+    fetchCodeChef(),
+    fetchCredly(),
+    fetchCodeforces(),
+  ]);
+
+  const [gh, lc, gfg, hr, cc, credly, cf] = results.map((r) =>
+    r.status === 'fulfilled' ? r.value : null
+  );
+
+  const sources = {
+    github: results[0].status === 'fulfilled',
+    leetcode: results[1].status === 'fulfilled',
+    geeksforgeeks: results[2].status === 'fulfilled',
+    hackerrank: results[3].status === 'fulfilled',
+    codechef: results[4].status === 'fulfilled',
+    credly: results[5].status === 'fulfilled',
+    codeforces: results[6].status === 'fulfilled',
+  };
+
+  // Merge eligible streak activities (LeetCode + GeeksforGeeks + Codeforces)
+  const activities = [
+    ...(lc?.activities || []),
+    ...(gfg?.activities || []),
+    ...(cf?.activities || []),
+  ];
+
+  // Merge coding-platform badges (kept separate from Credly professional certifications)
+  const badges = [
+    ...(hr?.badges || []),
+    ...(lc?.badges || []),
+  ];
+
+  return {
+    fetchedAt: new Date().toISOString(),
+    sources,
+    github: gh?.stats || null,
+    projects: gh?.projects || [],
+    leetcode: lc?.stats || null,
+    topics: lc?.topics || [],
+    geeksforgeeks: gfg?.stats || null,
+    hackerrank: hr?.stats || null,
+    codechef: cc?.stats || null,
+    codeforces: cf?.stats || null,
+    badges,
+    credentials: credly?.credentials || [],
+    activities,
+  };
+}

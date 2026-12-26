@@ -1,0 +1,82 @@
+import { ExternalLink, FolderGit2, Github } from 'lucide-react';
+import { getSafeHref } from '../../core/utils/security';
+import { DemoDataPill } from '../ui/Primitives';
+import type { ProjectItem } from '../../core/types';
+
+export function ProjectsSection({ projects }: { projects: ProjectItem[] }) {
+  return (
+    <section id="projects" className="scroll-mt-20 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 className="flex items-center gap-2 text-base font-semibold text-white">
+            <FolderGit2 className="h-4 w-4 text-[#22c55e]" />
+            Projects
+          </h3>
+          <p className="text-xs text-zinc-500">
+            Structured placeholders ready for your actual project repositories and screenshots.
+          </p>
+        </div>
+        <DemoDataPill text="PLACEHOLDER PROJECTS" />
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        {projects.map((project) => (
+          <article key={project.id} className="dashboard-card flex flex-col justify-between overflow-hidden">
+            <div>
+              {/* Clean monochromatic screenshot slot */}
+              <div className="flex h-36 items-center justify-center border-b border-white/6 bg-[#151515] font-mono-num text-[11px] tracking-widest text-zinc-600">
+                {project.screenshotLabel}
+              </div>
+              <div className="p-4">
+                <div className="mb-2 flex items-start justify-between gap-2">
+                  <h4 className="text-sm font-semibold text-zinc-100">
+                    {project.name}
+                  </h4>
+                  <span className="shrink-0 rounded-full border border-white/10 bg-[#161616] px-2 py-0.5 text-[9px] font-medium text-zinc-400">
+                    {project.status}
+                  </span>
+                </div>
+                <p className="text-xs leading-relaxed text-zinc-400">
+                  {project.description}
+                </p>
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {project.technologies.map((tech) => (
+                    <span
+                      key={tech}
+                      className="rounded border border-white/8 bg-[#161616] px-2 py-0.5 text-[10px] text-zinc-300"
+                    >
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-4 border-t border-white/6 px-4 py-3 text-xs">
+              <a
+                href={getSafeHref(project.repoUrl)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-zinc-300 transition-colors hover:text-white"
+              >
+                <Github className="h-3.5 w-3.5" />
+                Repository
+              </a>
+              {project.liveUrl && (
+                <a
+                  href={getSafeHref(project.liveUrl)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-[#3b82f6] hover:underline"
+                >
+                  Live
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}

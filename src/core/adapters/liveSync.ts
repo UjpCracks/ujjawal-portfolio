@@ -1,0 +1,139 @@
+import type {
+  ActivityEvent,
+  CodeChefStats,
+  CodeforcesStats,
+  CredlyCredential,
+  DsaTopicStat,
+  GfgStats,
+  GitHubStats,
+  HackerRankStats,
+  LeetCodeStats,
+  PlatformBadge,
+  ProjectItem,
+} from '../types';
+
+export interface LiveSnapshot {
+  fetchedAt: string;
+  sources: {
+    github: boolean;
+    leetcode: boolean;
+    geeksforgeeks: boolean;
+    hackerrank: boolean;
+    codechef: boolean;
+    credly: boolean;
+    codeforces?: boolean;
+  };
+  github: GitHubStats | null;
+  projects: ProjectItem[];
+  leetcode: LeetCodeStats | null;
+  topics: DsaTopicStat[];
+  geeksforgeeks: GfgStats | null;
+  hackerrank: HackerRankStats | null;
+  codechef: CodeChefStats | null;
+  codeforces?: CodeforcesStats | null;
+  badges: PlatformBadge[];
+  credentials: CredlyCredential[];
+  activities: ActivityEvent[];
+}
+
+export const LIVE_SNAPSHOT_CACHE_KEY = 'ujjawal_portfolio_live_snapshot_v3';
+
+export function readCachedSnapshot(): LiveSnapshot | null {
+  try {
+    const raw = window.localStorage.getItem(LIVE_SNAPSHOT_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as LiveSnapshot;
+    return parsed && typeof parsed.fetchedAt === 'string' ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+export function writeCachedSnapshot(snapshot: LiveSnapshot): void {
+  try {
+    window.localStorage.setItem(LIVE_SNAPSHOT_CACHE_KEY, JSON.stringify(snapshot));
+  } catch {
+    // Ignore storage quota / private browsing restrictions
+  }
+}
+
+let inFlightLiveSync: Promise<LiveSnapshot | null> | null = null;
+
+async function fetchJsonEndpoint(
+  url: string,
+  retries = 2,
+  baseDelayMs = 450
+): Promise<LiveSnapshot | null> {
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const res = await fetch(url, { cache: 'no-store' });
+      if (!res.ok) {
+        if (res.status >= 400 && res.status < 500 && res.status !== 429) {
+          return null;
+        }
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) return null;
+      const data = (await res.json()) as LiveSnapshot;
+      if (data && typeof data.fetchedAt === 'string') {
+        return data;
+      }
+      return null;
+    } catch {
+      if (attempt < retries) {
+        const jitter = Math.floor(Math.random() * 150);
+        await new Promise((r) => setTimeout(r, baseDelayMs * 2 ** attempt + jitter));
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * Loads real static snapshot immediately (zero demo flash), then fetches live
+ * `/api/live-sync` so fresh platform changes appear on every reload.
+ * Never overwrites a newer cached snapshot with an older static file.
+ */
+export async function fetchStaticSnapshot(): Promise<LiveSnapshot | null> {
+  const data = await fetchJsonEndpoint('/data/live-snapshot.json', 1, 300);
+  if (!data) return null;
+  const cached = readCachedSnapshot();
+  const cachedTs = cached ? new Date(cached.fetchedAt).getTime() : 0;
+  const staticTs = new Date(data.fetchedAt).getTime();
+  if (cached && Number.isFinite(cachedTs) && cachedTs > staticTs) {
+    return cached;
+  }
+  writeCachedSnapshot(data);
+  return data;
+}
+
+/**
+ * Deduplicates concurrent live sync requests so multiple clicks or parallel
+ * callers share a single outbound request instead of flooding the server.
+ */
+export async function fetchFreshLiveSnapshot(): Promise<LiveSnapshot | null> {
+  if (inFlightLiveSync) return inFlightLiveSync;
+  inFlightLiveSync = fetchJsonEndpoint('/api/live-sync', 2, 500)
+    .then((data) => {
+      if (data) writeCachedSnapshot(data);
+      return data;
+    })
+    .finally(() => {
+      inFlightLiveSync = null;
+    });
+  return inFlightLiveSync;
+}
+
+export function formatSyncLabel(snapshot: LiveSnapshot | null, isSyncing: boolean): string {
+  if (isSyncing && !snapshot) return 'SYNCING LIVE...';
+  if (!snapshot) return 'OFFLINE SNAPSHOT';
+  const okCount = Object.values(snapshot.sources || {}).filter(Boolean).length;
+  if (isSyncing) return `REFRESHING (${okCount}/6)...`;
+  const ts = new Date(snapshot.fetchedAt).getTime();
+  if (Number.isNaN(ts)) return `LIVE (${okCount}/6)`;
+  const mins = Math.floor((Date.now() - ts) / 60_000);
+  const age =
+    mins < 1 ? 'just now' : mins < 60 ? `${mins}m ago` : `${Math.floor(mins / 60)}h ago`;
+  return `LIVE ${okCount}/6 • ${age}`;
+}
