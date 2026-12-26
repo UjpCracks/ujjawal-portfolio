@@ -136,15 +136,17 @@ export function FeaturedRow({
         {featuredProject ? (
           <div className="flex flex-1 flex-col gap-2 md:gap-3">
             {/* Project screenshot preview slot (uses dashboards_clips image when available) */}
-            <div className="flex h-24 w-full flex-col items-center justify-center gap-2 overflow-hidden rounded-lg border border-white/8 bg-[#151515] p-1 text-zinc-500 md:h-40 md:p-1.5">
+            <div className="flex h-24 w-full flex-col items-center justify-center gap-2 overflow-hidden rounded-lg border border-white/8 bg-[#151515] p-1.5 text-zinc-500 md:h-40 md:p-2">
               {hasFeaturedProjectImg ? (
-                <img
-                  src={featuredProjectImgUrl}
-                  alt={`${featuredProject.name} preview`}
-                  className="h-full w-full object-contain"
-                  loading="lazy"
-                  onError={() => setProjectImgFailed(true)}
-                />
+                <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-md bg-[#101010]">
+                  <img
+                    src={featuredProjectImgUrl}
+                    alt={`${featuredProject.name} preview`}
+                    className="h-full w-full object-contain"
+                    loading="lazy"
+                    onError={() => setProjectImgFailed(true)}
+                  />
+                </div>
               ) : (
                 <>
                   <Image className="h-6 w-6 stroke-[1.5] md:h-7 md:w-7" aria-hidden="true" />
