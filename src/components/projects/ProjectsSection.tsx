@@ -11,13 +11,13 @@ function ProjectCardPreview({ project }: { project: ProjectItem }) {
   const hasPreviewImage = previewUrl && previewUrl !== '#';
 
   return (
-    <div className="flex aspect-[16/10] w-full items-center justify-center overflow-hidden border-b border-white/6 bg-[#151515] p-2.5 font-mono-num text-[11px] tracking-widest text-zinc-600">
+    <div className="flex aspect-[16/10] w-full items-center justify-center overflow-hidden border-b border-white/6 p-2.5 font-mono-num text-[11px] tracking-widest text-zinc-600">
       {hasPreviewImage ? (
-        <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-lg border border-white/6 bg-[#101010]">
+        <div className="h-full w-full overflow-hidden rounded-lg border border-white/6">
           <img
             src={previewUrl}
             alt={`${project.name} preview`}
-            className="h-full w-full object-contain"
+            className="h-full w-full object-cover object-center"
             loading="lazy"
             onError={() => setImageFailed(true)}
           />
