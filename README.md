@@ -25,7 +25,8 @@ I'm an undergraduate engineering student passionate about **building intelligent
 This repository powers my **read-only personal developer portfolio & live coding analytics dashboard**, which automatically syncs real data across **7 platforms** (GitHub, LeetCode, GeeksforGeeks, CodeChef, Codeforces, HackerRank, and Credly).
 
 ---
-
+![Dashboard Preview](dashboards_clips/Screenshot%202026-12-26%20171309.jpg)
+---
 ## Tech Stack & Skills
 
 | Area | Technologies |
