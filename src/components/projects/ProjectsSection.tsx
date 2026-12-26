@@ -11,8 +11,8 @@ function ProjectCardPreview({ project }: { project: ProjectItem }) {
   const hasPreviewImage = previewUrl && previewUrl !== '#';
 
   return hasPreviewImage ? (
-    <div className="aspect-[16/10] w-full overflow-hidden px-4 pt-4 pb-1">
-      <div className="h-full w-full overflow-hidden rounded-lg border border-white/[0.04]">
+    <div className="aspect-[16/10] w-full overflow-hidden px-2 pt-2 pb-0">
+      <div className="h-full w-full overflow-hidden rounded-lg">
         <img
           src={previewUrl}
           alt={`${project.name} preview`}
@@ -59,7 +59,7 @@ export function ProjectsSection({
             <div>
               {/* Repo dashboards_clips preview image, or monochromatic fallback label */}
               <ProjectCardPreview project={project} />
-              <div className="p-4">
+              <div className="px-2 pt-3 pb-3">
                 <div className="mb-2 flex items-start justify-between gap-2">
                   <h4 className="text-sm font-semibold text-zinc-100">
                     {project.name}
@@ -84,7 +84,7 @@ export function ProjectsSection({
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-4 border-t border-white/6 px-4 py-3 text-xs">
+            <div className="flex items-center justify-between gap-4 border-t border-white/6 px-2 py-2.5 text-xs">
               <div className="flex items-center gap-4">
                 <a
                   href={getSafeHref(project.repoUrl)}
