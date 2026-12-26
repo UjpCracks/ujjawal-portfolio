@@ -1,18 +1,17 @@
 <div align="center">
 
-# Hi there, I'm Ujjawal Patel 👋
+# Ujjawal Patel
 
-### Machine Learning Engineer • AI/ML • Data Science • Competitive Programmer
+**Machine Learning Engineer | AI/ML | Data Science | Competitive Programming**
 
-B.Tech in Computer Science & Engineering (AI & ML) at **[Gyan Ganga Institute of Technology & Sciences, Jabalpur (MP)](https://ggits.org/)** (Expected 2028 • CGPA: `8.33 / 10.0`)
+B.Tech Computer Science & Engineering (AI & ML)
+Gyan Ganga Institute of Technology & Sciences, Jabalpur, MP · 2028
+CGPA: **8.33/10**
 
-<p>
-  <a href="https://github.com/UjpCracks"><img src="https://img.shields.io/badge/GitHub-UjpCracks-181818?style=for-the-badge&logo=github&logoColor=white" alt="GitHub" /></a>
-  <a href="https://www.linkedin.com/in/ujjawal-patel-3a5730329"><img src="https://img.shields.io/badge/LinkedIn-Ujjawal%20Patel-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn" /></a>
-  <a href="https://x.com/UjjawalPat68300"><img src="https://img.shields.io/badge/X-@UjjawalPat68300-101010?style=for-the-badge&logo=x&logoColor=white" alt="X" /></a>
-  <a href="mailto:patelujjawal98@gmail.com"><img src="https://img.shields.io/badge/Email-patelujjawal98%40gmail.com-22c55e?style=for-the-badge&logo=gmail&logoColor=white" alt="Email" /></a>
-  <a href="https://drive.google.com/file/d/1ap6kQhug8IfD57ZGls3R6TZpB_btqxMF/view?usp=sharing"><img src="https://img.shields.io/badge/Resume-View%20PDF-181818?style=for-the-badge&logo=googledrive&logoColor=22c55e" alt="Resume" /></a>
-</p>
+---
+
+\<p align="center">   \<a href="[https://github.com/UjpCracks](https://github.com/UjpCracks)">     \<img src="[https://img.shields.io/badge/GitHub-181818?style=flat-square&logo=github&logoColor=white](https://img.shields.io/badge/GitHub-181818?style=flat-square\&logo=github\&logoColor=white)" />   \</a>   \<a href="[https://www.linkedin.com/in/ujjawal-patel-3a5730329](https://www.linkedin.com/in/ujjawal-patel-3a5730329)">     \<img src="[https://img.shields.io/badge/LinkedIn-181818?style=flat-square&logo=linkedin&logoColor=white](https://img.shields.io/badge/LinkedIn-181818?style=flat-square\&logo=linkedin\&logoColor=white)" />   \</a>   \<a href="[https://x.com/UjjawalPat68300](https://x.com/UjjawalPat68300)">     \<img src="[https://img.shields.io/badge/X-181818?style=flat-square&logo=x&logoColor=white](https://img.shields.io/badge/X-181818?style=flat-square\&logo=x\&logoColor=white)" />   \</a>   \<a href="mailto\:patelujjawal98\@gmail.com">     \<img src="[https://img.shields.io/badge/Email-181818?style=flat-square&logo=gmail&logoColor=white](https://img.shields.io/badge/Email-181818?style=flat-square\&logo=gmail\&logoColor=white)" />   \</a>   \<a href="[https://drive.google.com/file/d/1ap6kQhug8IfD57ZGls3R6TZpB_btqxMF/view?usp=sharing](https://drive.google.com/file/d/1ap6kQhug8IfD57ZGls3R6TZpB_btqxMF/view?usp=sharing)">     \<img src="[https://img.shields.io/badge/Resume-22c55e?style=flat-square&logo=googledrive&logoColor=white](https://img.shields.io/badge/Resume-22c55e?style=flat-square\&logo=googledrive\&logoColor=white)" />   \</a> \</p>
+
 
 </div>
 
