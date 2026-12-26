@@ -49,7 +49,7 @@ This repository powers my **read-only personal developer portfolio & live coding
 
 ---
 ![Dashboard Preview](dashboards_clips/Screenshot%202026-12-26%20171309.jpg)
-LIVE LINK <br> <a href="https://github.com/UjpCracks">
+LIVE LINK <br> <a href="[https://github.com/UjpCracks](https://ujjawal-portfolio-chi.vercel.app/)">
 ---
 ## Tech Stack & Skills
 
