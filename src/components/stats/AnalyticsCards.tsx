@@ -324,7 +324,7 @@ export function DsaTopicAnalysisCard({
   const toggleMobileOpen = onToggleMobileOpen ?? (() => setLocalMobileOpen((prev) => !prev));
   const maxCount = Math.max(1, ...topics.map((t) => t.count));
   const initialCount = 10;
-  const mobileCollapsedCount = 3;
+  const mobileCollapsedCount = 5;
   const mobileExpandedCount = 11;
   const hasMore = topics.length > initialCount;
   const hasMoreMobile = topics.length > mobileExpandedCount;
