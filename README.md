@@ -1,19 +1,29 @@
-<div align="center">
+ <div align="center">
 
-# Ujjawal Patel
+# UJJAWAL PATEL
 
-**Machine Learning Engineer | AI/ML | Data Science | Competitive Programming**
+### Building intelligent systems. Solving problems. Creating impact.
 
-B.Tech Computer Science & Engineering (AI & ML)
-Gyan Ganga Institute of Technology & Sciences, Jabalpur, MP · 2028
-CGPA: **8.33/10**
+**Machine Learning Engineer · AI/ML · Data Science · DSA**
+
+B.Tech CSE (AI & ML) · GGITS Jabalpur · 2028  
+CGPA: **8.33 / 10**
+
+<br/>
+
+[![GitHub](https://img.shields.io/badge/GitHub-Explore%20Profile-181818?style=for-the-badge&logo=github)](https://github.com/UjpCracks)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-181818?style=for-the-badge&logo=linkedin)](https://www.linkedin.com/in/ujjawal-patel-3a5730329)
+[![Resume](https://img.shields.io/badge/Resume-View%20CV-22c55e?style=for-the-badge&logo=googledrive&logoColor=white)](https://drive.google.com/file/d/1ap6kQhug8IfD57ZGls3R6TZpB_btqxMF/view?usp=sharing)
+
+</div>
 
 ---
 
-\<p align="center">   \<a href="[https://github.com/UjpCracks](https://github.com/UjpCracks)">     \<img src="[https://img.shields.io/badge/GitHub-181818?style=flat-square&logo=github&logoColor=white](https://img.shields.io/badge/GitHub-181818?style=flat-square\&logo=github\&logoColor=white)" />   \</a>   \<a href="[https://www.linkedin.com/in/ujjawal-patel-3a5730329](https://www.linkedin.com/in/ujjawal-patel-3a5730329)">     \<img src="[https://img.shields.io/badge/LinkedIn-181818?style=flat-square&logo=linkedin&logoColor=white](https://img.shields.io/badge/LinkedIn-181818?style=flat-square\&logo=linkedin\&logoColor=white)" />   \</a>   \<a href="[https://x.com/UjjawalPat68300](https://x.com/UjjawalPat68300)">     \<img src="[https://img.shields.io/badge/X-181818?style=flat-square&logo=x&logoColor=white](https://img.shields.io/badge/X-181818?style=flat-square\&logo=x\&logoColor=white)" />   \</a>   \<a href="mailto\:patelujjawal98\@gmail.com">     \<img src="[https://img.shields.io/badge/Email-181818?style=flat-square&logo=gmail&logoColor=white](https://img.shields.io/badge/Email-181818?style=flat-square\&logo=gmail\&logoColor=white)" />   \</a>   \<a href="[https://drive.google.com/file/d/1ap6kQhug8IfD57ZGls3R6TZpB_btqxMF/view?usp=sharing](https://drive.google.com/file/d/1ap6kQhug8IfD57ZGls3R6TZpB_btqxMF/view?usp=sharing)">     \<img src="[https://img.shields.io/badge/Resume-22c55e?style=flat-square&logo=googledrive&logoColor=white](https://img.shields.io/badge/Resume-22c55e?style=flat-square\&logo=googledrive\&logoColor=white)" />   \</a> \</p>
+### ABOUT ME
+
+I'm a Computer Science student focused on Machine Learning, intelligent applications, and problem-solving. I enjoy turning ideas into practical projects and continuously improving my engineering skills.
 
 
-</div>
 
 ---
 
