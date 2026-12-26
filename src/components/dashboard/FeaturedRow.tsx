@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import { Award, ChevronRight, ExternalLink, FolderGit2, Github, Image } from 'lucide-react';
 import { getSafeHref } from '../../core/utils/security';
 import { SectionCard } from '../ui/Primitives';
@@ -24,17 +23,6 @@ export function FeaturedRow({
 }: FeaturedRowProps) {
   const featuredCert = certificates[0] ?? null;
   const featuredProject = projects[0] ?? null;
-  const [projectImgFailed, setProjectImgFailed] = useState(false);
-
-  useEffect(() => {
-    setProjectImgFailed(false);
-  }, [featuredProject?.previewImageUrl]);
-
-  const featuredProjectImgUrl =
-    featuredProject?.previewImageUrl && !projectImgFailed
-      ? getSafeHref(featuredProject.previewImageUrl)
-      : '';
-  const hasFeaturedProjectImg = featuredProjectImgUrl && featuredProjectImgUrl !== '#';
 
   return (
     <div className="grid grid-cols-2 items-stretch gap-2.5 md:grid-cols-1 md:gap-4 lg:grid-cols-2">
@@ -124,24 +112,12 @@ export function FeaturedRow({
 
         {featuredProject ? (
           <div className="flex flex-1 flex-col gap-2 md:gap-3">
-            {/* Project screenshot preview slot (uses dashboards_clips image when available) */}
+            {/* Project screenshot preview slot */}
             <div className="flex h-24 w-full flex-col items-center justify-center gap-2 overflow-hidden rounded-lg border border-white/8 bg-[#151515] text-zinc-500 md:h-40">
-              {hasFeaturedProjectImg ? (
-                <img
-                  src={featuredProjectImgUrl}
-                  alt={`${featuredProject.name} preview`}
-                  className="h-full w-full object-cover"
-                  loading="lazy"
-                  onError={() => setProjectImgFailed(true)}
-                />
-              ) : (
-                <>
-                  <Image className="h-6 w-6 stroke-[1.5] md:h-7 md:w-7" aria-hidden="true" />
-                  <span className="truncate px-2 font-mono-num text-[9px] tracking-wider uppercase md:text-[10px]">
-                    {featuredProject.screenshotLabel}
-                  </span>
-                </>
-              )}
+              <Image className="h-6 w-6 stroke-[1.5] md:h-7 md:w-7" aria-hidden="true" />
+              <span className="truncate px-2 font-mono-num text-[9px] tracking-wider uppercase md:text-[10px]">
+                {featuredProject.screenshotLabel}
+              </span>
             </div>
 
             <div className="flex items-start justify-between gap-2 md:gap-3">

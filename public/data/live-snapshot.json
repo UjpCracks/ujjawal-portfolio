@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-26T06:34:57.217Z",
+  "fetchedAt": "2026-12-26T12:10:03.069Z",
   "sources": {
     "github": true,
     "leetcode": true,
@@ -10,21 +10,30 @@
     "codeforces": true
   },
   "github": {
-    "publicRepos": 5,
+    "publicRepos": 6,
     "followers": 2,
     "stars": 2,
     "publicContributions": 0,
     "topLanguages": [
       {
         "name": "HTML",
-        "share": 75
+        "share": 60
+      },
+      {
+        "name": "TypeScript",
+        "share": 20
       },
       {
         "name": "Jupyter Notebook",
-        "share": 25
+        "share": 20
       }
     ],
     "recentActivity": [
+      {
+        "repo": "ujjawal-portfolio",
+        "summary": "Personal developer portfolio & live coding analytics dashboard built with React, TypeScript, Vite & Tailwind CSS — auto-syncing LeetCode, GFG, CodeChef, Codeforces, HackerRank, GitHub & Credly stats.",
+        "date": "Dec 2026"
+      },
       {
         "repo": "Fake_news_detection",
         "summary": "The project is inspired by the increasing spread of misinformation online and the need for automated systems that can help users quickly assess the credibility of news content.",
@@ -34,15 +43,23 @@
         "repo": "Regenre",
         "summary": "Re:Genre is an AI-powered movie recommendation system that suggests films based on similarity using content-based filtering. It provides a clean, modern UI and dynamically fetches movie posters using OMDb",
         "date": "Sept 2026"
-      },
-      {
-        "repo": "ner_landslide",
-        "summary": "Updated repository",
-        "date": "Aug 2026"
       }
     ]
   },
   "projects": [
+    {
+      "id": "gh-1512218424",
+      "name": "ujjawal-portfolio",
+      "description": "Personal developer portfolio & live coding analytics dashboard built with React, TypeScript, Vite & Tailwind CSS — auto-syncing LeetCode, GFG, CodeChef, Codeforces, HackerRank, GitHub & Credly stats.",
+      "technologies": [
+        "TypeScript"
+      ],
+      "status": "Active",
+      "repoUrl": "https://github.com/UjpCracks/ujjawal-portfolio",
+      "liveUrl": "https://ujjawal-portfolio-chi.vercel.app/",
+      "screenshotLabel": "UJJAWAL-PORTFOLIO • GITHUB",
+      "stars": 0
+    },
     {
       "id": "gh-1220912198",
       "name": "Fake_news_detection",
@@ -92,6 +109,7 @@
       "repoUrl": "https://github.com/UjpCracks/Kashi_a-quiet-listening-room",
       "liveUrl": "https://kashi-a-quiet-listening-room.vercel.app/",
       "screenshotLabel": "KASHI_A-QUIET-LISTEN • GITHUB",
+      "previewImageUrl": "https://raw.githubusercontent.com/UjpCracks/Kashi_a-quiet-listening-room/main/dashboards_clips/Screenshot%202026-12-26%20172204.jpg",
       "stars": 0
     }
   ],
@@ -106,7 +124,7 @@
     "contestRating": 0,
     "contestsAttended": 0,
     "contestSolved": 0,
-    "globalRanking": 3652456,
+    "globalRanking": 3537761,
     "badgesCount": 0,
     "annualSubmissions": 77
   },
