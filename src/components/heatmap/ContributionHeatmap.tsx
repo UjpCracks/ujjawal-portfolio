@@ -128,6 +128,23 @@ export function ContributionHeatmap({
     };
   }, [badgesMenuOpen, ranksMenuOpen]);
 
+  // Dismiss heatmap cell & info popups instantly on any scroll or touch swipe
+  useEffect(() => {
+    if (!hovered && !infoHovered) return;
+    const dismiss = () => {
+      setHovered(null);
+      setInfoHovered(false);
+    };
+    window.addEventListener('scroll', dismiss, { capture: true, passive: true });
+    window.addEventListener('touchmove', dismiss, { passive: true });
+    window.addEventListener('resize', dismiss, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', dismiss, { capture: true });
+      window.removeEventListener('touchmove', dismiss);
+      window.removeEventListener('resize', dismiss);
+    };
+  }, [hovered, infoHovered]);
+
   const monthBlocks = useMemo(() => {
     const endKey = streak.referenceDate;
     const lookbackDays = range === '6m' ? 182 : 364;

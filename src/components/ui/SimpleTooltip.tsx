@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 
 interface SimpleTooltipProps {
   content?: string;
@@ -18,6 +18,19 @@ export function SimpleTooltip({
   className = 'inline-flex',
 }: SimpleTooltipProps) {
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
+
+  useEffect(() => {
+    if (!pos) return;
+    const dismiss = () => setPos(null);
+    window.addEventListener('scroll', dismiss, { capture: true, passive: true });
+    window.addEventListener('touchmove', dismiss, { passive: true });
+    window.addEventListener('resize', dismiss, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', dismiss, { capture: true });
+      window.removeEventListener('touchmove', dismiss);
+      window.removeEventListener('resize', dismiss);
+    };
+  }, [pos]);
 
   if (!content) return <>{children}</>;
 
