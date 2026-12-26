@@ -319,7 +319,10 @@ export function DsaTopicAnalysisCard({ topics }: { topics: DsaTopicStat[] }) {
         </div>
 
         <div className="hidden md:block">
-          <CardHeader title="DSA Topic Analysis" infoTooltip="LeetCode solved problem tags" />
+          <CardHeader
+            title="DSA Topic Analysis"
+            infoTooltip="Solved problem tags from LeetCode, GeeksforGeeks, and Codeforces (CodeChef does not expose problem tags publicly)"
+          />
         </div>
 
         <div className="space-y-1.5 md:space-y-2.5">

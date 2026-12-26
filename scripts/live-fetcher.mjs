@@ -311,10 +311,14 @@ async function fetchGeeksforGeeks() {
 
   // Build qualifying activity events strictly from GFG user_subtime timestamps (IST)
   const activities = [];
+  const solvedSlugs = new Set();
   for (const bucket of ['School', 'Basic', 'Easy', 'Medium', 'Hard']) {
     const items = result[bucket];
     if (!items || typeof items !== 'object') continue;
     for (const [id, entry] of Object.entries(items)) {
+      if (entry?.slug && typeof entry.slug === 'string') {
+        solvedSlugs.add(entry.slug);
+      }
       const subtime = entry?.user_subtime;
       if (!subtime || typeof subtime !== 'string') continue;
       // GFG timestamps are recorded in IST (YYYY-MM-DD HH:mm:ss)
@@ -330,6 +334,30 @@ async function fetchGeeksforGeeks() {
       }
     }
   }
+
+  // Fetch topic_tags for solved GFG problems in parallel batches of 8 (cap 40 for speed)
+  const gfgTopicMap = {};
+  const slugList = Array.from(solvedSlugs).slice(0, 40);
+  const BATCH_SIZE = 8;
+  for (let i = 0; i < slugList.length; i += BATCH_SIZE) {
+    const batch = slugList.slice(i, i + BATCH_SIZE);
+    const batchResults = await Promise.allSettled(
+      batch.map((slug) =>
+        fetchJson(`https://practiceapi.geeksforgeeks.org/api/vr/problems/${encodeURIComponent(slug)}/`),
+      ),
+    );
+    for (const res of batchResults) {
+      if (res.status !== 'fulfilled') continue;
+      const tags = res.value?.results?.tags?.topic_tags;
+      if (!Array.isArray(tags)) continue;
+      for (const tag of tags) {
+        if (typeof tag === 'string' && tag.trim()) {
+          gfgTopicMap[tag.trim()] = (gfgTopicMap[tag.trim()] || 0) + 1;
+        }
+      }
+    }
+  }
+  const topics = Object.entries(gfgTopicMap).map(([topic, count]) => ({ topic, count }));
 
   const htmlSolved = Number(html.match(/total_problems_solved\\?":\s*(\d+)/)?.[1] || 0);
   const instRank = Number(html.match(/institute_rank\\?":\s*(\d+)/)?.[1] || 0);
@@ -350,6 +378,7 @@ async function fetchGeeksforGeeks() {
       instituteRank: instRank > 0 ? instRank : null,
       badgesCount: 0,
     },
+    topics,
     activities,
   };
 }
@@ -473,12 +502,20 @@ async function fetchCodeforces() {
 
   const solvedSet = new Set();
   const contestSolvedSet = new Set();
+  const cfTopicMap = {};
   const activities = [];
   for (const sub of Array.isArray(statusJson?.result) ? statusJson.result : []) {
     if (sub?.verdict === 'OK' && sub?.problem?.name) {
       const key = `${sub.problem.contestId ?? ''}-${sub.problem.index ?? ''}-${sub.problem.name}`;
       if (!solvedSet.has(key)) {
         solvedSet.add(key);
+        if (Array.isArray(sub.problem.tags)) {
+          for (const tag of sub.problem.tags) {
+            if (typeof tag === 'string' && tag.trim()) {
+              cfTopicMap[tag.trim()] = (cfTopicMap[tag.trim()] || 0) + 1;
+            }
+          }
+        }
         if (typeof sub.creationTimeSeconds === 'number') {
           activities.push({
             id: `cf-${sub.id ?? key}`,
@@ -494,6 +531,7 @@ async function fetchCodeforces() {
       }
     }
   }
+  const topics = Object.entries(cfTopicMap).map(([topic, count]) => ({ topic, count }));
 
   return {
     stats: {
@@ -505,8 +543,62 @@ async function fetchCodeforces() {
       contestSolved: contestSolvedSet.size,
       ...(Number.isFinite(bestRank) ? { bestRank } : {}),
     },
+    topics,
     activities,
   };
+}
+
+const TOPIC_ALIASES = {
+  arrays: 'Array',
+  array: 'Array',
+  strings: 'String',
+  string: 'String',
+  mathematical: 'Math',
+  mathematics: 'Math',
+  math: 'Math',
+  sorting: 'Sorting',
+  sortings: 'Sorting',
+  hash: 'Hash Table',
+  hashing: 'Hash Table',
+  'hash table': 'Hash Table',
+  'bit magic': 'Bit Manipulation',
+  bitmasks: 'Bit Manipulation',
+  'bit manipulation': 'Bit Manipulation',
+  greedy: 'Greedy',
+  recursion: 'Recursion',
+  'two pointers': 'Two Pointers',
+  'two-pointer-algorithm': 'Two Pointers',
+  'binary search': 'Binary Search',
+  'dynamic programming': 'Dynamic Programming',
+  dp: 'Dynamic Programming',
+  simulation: 'Simulation',
+  implementation: 'Implementation',
+  'number theory': 'Number Theory',
+  'brute force': 'Brute Force',
+  'data structures': 'Data Structures',
+};
+
+function normalizeTopicName(raw) {
+  const cleaned = String(raw || '').trim();
+  if (!cleaned) return '';
+  const mapped = TOPIC_ALIASES[cleaned.toLowerCase()];
+  if (mapped) return mapped;
+  return cleaned.replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+function mergeTopics(...lists) {
+  const merged = {};
+  for (const list of lists) {
+    for (const item of list || []) {
+      const name = normalizeTopicName(item?.topic);
+      const count = Number(item?.count) || 0;
+      if (!name || count <= 0) continue;
+      merged[name] = (merged[name] || 0) + count;
+    }
+  }
+  return Object.entries(merged)
+    .map(([topic, count]) => ({ topic, count }))
+    .sort((a, b) => b.count - a.count);
 }
 
 /**
@@ -551,13 +643,16 @@ export async function fetchAllLivePortfolioData() {
     ...(lc?.badges || []),
   ];
 
+  // Merge DSA topic tags from LeetCode + GeeksforGeeks + Codeforces
+  const topics = mergeTopics(lc?.topics, gfg?.topics, cf?.topics);
+
   return {
     fetchedAt: new Date().toISOString(),
     sources,
     github: gh?.stats || null,
     projects: gh?.projects || [],
     leetcode: lc?.stats || null,
-    topics: lc?.topics || [],
+    topics,
     geeksforgeeks: gfg?.stats || null,
     hackerrank: hr?.stats || null,
     codechef: cc?.stats || null,

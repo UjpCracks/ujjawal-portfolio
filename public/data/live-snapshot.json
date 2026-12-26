@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-26T12:10:03.069Z",
+  "fetchedAt": "2026-12-26T13:06:02.587Z",
   "sources": {
     "github": true,
     "leetcode": true,
@@ -58,6 +58,7 @@
       "repoUrl": "https://github.com/UjpCracks/ujjawal-portfolio",
       "liveUrl": "https://ujjawal-portfolio-chi.vercel.app/",
       "screenshotLabel": "UJJAWAL-PORTFOLIO • GITHUB",
+      "previewImageUrl": "https://raw.githubusercontent.com/UjpCracks/ujjawal-portfolio/main/dashboards_clips/Screenshot%202026-12-26%20171309.jpg",
       "stars": 0
     },
     {
@@ -131,19 +132,23 @@
   "topics": [
     {
       "topic": "Math",
-      "count": 23
+      "count": 33
     },
     {
       "topic": "Array",
-      "count": 17
+      "count": 31
     },
     {
       "topic": "Sorting",
-      "count": 6
+      "count": 7
     },
     {
       "topic": "Hash Table",
       "count": 6
+    },
+    {
+      "topic": "Pattern-Printing",
+      "count": 5
     },
     {
       "topic": "Simulation",
@@ -170,11 +175,23 @@
       "count": 2
     },
     {
+      "topic": "Divide And Conquer",
+      "count": 2
+    },
+    {
+      "topic": "Searching",
+      "count": 2
+    },
+    {
       "topic": "Binary Search",
       "count": 1
     },
     {
-      "topic": "Divide and Conquer",
+      "topic": "Number Theory",
+      "count": 1
+    },
+    {
+      "topic": "Palindrome",
       "count": 1
     }
   ],
