@@ -89,7 +89,7 @@ export function TopNavBar({
 }: TopNavBarProps) {
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-40 border-b border-white/10 bg-[#101010]/55 shadow-[0_8px_24px_rgba(0,0,0,0.28)] backdrop-blur-xl backdrop-saturate-150 transition-[transform,opacity] duration-500 ease-out will-change-transform md:border-b-0 md:bg-transparent md:shadow-none md:backdrop-blur-none md:backdrop-saturate-100 ${
+      className={`fixed inset-x-0 top-0 z-40 border-b border-white/10 bg-[#101010]/55 shadow-[0_8px_24px_rgba(0,0,0,0.28)] backdrop-blur-xl backdrop-saturate-150 transition-[transform,opacity] duration-500 ease-out will-change-transform md:absolute md:border-b-0 md:bg-transparent md:shadow-none md:backdrop-blur-none md:backdrop-saturate-100 ${
         visible
           ? 'translate-y-0 opacity-100 pointer-events-auto'
           : 'translate-y-0 opacity-100 pointer-events-auto md:-translate-y-full md:opacity-0 md:pointer-events-none'
