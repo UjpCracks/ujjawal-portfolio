@@ -251,7 +251,7 @@ export function ContributionHeatmap({
             {badges.length > 0 && (
               <div
                 ref={badgeMenuRef}
-                className="relative"
+                className="md:relative"
                 onMouseEnter={() => setBadgesMenuOpen(true)}
                 onMouseLeave={() => {
                   if (!badgesMenuPinned) setBadgesMenuOpen(false);
@@ -283,7 +283,7 @@ export function ContributionHeatmap({
                   <div
                     role="listbox"
                     aria-label="All coding platform badges"
-                    className="absolute right-0 top-full z-40 mt-2 w-60 rounded-xl border border-white/10 bg-[#1a1a1a] p-2 shadow-xl shadow-black/60"
+                    className="absolute left-0 top-12 z-40 w-60 max-w-[calc(100vw-2.5rem)] rounded-xl border border-white/10 bg-[#1a1a1a] p-2 shadow-xl shadow-black/60 md:left-auto md:right-0 md:top-full md:mt-2 md:max-w-none"
                   >
                     <p className="mb-1.5 px-1.5 text-[10px] font-medium text-zinc-400">
                       All Badges ({badges.length})
@@ -412,7 +412,7 @@ export function ContributionHeatmap({
                   <div
                     role="listbox"
                     aria-label="All coding platform ranks"
-                    className="absolute right-0 top-full z-40 mt-2 w-60 rounded-xl border border-white/10 bg-[#1a1a1a] p-2 shadow-xl shadow-black/60"
+                    className="absolute right-0 top-full z-40 mt-2 w-60 max-w-[calc(100vw-2.5rem)] rounded-xl border border-white/10 bg-[#1a1a1a] p-2 shadow-xl shadow-black/60 md:max-w-none"
                   >
                     <p className="mb-1.5 px-1.5 text-[10px] font-medium text-zinc-400">
                       Platform Ranks ({platformRanks.length})
