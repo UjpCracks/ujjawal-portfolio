@@ -122,10 +122,10 @@ export function ExperienceAndAchievementsRow() {
 
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-semibold text-zinc-100">{item.role}</p>
-                  <p className="mt-0.5 hidden text-[11px] text-zinc-400 md:block">
+                  <p className="mt-0.5 text-[10px] text-zinc-400 md:text-[11px]">
                     {item.org} • <span className="text-zinc-500">{item.period}</span>
                   </p>
-                  <p className="mt-1 hidden text-[10px] leading-relaxed text-zinc-500 md:block">
+                  <p className="mt-1 line-clamp-2 text-[10px] leading-relaxed text-zinc-500 md:line-clamp-none">
                     {item.detail}
                   </p>
                 </div>
@@ -171,7 +171,10 @@ export function ExperienceAndAchievementsRow() {
 
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-semibold text-zinc-100">{item.title}</p>
-                  <p className="mt-0.5 hidden text-[11px] text-zinc-400 md:block">{item.org}</p>
+                  <p className="mt-0.5 text-[10px] text-zinc-400 md:text-[11px]">
+                    {item.org}
+                    <span className="text-zinc-300 md:hidden"> • {item.highlight}</span>
+                  </p>
                   <p className="mt-1 hidden text-[10px] font-medium text-zinc-300 md:block">
                     {item.highlight}
                   </p>
