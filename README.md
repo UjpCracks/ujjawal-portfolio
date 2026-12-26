@@ -1,34 +1,26 @@
-  <div align="center">
+ <div align="center">
 
 # Ujjawal Patel
 
-**Machine Learning Engineer | AI/ML | Data Science**
+### Machine Learning Engineer | AI/ML | Data Science
 
 *Developing intelligent solutions through machine learning, data, and software engineering.*
 
 <br/>
 
-B.Tech · Computer Science & Engineering (AI & ML)  
-Gyan Ganga Institute of Technology & Sciences, Jabalpur  
-**2028** &nbsp; · &nbsp; **CGPA 8.33/10**
+**B.Tech — Computer Science & Engineering (AI & ML)**
+
+Gyan Ganga Institute of Technology & Sciences, Jabalpur
+
+**Expected Graduation:** 2028 &nbsp; · &nbsp; **CGPA:** 8.33 / 10.0
 
 <br/>
 
-<a href="https://github.com/UjpCracks">
-  <img src="https://img.shields.io/badge/GitHub-Profile-242424?style=for-the-badge&logo=github&logoColor=white" />
-</a>
-<a href="https://www.linkedin.com/in/ujjawal-patel-3a5730329">
-  <img src="https://img.shields.io/badge/LinkedIn-Profile-242424?style=for-the-badge&logo=linkedin&logoColor=white" />
-</a>
-<a href="https://x.com/UjjawalPat68300">
-  <img src="https://img.shields.io/badge/X-Profile-242424?style=for-the-badge&logo=x&logoColor=white" />
-</a>
-<a href="mailto:patelujjawal98@gmail.com">
-  <img src="https://img.shields.io/badge/Email-Contact-242424?style=for-the-badge&logo=gmail&logoColor=white" />
-</a>
-<a href="https://drive.google.com/file/d/1ap6kQhug8IfD57ZGls3R6TZpB_btqxMF/view?usp=sharing">
-  <img src="https://img.shields.io/badge/Resume-View-198754?style=for-the-badge&logo=googledrive&logoColor=white" />
-</a>
+<a href="https://github.com/UjpCracks"><img src="https://img.shields.io/badge/GitHub-Profile-242424?style=for-the-badge&logo=github&logoColor=white" alt="GitHub"/></a>
+<a href="https://www.linkedin.com/in/ujjawal-patel-3a5730329"><img src="https://img.shields.io/badge/LinkedIn-Profile-242424?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn"/></a>
+<a href="https://x.com/UjjawalPat68300"><img src="https://img.shields.io/badge/X-Profile-242424?style=for-the-badge&logo=x&logoColor=white" alt="X"/></a>
+<a href="mailto:patelujjawal98@gmail.com"><img src="https://img.shields.io/badge/Email-Contact-242424?style=for-the-badge&logo=gmail&logoColor=white" alt="Email"/></a>
+<a href="https://drive.google.com/file/d/1ap6kQhug8IfD57ZGls3R6TZpB_btqxMF/view?usp=sharing"><img src="https://img.shields.io/badge/Resume-View-198754?style=for-the-badge&logo=googledrive&logoColor=white" alt="Resume"/></a>
 
 </div>
 
