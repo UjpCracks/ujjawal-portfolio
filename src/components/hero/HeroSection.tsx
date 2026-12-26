@@ -129,7 +129,7 @@ export function HeroSection({
   return (
     <section
       id="hero"
-      className="relative flex flex-col justify-between overflow-hidden border-b border-white/8 bg-[#101010] md:min-h-screen lg:h-[100dvh] lg:min-h-[600px]"
+      className="relative flex flex-col justify-between overflow-hidden bg-[#101010] md:min-h-screen md:border-b md:border-white/8 lg:h-[100dvh] lg:min-h-[600px]"
     >
       {/* Subtle radial spotlight behind the portrait + green bottom-right ambient tint */}
       <div
@@ -156,7 +156,7 @@ export function HeroSection({
       </div>
 
       {/* Main content container fitted cleanly inside 100dvh */}
-      <div className="relative z-20 mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-between px-5 pb-8 pt-20 sm:px-8 md:pb-4 lg:justify-between lg:px-12 lg:pb-5 lg:pt-[72px]">
+      <div className="relative z-20 mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-between px-5 pb-2 pt-20 sm:px-8 md:pb-4 lg:justify-between lg:px-12 lg:pb-5 lg:pt-[72px]">
         {/* LEFT COLUMN — compacted so everything including UJJAWAL fits in one screen */}
         <div className="flex max-w-[520px] flex-col gap-3 lg:mt-8 lg:gap-3.5 xl:mt-10">
           {/* Pill Badge */}

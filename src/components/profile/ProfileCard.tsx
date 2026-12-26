@@ -49,10 +49,17 @@ export function ProfileCard({
     <aside className="dashboard-card flex h-full flex-col gap-4 p-4">
       {/* Top status row */}
       <div className="flex items-center justify-between text-[10px] text-zinc-400">
-        <span className="inline-flex items-center gap-1.5">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#22c55e]" />
-          Public Profile
+        {/* Desktop: small Ujjawal. logo */}
+        <span className="hidden items-baseline text-[13px] font-bold tracking-tight text-white md:inline-flex">
+          <span>Ujjawal</span>
+          <span
+            aria-hidden="true"
+            className="ml-0.5 inline-block h-1.5 w-1.5 rounded-full bg-[#22c55e]"
+          />
         </span>
+
+        {/* Phone: plain Public Profile text (no green dot) */}
+        <span className="text-[10px] text-zinc-400 md:hidden">Public Profile</span>
 
         {onRefreshSync && (
           <SimpleTooltip content="Refresh live data" className="inline-flex md:hidden">

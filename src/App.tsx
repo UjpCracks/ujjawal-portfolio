@@ -566,7 +566,7 @@ export default function App() {
             </div>
 
             <main
-              className={`mx-auto max-w-[1440px] space-y-12 px-5 py-6 transition-[padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:px-8 md:py-12 ${
+              className={`mx-auto max-w-[1440px] space-y-12 px-5 pb-6 pt-2 transition-[padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:px-8 md:py-12 ${
                 sidebarExpanded ? 'md:pl-60' : 'md:pl-24'
               } lg:pr-12`}
             >
