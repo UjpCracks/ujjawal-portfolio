@@ -54,6 +54,7 @@ import { ErrorBoundary } from './components/ui/ErrorBoundary';
 export default function App() {
   const heroWrapRef = useRef<HTMLDivElement | null>(null);
   const pendingScrollIdRef = useRef<string | null>(null);
+  const portfolioScrollYRef = useRef<number>(0);
   const navLockUntilRef = useRef<number>(0);
   const navScrollIntentRef = useRef<{ mode: 'top' | 'below'; expiresAt: number } | null>(null);
   const [atTop, setAtTop] = useState(true);
@@ -97,9 +98,11 @@ export default function App() {
     if ('scrollRestoration' in window.history) {
       window.history.scrollRestoration = 'manual';
     }
-    if (window.location.hash) {
-      window.history.replaceState(null, '', window.location.pathname + window.location.search);
-    }
+    window.history.replaceState(
+      { view: 'portfolio' },
+      '',
+      window.location.pathname + window.location.search
+    );
     navScrollIntentRef.current = null;
     pendingScrollIdRef.current = null;
     setActiveView('portfolio');
@@ -107,6 +110,30 @@ export default function App() {
     setActiveSidebarId('portfolio');
     setAtTop(true);
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+
+    const onPopState = (event: PopStateEvent) => {
+      const nextView = (event.state?.view as SidebarSectionId | undefined) || 'portfolio';
+      setMobileMenuOpen(false);
+      setStreakHistoryOpen(false);
+      navLockUntilRef.current = 0;
+      navScrollIntentRef.current = null;
+      pendingScrollIdRef.current = null;
+      setActiveView(nextView);
+      setActiveSidebarId(nextView);
+      setActiveTopId('home');
+      if (nextView === 'portfolio') {
+        const restoreY = portfolioScrollYRef.current;
+        setAtTop(restoreY <= 24);
+        requestAnimationFrame(() => {
+          window.scrollTo({ top: restoreY, behavior: 'instant' as ScrollBehavior });
+        });
+      } else {
+        setAtTop(false);
+        window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
   const handleSync = async () => {
@@ -550,6 +577,16 @@ export default function App() {
     navLockUntilRef.current = 0;
     navScrollIntentRef.current = null;
     pendingScrollIdRef.current = null;
+    if (activeView === 'portfolio') {
+      portfolioScrollYRef.current = window.scrollY;
+    }
+    if (target !== activeView) {
+      window.history.pushState(
+        { view: target },
+        '',
+        window.location.pathname + window.location.search
+      );
+    }
     setActiveView(target);
     setActiveSidebarId(target);
     setActiveTopId('home');
