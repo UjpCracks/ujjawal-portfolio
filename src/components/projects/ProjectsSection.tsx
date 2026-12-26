@@ -10,21 +10,21 @@ function ProjectCardPreview({ project }: { project: ProjectItem }) {
     project.previewImageUrl && !imageFailed ? getSafeHref(project.previewImageUrl) : '';
   const hasPreviewImage = previewUrl && previewUrl !== '#';
 
-  return (
-    <div className="flex aspect-[16/10] w-full items-center justify-center overflow-hidden border-b border-white/6 p-2.5 font-mono-num text-[11px] tracking-widest text-zinc-600">
-      {hasPreviewImage ? (
-        <div className="h-full w-full overflow-hidden rounded-lg border border-white/6">
-          <img
-            src={previewUrl}
-            alt={`${project.name} preview`}
-            className="h-full w-full object-cover object-center"
-            loading="lazy"
-            onError={() => setImageFailed(true)}
-          />
-        </div>
-      ) : (
-        project.screenshotLabel
-      )}
+  return hasPreviewImage ? (
+    <div className="aspect-[16/10] w-full overflow-hidden px-4 pt-4 pb-1">
+      <div className="h-full w-full overflow-hidden rounded-lg border border-white/[0.04]">
+        <img
+          src={previewUrl}
+          alt={`${project.name} preview`}
+          className="h-full w-full object-cover object-center"
+          loading="lazy"
+          onError={() => setImageFailed(true)}
+        />
+      </div>
+    </div>
+  ) : (
+    <div className="flex aspect-[16/10] w-full items-center justify-center overflow-hidden border-b border-white/6 bg-[#151515] font-mono-num text-[11px] tracking-widest text-zinc-600">
+      {project.screenshotLabel}
     </div>
   );
 }
