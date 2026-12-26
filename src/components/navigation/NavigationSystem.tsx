@@ -35,6 +35,7 @@ export type SidebarSectionId =
   | 'certifications'
   | 'credly'
   | 'projects'
+  | 'topics'
   | 'achievements'
   | 'contact'
   | 'help';

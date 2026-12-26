@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, Info, Star } from 'lucide-react';
+import { BarChart3, ChevronDown, ChevronRight, Info, Star } from 'lucide-react';
 import { CardHeader, SectionCard } from '../ui/Primitives';
 import { BadgeGlyph } from '../ui/PlatformLogos';
 import { SimpleTooltip } from '../ui/SimpleTooltip';
@@ -76,14 +76,20 @@ export function QuestionDistributionCard({
   hackerrank,
   codechef,
   codeforces,
+  mobileOpen: controlledMobileOpen,
+  onToggleMobileOpen,
 }: {
   leetcode: LeetCodeStats;
   gfg: GfgStats;
   hackerrank: HackerRankStats;
   codechef: CodeChefStats;
   codeforces?: CodeforcesStats;
+  mobileOpen?: boolean;
+  onToggleMobileOpen?: () => void;
 }) {
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [localMobileOpen, setLocalMobileOpen] = useState(false);
+  const mobileOpen = controlledMobileOpen ?? localMobileOpen;
+  const toggleMobileOpen = onToggleMobileOpen ?? (() => setLocalMobileOpen((prev) => !prev));
   const [cpExpanded, setCpExpanded] = useState(false);
   const fundTotal = gfg.basic + hackerrank.solved;
   const gfgBasicPct = (gfg.basic / Math.max(1, fundTotal)) * 100;
@@ -247,13 +253,13 @@ export function QuestionDistributionCard({
         </div>
       )}
 
-      {/* Mobile-only independent bottom-right toggle */}
+      {/* Mobile-only synced bottom-right toggle */}
       <div className="mt-2 flex justify-end md:hidden">
         <button
           type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
+          onClick={toggleMobileOpen}
           aria-expanded={mobileOpen}
-          aria-label={mobileOpen ? 'Show less question distribution' : 'Show more question distribution'}
+          aria-label={mobileOpen ? 'Shrink cards' : 'Expand cards'}
           className="inline-flex h-6 w-6 items-center justify-center rounded-lg border border-white/10 bg-[#181818] text-zinc-400 transition-colors hover:border-white/20 hover:text-zinc-100"
         >
           <ChevronDown
@@ -301,12 +307,27 @@ export function AwardsCard({ badges }: { badges: PlatformBadge[] }) {
   );
 }
 
-export function DsaTopicAnalysisCard({ topics }: { topics: DsaTopicStat[] }) {
+export function DsaTopicAnalysisCard({
+  topics,
+  mobileOpen: controlledMobileOpen,
+  onToggleMobileOpen,
+  onViewAllTopics,
+}: {
+  topics: DsaTopicStat[];
+  mobileOpen?: boolean;
+  onToggleMobileOpen?: () => void;
+  onViewAllTopics?: () => void;
+}) {
   const [expanded, setExpanded] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [localMobileOpen, setLocalMobileOpen] = useState(false);
+  const mobileOpen = controlledMobileOpen ?? localMobileOpen;
+  const toggleMobileOpen = onToggleMobileOpen ?? (() => setLocalMobileOpen((prev) => !prev));
   const maxCount = Math.max(1, ...topics.map((t) => t.count));
   const initialCount = 10;
+  const mobileCollapsedCount = 3;
+  const mobileExpandedCount = 11;
   const hasMore = topics.length > initialCount;
+  const hasMoreMobile = topics.length > mobileExpandedCount;
   const visibleTopics = expanded || !hasMore ? topics : topics.slice(0, initialCount);
 
   return (
@@ -326,35 +347,56 @@ export function DsaTopicAnalysisCard({ topics }: { topics: DsaTopicStat[] }) {
         </div>
 
         <div className="space-y-1.5 md:space-y-2.5">
-          {(mobileOpen ? topics : visibleTopics).map((t, idx) => (
-            <div
-              key={t.topic}
-              className={`${
-                idx >= 3 && !mobileOpen ? 'hidden md:grid' : idx >= initialCount && !expanded ? 'grid md:hidden' : 'grid'
-              } grid-cols-[54px_1fr] items-center gap-1.5 text-[10px] md:grid-cols-[112px_1fr] md:gap-3 md:text-xs`}
-            >
-              <span className="truncate text-right text-zinc-400">{t.topic}</span>
-              <div className="h-3 overflow-hidden rounded-[3px] bg-[#151515] md:h-5 md:rounded-[4px]">
-                <div
-                  className="flex h-full min-w-[18px] items-center justify-center rounded-[3px] bg-[#2563eb] px-1 font-mono-num text-[8px] font-bold text-white md:min-w-[26px] md:rounded-[4px] md:px-1.5 md:text-[11px]"
-                  style={{ width: `${Math.max(12, (t.count / maxCount) * 100)}%` }}
-                >
-                  {t.count}
+          {topics.map((t, idx) => {
+            const showMobile = mobileOpen
+              ? idx < mobileExpandedCount
+              : idx < mobileCollapsedCount;
+            const showDesktop = idx < visibleTopics.length;
+            if (!showMobile && !showDesktop) return null;
+            return (
+              <div
+                key={t.topic}
+                className={`${
+                  showMobile && showDesktop
+                    ? 'grid'
+                    : showMobile
+                      ? 'grid md:hidden'
+                      : 'hidden md:grid'
+                } grid-cols-[54px_1fr] items-center gap-1.5 text-[10px] md:grid-cols-[112px_1fr] md:gap-3 md:text-xs`}
+              >
+                <span className="truncate text-right text-zinc-400">{t.topic}</span>
+                <div className="h-3 overflow-hidden rounded-[3px] bg-[#151515] md:h-5 md:rounded-[4px]">
+                  <div
+                    className="flex h-full min-w-[18px] items-center justify-center rounded-[3px] bg-[#2563eb] px-1 font-mono-num text-[8px] font-bold text-white md:min-w-[26px] md:rounded-[4px] md:px-1.5 md:text-[11px]"
+                    style={{ width: `${Math.max(12, (t.count / maxCount) * 100)}%` }}
+                  >
+                    {t.count}
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
 
-      {/* Mobile-only independent bottom-right toggle */}
-      {topics.length > 3 && (
-        <div className="mt-2 flex justify-end md:hidden">
+      {/* Mobile-only synced bottom controls: More (when expanded & overflowing) + shrink/expand arrow */}
+      {topics.length > mobileCollapsedCount && (
+        <div className="mt-2 flex items-center justify-end gap-1.5 md:hidden">
+          {mobileOpen && hasMoreMobile && onViewAllTopics && (
+            <button
+              type="button"
+              onClick={onViewAllTopics}
+              className="inline-flex h-6 items-center gap-0.5 rounded-lg border border-white/10 bg-[#181818] px-2 text-[10px] font-medium text-zinc-300 transition-colors hover:border-white/20 hover:text-white"
+            >
+              More
+              <ChevronRight className="h-3 w-3" />
+            </button>
+          )}
           <button
             type="button"
-            onClick={() => setMobileOpen((prev) => !prev)}
+            onClick={toggleMobileOpen}
             aria-expanded={mobileOpen}
-            aria-label={mobileOpen ? 'Show fewer DSA topics' : 'Show more DSA topics'}
+            aria-label={mobileOpen ? 'Shrink cards' : 'Expand cards'}
             className="inline-flex h-6 w-6 items-center justify-center rounded-lg border border-white/10 bg-[#181818] text-zinc-400 transition-colors hover:border-white/20 hover:text-zinc-100"
           >
             <ChevronDown
@@ -387,6 +429,45 @@ export function DsaTopicAnalysisCard({ topics }: { topics: DsaTopicStat[] }) {
         </div>
       )}
     </SectionCard>
+  );
+}
+
+export function DsaTopicsPage({ topics }: { topics: DsaTopicStat[] }) {
+  const maxCount = Math.max(1, ...topics.map((t) => t.count));
+
+  return (
+    <section className="space-y-4">
+      <div>
+        <h3 className="flex items-center gap-2 text-base font-semibold text-white">
+          <BarChart3 className="h-4 w-4 text-[#22c55e]" />
+          All DSA Topics ({topics.length})
+        </h3>
+        <p className="text-xs text-zinc-500">
+          Solved problem tags from LeetCode, GeeksforGeeks, and Codeforces.
+        </p>
+      </div>
+
+      <SectionCard className="!p-4">
+        <div className="space-y-2.5">
+          {topics.map((t) => (
+            <div
+              key={t.topic}
+              className="grid grid-cols-[120px_1fr] items-center gap-3 text-xs sm:grid-cols-[150px_1fr]"
+            >
+              <span className="truncate text-right text-zinc-300">{t.topic}</span>
+              <div className="h-5 overflow-hidden rounded-[4px] bg-[#151515]">
+                <div
+                  className="flex h-full min-w-[26px] items-center justify-center rounded-[4px] bg-[#2563eb] px-1.5 font-mono-num text-[11px] font-bold text-white"
+                  style={{ width: `${Math.max(12, (t.count / maxCount) * 100)}%` }}
+                >
+                  {t.count}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </SectionCard>
+    </section>
   );
 }
 

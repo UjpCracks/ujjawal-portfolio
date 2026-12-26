@@ -39,6 +39,7 @@ import { ProfileCard } from './components/profile/ProfileCard';
 import { ContributionHeatmap } from './components/heatmap/ContributionHeatmap';
 import {
   DsaTopicAnalysisCard,
+  DsaTopicsPage,
   QuestionDistributionCard,
 } from './components/stats/AnalyticsCards';
 import {
@@ -62,6 +63,7 @@ export default function App() {
   const [sidebarExpanded, setSidebarExpanded] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [streakHistoryOpen, setStreakHistoryOpen] = useState(false);
+  const [mobileAnalyticsOpen, setMobileAnalyticsOpen] = useState(false);
   const [snapshot, setSnapshot] = useState<LiveSnapshot | null>(() => readCachedSnapshot());
   const [isSyncing, setIsSyncing] = useState(false);
   const [syncError, setSyncError] = useState<string | null>(null);
@@ -691,7 +693,12 @@ export default function App() {
                     <div className="grid flex-1 grid-cols-2 items-stretch gap-2.5 md:grid-cols-1 md:gap-4 lg:grid-cols-[1.12fr_0.88fr]">
                       <div className="flex h-full min-w-0 flex-col">
                         <ErrorBoundary sectionName="DSA Topic Analysis">
-                          <DsaTopicAnalysisCard topics={dsaTopics} />
+                          <DsaTopicAnalysisCard
+                            topics={dsaTopics}
+                            mobileOpen={mobileAnalyticsOpen}
+                            onToggleMobileOpen={() => setMobileAnalyticsOpen((prev) => !prev)}
+                            onViewAllTopics={() => handleSelectSection('topics')}
+                          />
                         </ErrorBoundary>
                       </div>
 
@@ -703,6 +710,8 @@ export default function App() {
                             hackerrank={hackerrankStats}
                             codechef={codechefStats}
                             codeforces={codeforcesStats}
+                            mobileOpen={mobileAnalyticsOpen}
+                            onToggleMobileOpen={() => setMobileAnalyticsOpen((prev) => !prev)}
                           />
                         </ErrorBoundary>
                       </div>
@@ -786,6 +795,8 @@ export default function App() {
                 onFeatureProject={handleFeatureProject}
               />
             )}
+
+            {activeView === 'topics' && <DsaTopicsPage topics={dsaTopics} />}
 
             {activeView === 'help' && <HelpSection />}
           </motion.main>
