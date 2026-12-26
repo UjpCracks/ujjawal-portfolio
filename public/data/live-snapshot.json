@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-26T13:06:02.587Z",
+  "fetchedAt": "2026-12-26T17:18:09.994Z",
   "sources": {
     "github": true,
     "leetcode": true,
@@ -132,15 +132,15 @@
   "topics": [
     {
       "topic": "Math",
-      "count": 33
+      "count": 34
     },
     {
       "topic": "Array",
-      "count": 31
+      "count": 32
     },
     {
       "topic": "Sorting",
-      "count": 7
+      "count": 8
     },
     {
       "topic": "Hash Table",
@@ -196,17 +196,17 @@
     }
   ],
   "geeksforgeeks": {
-    "solved": 30,
-    "codingScore": 42,
+    "solved": 32,
+    "codingScore": 48,
     "basic": 18,
-    "easy": 12,
-    "medium": 0,
+    "easy": 13,
+    "medium": 1,
     "hard": 0,
     "basicTotal": 466,
     "easyTotal": 1041,
     "mediumTotal": 1174,
     "hardTotal": 240,
-    "instituteRank": 525,
+    "instituteRank": 495,
     "badgesCount": 0
   },
   "hackerrank": {
@@ -1085,6 +1085,13 @@
       "accepted": true
     },
     {
+      "id": "gfg-Easy-704477",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-26",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
       "id": "gfg-Easy-705338",
       "platform": "geeksforgeeks",
       "occurredAt": "2026-12-15",
@@ -1095,6 +1102,13 @@
       "id": "gfg-Easy-705563",
       "platform": "geeksforgeeks",
       "occurredAt": "2026-12-15",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
+      "id": "gfg-Medium-702382",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-26",
       "solvedCount": 1,
       "accepted": true
     }
