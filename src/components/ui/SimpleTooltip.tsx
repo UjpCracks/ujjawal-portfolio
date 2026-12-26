@@ -22,6 +22,7 @@ export function SimpleTooltip({
   if (!content) return <>{children}</>;
 
   const show = (el: HTMLElement) => {
+    if (typeof window !== 'undefined' && window.innerWidth < 768) return;
     const rect = el.getBoundingClientRect();
     setPos({
       x: rect.left + rect.width / 2,
@@ -56,7 +57,7 @@ export function SimpleTooltip({
             maxWidth: maxTooltipW,
             transform: showBelow ? 'translate(-50%, 0%)' : 'translate(-50%, -100%)',
           }}
-          className="pointer-events-none fixed z-[60] w-max whitespace-normal rounded-md border border-white/10 bg-[#181818] px-2.5 py-1.5 text-center text-[10px] font-normal leading-snug text-zinc-200"
+          className="pointer-events-none fixed z-[60] hidden w-max whitespace-normal rounded-md border border-white/10 bg-[#181818] px-2.5 py-1.5 text-center text-[10px] font-normal leading-snug text-zinc-200 md:block"
         >
           {content}
         </span>
