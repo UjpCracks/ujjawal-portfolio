@@ -62,10 +62,10 @@ export function CertificationsPreviewSection({
                       ? 'Featured on dashboard'
                       : 'Show in Featured Certificate'
                   }
-                  className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-white/5"
+                  className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-white/5"
                 >
                   <Star
-                    className={`h-4 w-4 transition-all duration-200 ${
+                    className={`h-3.5 w-3.5 transition-all duration-200 ${
                       featuredCertId === cred.id
                         ? 'fill-white text-white'
                         : 'text-white/25 hover:text-white/70'
@@ -146,13 +146,13 @@ export function CredlySection({
                   }
                   aria-pressed={isSelected}
                   title={isSelected ? 'Shown in Certifications' : 'Add to Certifications'}
-                  className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-all duration-200 ${
-                    isSelected
-                      ? 'border-[#22c55e] bg-[#22c55e]/15 text-[#22c55e]'
-                      : 'border-white/25 bg-transparent text-transparent hover:border-white/60'
-                  }`}
+                  className="inline-flex h-5 w-5 shrink-0 items-center justify-center transition-all duration-200"
                 >
-                  {isSelected && <Check className="h-3 w-3 stroke-[2.75]" />}
+                  {isSelected ? (
+                    <Check className="h-3.5 w-3.5 stroke-[2.5] text-[#22c55e]" />
+                  ) : (
+                    <span className="h-3.5 w-3.5 rounded-full border border-white/25 transition-colors hover:border-white/60" />
+                  )}
                 </button>
               }
             />

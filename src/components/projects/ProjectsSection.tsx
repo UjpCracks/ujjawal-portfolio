@@ -121,10 +121,10 @@ export function ProjectsSection({
                     ? 'Featured on dashboard'
                     : 'Show in Featured Project'
                 }
-                className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-white/5"
+                className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-white/5"
               >
                 <Star
-                  className={`h-4 w-4 transition-all duration-200 ${
+                  className={`h-3.5 w-3.5 transition-all duration-200 ${
                     featuredProjectId === project.id
                       ? 'fill-white text-white'
                       : 'text-white/25 hover:text-white/70'
