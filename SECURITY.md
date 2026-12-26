@@ -15,9 +15,3 @@ This application is a **publicly accessible, strictly read-only** developer port
 - Server-side platform adapters with strict schema validation (Zod/Pydantic).
 - PostgreSQL with parameterized queries, least-privilege read-only DB user for public API, and separate restricted ingestion role.
 - Strict CORS allowlist, per-IP rate limiting, HTTPS enforcement, HTTP security headers (`Strict-Transport-Security`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`), and sanitized error responses (no stack traces).
-
-### Honest Limitations & Risks
-- No application can be guaranteed completely unhackable.
-- Client-side code and `DEMO DATA` are always inspectable by visitors; security boundaries must be enforced at the backend and database layers once Phase 14 begins.
-- A `<meta http-equiv="Content-Security-Policy">` tag cannot enforce `frame-ancestors`; HTTP response headers MUST be configured at the hosting/CDN layer in production.
-- Official public APIs are not available for every coding platform; future ingestion must only use authorized, compliant sources (never unauthorized scraping or session cookies).
