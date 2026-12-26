@@ -688,14 +688,14 @@ export default function App() {
                       />
                     </ErrorBoundary>
 
-                    <div className="grid flex-1 grid-cols-2 items-start gap-2.5 md:grid-cols-1 md:items-stretch md:gap-4 lg:grid-cols-[1.12fr_0.88fr]">
-                      <div className="min-w-0 md:flex md:h-full md:flex-col">
+                    <div className="grid flex-1 grid-cols-2 items-stretch gap-2.5 md:grid-cols-1 md:gap-4 lg:grid-cols-[1.12fr_0.88fr]">
+                      <div className="flex h-full min-w-0 flex-col">
                         <ErrorBoundary sectionName="DSA Topic Analysis">
                           <DsaTopicAnalysisCard topics={dsaTopics} />
                         </ErrorBoundary>
                       </div>
 
-                      <div className="min-w-0 md:flex md:h-full md:flex-col">
+                      <div className="flex h-full min-w-0 flex-col">
                         <ErrorBoundary sectionName="Question Distribution">
                           <QuestionDistributionCard
                             leetcode={leetcodeStats}

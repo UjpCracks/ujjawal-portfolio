@@ -115,7 +115,7 @@ export function QuestionDistributionCard({
   })();
 
   return (
-    <SectionCard className="flex min-h-[162px] min-w-0 flex-col justify-between overflow-hidden !p-2.5 md:h-full md:min-h-0 md:!p-4">
+    <SectionCard className="flex h-full min-h-[184px] min-w-0 flex-col justify-between overflow-hidden !p-2.5 md:min-h-0 md:!p-4">
       <div>
         <div className="mb-2 text-center md:mb-2.5">
           <h3 className="truncate text-[10px] font-semibold text-zinc-100 md:text-xs">
@@ -310,7 +310,7 @@ export function DsaTopicAnalysisCard({ topics }: { topics: DsaTopicStat[] }) {
   const visibleTopics = expanded || !hasMore ? topics : topics.slice(0, initialCount);
 
   return (
-    <SectionCard className="relative flex min-h-[162px] min-w-0 flex-col justify-between overflow-hidden !p-2.5 md:h-full md:min-h-0 md:!p-4">
+    <SectionCard className="relative flex h-full min-h-[184px] min-w-0 flex-col justify-between overflow-hidden !p-2.5 md:min-h-0 md:!p-4">
       <div>
         <div className="mb-2 text-center md:hidden">
           <h3 className="truncate text-[10px] font-semibold text-zinc-100">
