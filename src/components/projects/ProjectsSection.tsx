@@ -1,7 +1,31 @@
+import { useState } from 'react';
 import { ExternalLink, FolderGit2, Github } from 'lucide-react';
 import { getSafeHref } from '../../core/utils/security';
 import { DemoDataPill } from '../ui/Primitives';
 import type { ProjectItem } from '../../core/types';
+
+function ProjectCardPreview({ project }: { project: ProjectItem }) {
+  const [imageFailed, setImageFailed] = useState(false);
+  const previewUrl =
+    project.previewImageUrl && !imageFailed ? getSafeHref(project.previewImageUrl) : '';
+  const hasPreviewImage = previewUrl && previewUrl !== '#';
+
+  return (
+    <div className="flex h-36 items-center justify-center overflow-hidden border-b border-white/6 bg-[#151515] font-mono-num text-[11px] tracking-widest text-zinc-600">
+      {hasPreviewImage ? (
+        <img
+          src={previewUrl}
+          alt={`${project.name} preview`}
+          className="h-full w-full object-cover"
+          loading="lazy"
+          onError={() => setImageFailed(true)}
+        />
+      ) : (
+        project.screenshotLabel
+      )}
+    </div>
+  );
+}
 
 export function ProjectsSection({ projects }: { projects: ProjectItem[] }) {
   return (
@@ -23,10 +47,8 @@ export function ProjectsSection({ projects }: { projects: ProjectItem[] }) {
         {projects.map((project) => (
           <article key={project.id} className="dashboard-card flex flex-col justify-between overflow-hidden">
             <div>
-              {/* Clean monochromatic screenshot slot */}
-              <div className="flex h-36 items-center justify-center border-b border-white/6 bg-[#151515] font-mono-num text-[11px] tracking-widest text-zinc-600">
-                {project.screenshotLabel}
-              </div>
+              {/* Repo dashboards_clips preview image, or monochromatic fallback label */}
+              <ProjectCardPreview project={project} />
               <div className="p-4">
                 <div className="mb-2 flex items-start justify-between gap-2">
                   <h4 className="text-sm font-semibold text-zinc-100">

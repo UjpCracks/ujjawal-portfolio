@@ -78,6 +78,25 @@ async function fetchText(url, opts = {}) {
   return res.text();
 }
 
+const DASHBOARD_CLIPS_FOLDER = 'dashboards_clips';
+const PREVIEW_IMAGE_EXT_RE = /\.(png|jpe?g|webp|gif|svg|avif)$/i;
+
+async function fetchRepoPreviewImage(owner, repoName, headers) {
+  try {
+    const entries = await fetchJson(
+      `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/contents/${DASHBOARD_CLIPS_FOLDER}`,
+      { headers },
+    );
+    if (!Array.isArray(entries)) return undefined;
+    const imageFile = entries
+      .filter((item) => item?.type === 'file' && typeof item?.name === 'string' && PREVIEW_IMAGE_EXT_RE.test(item.name))
+      .sort((a, b) => a.name.localeCompare(b.name))[0];
+    return imageFile?.download_url ? safeHttps(imageFile.download_url) || undefined : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 async function fetchGitHub() {
   const handle = PLATFORM_HANDLES.github;
   const headers = { Accept: 'application/vnd.github+json' };
@@ -103,20 +122,31 @@ async function fetchGitHub() {
     .slice(0, 4)
     .map(([name, c]) => ({ name, share: Math.round((c / langTotal) * 100) }));
 
-  const projects = source.slice(0, 9).map((repo) => ({
-    id: `gh-${repo.id}`,
-    name: repo.name,
-    description: repo.description?.trim() || `Public repository by @${handle}.`,
-    technologies: [
-      ...(repo.language ? [repo.language] : []),
-      ...(Array.isArray(repo.topics) ? repo.topics.slice(0, 3) : []),
-    ],
-    status: 'Active',
-    repoUrl: safeHttps(repo.html_url, `https://github.com/${handle}`),
-    liveUrl: repo.homepage ? safeHttps(repo.homepage) || undefined : undefined,
-    screenshotLabel: `${repo.name.toUpperCase().slice(0, 20)} • GITHUB`,
-    stars: repo.stargazers_count || 0,
-  }));
+  const topRepos = source.slice(0, 9);
+  const previewResults = await Promise.allSettled(
+    topRepos.map((repo) => fetchRepoPreviewImage(repo.owner?.login || handle, repo.name, headers)),
+  );
+
+  const projects = topRepos.map((repo, idx) => {
+    const previewResult = previewResults[idx];
+    const previewImageUrl =
+      previewResult?.status === 'fulfilled' ? previewResult.value : undefined;
+    return {
+      id: `gh-${repo.id}`,
+      name: repo.name,
+      description: repo.description?.trim() || `Public repository by @${handle}.`,
+      technologies: [
+        ...(repo.language ? [repo.language] : []),
+        ...(Array.isArray(repo.topics) ? repo.topics.slice(0, 3) : []),
+      ],
+      status: 'Active',
+      repoUrl: safeHttps(repo.html_url, `https://github.com/${handle}`),
+      liveUrl: repo.homepage ? safeHttps(repo.homepage) || undefined : undefined,
+      screenshotLabel: `${repo.name.toUpperCase().slice(0, 20)} • GITHUB`,
+      ...(previewImageUrl ? { previewImageUrl } : {}),
+      stars: repo.stargazers_count || 0,
+    };
+  });
 
   return {
     stats: {

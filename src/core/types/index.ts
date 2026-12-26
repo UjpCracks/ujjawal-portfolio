@@ -200,6 +200,7 @@ export interface ProjectItem {
   repoUrl: string;
   liveUrl?: string;
   screenshotLabel: string;
+  previewImageUrl?: string;
 }
 
 export interface ContactInfo {
