@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-27T12:38:55.080Z",
+  "fetchedAt": "2026-12-27T21:52:47.925Z",
   "sources": {
     "github": true,
     "leetcode": true,
@@ -116,8 +116,8 @@
     }
   ],
   "leetcode": {
-    "solved": 36,
-    "easy": 33,
+    "solved": 37,
+    "easy": 34,
     "easyTotal": 983,
     "medium": 3,
     "mediumTotal": 2168,
@@ -128,20 +128,20 @@
     "contestSolved": 0,
     "globalRanking": 3484286,
     "badgesCount": 0,
-    "annualSubmissions": 78
+    "annualSubmissions": 79
   },
   "topics": [
     {
       "topic": "Math",
-      "count": 35
+      "count": 37
     },
     {
       "topic": "Array",
-      "count": 33
+      "count": 34
     },
     {
       "topic": "Sorting",
-      "count": 8
+      "count": 9
     },
     {
       "topic": "Hash Table",
@@ -156,12 +156,12 @@
       "count": 5
     },
     {
-      "topic": "Bit Manipulation",
+      "topic": "Two Pointers",
       "count": 4
     },
     {
-      "topic": "Two Pointers",
-      "count": 3
+      "topic": "Bit Manipulation",
+      "count": 4
     },
     {
       "topic": "Greedy",
@@ -201,9 +201,9 @@
     }
   ],
   "geeksforgeeks": {
-    "solved": 33,
-    "codingScore": 50,
-    "basic": 18,
+    "solved": 35,
+    "codingScore": 52,
+    "basic": 20,
     "easy": 14,
     "medium": 1,
     "hard": 0,
@@ -211,7 +211,7 @@
     "easyTotal": 1042,
     "mediumTotal": 1173,
     "hardTotal": 240,
-    "instituteRank": 485,
+    "instituteRank": 472,
     "badgesCount": 0
   },
   "hackerrank": {
@@ -903,7 +903,7 @@
       "id": "lc-1798329600",
       "platform": "leetcode",
       "occurredAt": "2026-12-27T00:00:00.000Z",
-      "solvedCount": 1,
+      "solvedCount": 2,
       "accepted": true
     },
     {
@@ -956,6 +956,13 @@
       "accepted": true
     },
     {
+      "id": "gfg-Basic-703868",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-28",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
       "id": "gfg-Basic-703903",
       "platform": "geeksforgeeks",
       "occurredAt": "2026-12-22",
@@ -966,6 +973,13 @@
       "id": "gfg-Basic-703913",
       "platform": "geeksforgeeks",
       "occurredAt": "2026-12-20",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
+      "id": "gfg-Basic-703917",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-28",
       "solvedCount": 1,
       "accepted": true
     },
