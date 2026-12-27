@@ -662,6 +662,7 @@ export default function App() {
                 combinedSolved={combinedSolved}
                 leetcodeStats={leetcodeStats}
                 gfgStats={gfgStats}
+                codeforcesStats={codeforcesStats}
                 badges={platformBadges}
                 badgesCount={platformBadges.length}
                 streak={streak}

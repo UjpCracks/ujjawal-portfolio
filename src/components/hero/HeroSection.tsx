@@ -7,6 +7,7 @@ import { BadgeGlyph } from '../ui/PlatformLogos';
 import { SimpleTooltip } from '../ui/SimpleTooltip';
 import { SolvedGauge } from '../stats/SolvedGaugeCard';
 import type {
+  CodeforcesStats,
   ContactInfo,
   GfgStats,
   LeetCodeStats,
@@ -21,6 +22,7 @@ interface HeroSectionProps {
   combinedSolved: number;
   leetcodeStats: LeetCodeStats;
   gfgStats?: GfgStats;
+  codeforcesStats?: CodeforcesStats;
   badges?: PlatformBadge[];
   badgesCount?: number;
   streak: StreakEngineResult;
@@ -47,6 +49,7 @@ export function HeroSection({
   combinedSolved,
   leetcodeStats,
   gfgStats,
+  codeforcesStats,
   badges = [],
   badgesCount,
   streak,
@@ -117,13 +120,28 @@ export function HeroSection({
     if (el) el.scrollLeft = el.scrollWidth;
   }, [monthBlocks.length]);
 
-  const combinedEasy = leetcodeStats.easy + (gfgStats?.easy ?? 0) + (gfgStats?.basic ?? 0);
-  const combinedMed = leetcodeStats.medium + (gfgStats?.medium ?? 0);
-  const combinedHard = leetcodeStats.hard + (gfgStats?.hard ?? 0);
+  const combinedEasy =
+    leetcodeStats.easy +
+    (gfgStats?.easy ?? 0) +
+    (gfgStats?.basic ?? 0) +
+    (codeforcesStats?.easy ?? 0);
+  const combinedMed =
+    leetcodeStats.medium + (gfgStats?.medium ?? 0) + (codeforcesStats?.medium ?? 0);
+  const combinedHard =
+    leetcodeStats.hard + (gfgStats?.hard ?? 0) + (codeforcesStats?.hard ?? 0);
   const combinedEasyTotal =
-    leetcodeStats.easyTotal + (gfgStats?.easyTotal ?? 1041) + (gfgStats?.basicTotal ?? 466);
-  const combinedMedTotal = leetcodeStats.mediumTotal + (gfgStats?.mediumTotal ?? 1174);
-  const combinedHardTotal = leetcodeStats.hardTotal + (gfgStats?.hardTotal ?? 240);
+    leetcodeStats.easyTotal +
+    (gfgStats?.easyTotal ?? 1041) +
+    (gfgStats?.basicTotal ?? 466) +
+    (codeforcesStats?.easyTotal ?? 3203);
+  const combinedMedTotal =
+    leetcodeStats.mediumTotal +
+    (gfgStats?.mediumTotal ?? 1174) +
+    (codeforcesStats?.mediumTotal ?? 2980);
+  const combinedHardTotal =
+    leetcodeStats.hardTotal +
+    (gfgStats?.hardTotal ?? 240) +
+    (codeforcesStats?.hardTotal ?? 5460);
   const combinedGrandTotal = combinedEasyTotal + combinedMedTotal + combinedHardTotal;
 
   return (
