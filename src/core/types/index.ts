@@ -148,6 +148,12 @@ export interface CodeforcesStats {
   problemsSolved: number;
   contestSolved?: number;
   bestRank?: number;
+  easy?: number;
+  easyTotal?: number;
+  medium?: number;
+  mediumTotal?: number;
+  hard?: number;
+  hardTotal?: number;
 }
 
 export interface GitHubStats {

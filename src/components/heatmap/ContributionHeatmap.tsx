@@ -245,15 +245,21 @@ export function ContributionHeatmap({
   const gfgEasyTotal = gfgStats?.easyTotal ?? 1041;
   const gfgMedTotal = gfgStats?.mediumTotal ?? 1174;
   const gfgHardTotal = gfgStats?.hardTotal ?? 240;
+  const cfEasy = codeforcesStats?.easy ?? 0;
+  const cfMed = codeforcesStats?.medium ?? 0;
+  const cfHard = codeforcesStats?.hard ?? 0;
+  const cfEasyTotal = codeforcesStats?.easyTotal ?? 3203;
+  const cfMedTotal = codeforcesStats?.mediumTotal ?? 2980;
+  const cfHardTotal = codeforcesStats?.hardTotal ?? 5460;
 
-  // Combined Easy / Medium / Hard solved & catalog totals (LeetCode + GeeksforGeeks)
-  const combinedEasy = lcEasy + gfgEasy + gfgBasic;
-  const combinedMed = lcMed + gfgMed;
-  const combinedHard = lcHard + gfgHard;
+  // Combined Easy / Medium / Hard solved & catalog totals (LeetCode + GFG + Codeforces)
+  const combinedEasy = lcEasy + gfgEasy + gfgBasic + cfEasy;
+  const combinedMed = lcMed + gfgMed + cfMed;
+  const combinedHard = lcHard + gfgHard + cfHard;
 
-  const combinedEasyTotal = lcEasyTotal + gfgEasyTotal + gfgBasicTotal;
-  const combinedMedTotal = lcMedTotal + gfgMedTotal;
-  const combinedHardTotal = lcHardTotal + gfgHardTotal;
+  const combinedEasyTotal = lcEasyTotal + gfgEasyTotal + gfgBasicTotal + cfEasyTotal;
+  const combinedMedTotal = lcMedTotal + gfgMedTotal + cfMedTotal;
+  const combinedHardTotal = lcHardTotal + gfgHardTotal + cfHardTotal;
   const combinedGrandTotal = combinedEasyTotal + combinedMedTotal + combinedHardTotal;
 
   const gaugeView = useMemo(() => {
@@ -289,16 +295,15 @@ export function ContributionHeatmap({
       };
     }
     if (gaugeFilter === 'codeforces') {
-      const total = codeforcesStats?.problemsSolved ?? 0;
       return {
-        easy: 0,
-        easyTotal: 0,
-        medium: 0,
-        mediumTotal: 0,
-        hard: 0,
-        hardTotal: 0,
-        totalSolved: total,
-        grandTotal: Math.max(total, 1),
+        easy: cfEasy,
+        easyTotal: cfEasyTotal,
+        medium: cfMed,
+        mediumTotal: cfMedTotal,
+        hard: cfHard,
+        hardTotal: cfHardTotal,
+        totalSolved: codeforcesStats?.problemsSolved ?? cfEasy + cfMed + cfHard,
+        grandTotal: cfEasyTotal + cfMedTotal + cfHardTotal,
         footerLabel: 'Codeforces',
       };
     }
@@ -332,6 +337,12 @@ export function ContributionHeatmap({
     gfgHardTotal,
     gfgStats?.solved,
     codeforcesStats?.problemsSolved,
+    cfEasy,
+    cfMed,
+    cfHard,
+    cfEasyTotal,
+    cfMedTotal,
+    cfHardTotal,
     combinedEasy,
     combinedMed,
     combinedHard,

@@ -482,12 +482,19 @@ async function fetchCredly() {
   return { credentials };
 }
 
+function classifyCodeforcesRating(rating) {
+  if (typeof rating !== 'number' || rating <= 1200) return 'easy';
+  if (rating <= 1800) return 'medium';
+  return 'hard';
+}
+
 async function fetchCodeforces() {
   const handle = PLATFORM_HANDLES.codeforces;
-  const [infoJson, ratingJson, statusJson] = await Promise.all([
+  const [infoJson, ratingJson, statusJson, problemsetJson] = await Promise.all([
     fetchJson(`https://codeforces.com/api/user.info?handles=${encodeURIComponent(handle)}`),
     fetchJson(`https://codeforces.com/api/user.rating?handle=${encodeURIComponent(handle)}`).catch(() => ({ result: [] })),
     fetchJson(`https://codeforces.com/api/user.status?handle=${encodeURIComponent(handle)}`).catch(() => ({ result: [] })),
+    fetchJson('https://codeforces.com/api/problemset.problems').catch(() => null),
   ]);
 
   const user = infoJson?.result?.[0];
@@ -500,6 +507,26 @@ async function fetchCodeforces() {
       ? Math.min(...ratings.map((c) => Number(c.rank)).filter((n) => Number.isFinite(n) && n > 0))
       : undefined;
 
+  let easyTotal = 0;
+  let mediumTotal = 0;
+  let hardTotal = 0;
+  const catalogProblems = problemsetJson?.result?.problems;
+  if (Array.isArray(catalogProblems) && catalogProblems.length > 0) {
+    for (const p of catalogProblems) {
+      const bucket = classifyCodeforcesRating(p?.rating);
+      if (bucket === 'easy') easyTotal += 1;
+      else if (bucket === 'medium') mediumTotal += 1;
+      else hardTotal += 1;
+    }
+  } else {
+    easyTotal = 3203;
+    mediumTotal = 2980;
+    hardTotal = 5460;
+  }
+
+  let cfEasy = 0;
+  let cfMedium = 0;
+  let cfHard = 0;
   const solvedSet = new Set();
   const contestSolvedSet = new Set();
   const cfTopicMap = {};
@@ -509,6 +536,10 @@ async function fetchCodeforces() {
       const key = `${sub.problem.contestId ?? ''}-${sub.problem.index ?? ''}-${sub.problem.name}`;
       if (!solvedSet.has(key)) {
         solvedSet.add(key);
+        const bucket = classifyCodeforcesRating(sub.problem.rating);
+        if (bucket === 'easy') cfEasy += 1;
+        else if (bucket === 'medium') cfMedium += 1;
+        else cfHard += 1;
         if (Array.isArray(sub.problem.tags)) {
           for (const tag of sub.problem.tags) {
             if (typeof tag === 'string' && tag.trim()) {
@@ -541,6 +572,12 @@ async function fetchCodeforces() {
       contestsAttended,
       problemsSolved: solvedSet.size,
       contestSolved: contestSolvedSet.size,
+      easy: cfEasy,
+      easyTotal,
+      medium: cfMedium,
+      mediumTotal,
+      hard: cfHard,
+      hardTotal,
       ...(Number.isFinite(bestRank) ? { bestRank } : {}),
     },
     topics,

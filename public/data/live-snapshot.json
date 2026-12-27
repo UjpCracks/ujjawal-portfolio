@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-27T04:14:20.236Z",
+  "fetchedAt": "2026-12-27T07:28:02.557Z",
   "sources": {
     "github": true,
     "leetcode": true,
@@ -84,6 +84,7 @@
       "repoUrl": "https://github.com/UjpCracks/Regenre",
       "liveUrl": "https://regenre.vercel.app/",
       "screenshotLabel": "REGENRE • GITHUB",
+      "previewImageUrl": "https://raw.githubusercontent.com/UjpCracks/Regenre/main/dashboards_clips/Screenshot%202026-12-27%20110919.jpg",
       "stars": 1
     },
     {
@@ -115,8 +116,8 @@
     }
   ],
   "leetcode": {
-    "solved": 35,
-    "easy": 32,
+    "solved": 36,
+    "easy": 33,
     "easyTotal": 983,
     "medium": 3,
     "mediumTotal": 2168,
@@ -127,16 +128,16 @@
     "contestSolved": 0,
     "globalRanking": 3537761,
     "badgesCount": 0,
-    "annualSubmissions": 77
+    "annualSubmissions": 78
   },
   "topics": [
     {
       "topic": "Math",
-      "count": 34
+      "count": 35
     },
     {
       "topic": "Array",
-      "count": 32
+      "count": 33
     },
     {
       "topic": "Sorting",
@@ -147,16 +148,20 @@
       "count": 6
     },
     {
+      "topic": "Simulation",
+      "count": 5
+    },
+    {
       "topic": "Pattern-Printing",
       "count": 5
     },
     {
-      "topic": "Simulation",
+      "topic": "Bit Manipulation",
       "count": 4
     },
     {
-      "topic": "Bit Manipulation",
-      "count": 4
+      "topic": "Two Pointers",
+      "count": 3
     },
     {
       "topic": "Greedy",
@@ -164,10 +169,6 @@
     },
     {
       "topic": "String",
-      "count": 2
-    },
-    {
-      "topic": "Two Pointers",
       "count": 2
     },
     {
@@ -193,20 +194,24 @@
     {
       "topic": "Palindrome",
       "count": 1
+    },
+    {
+      "topic": "Prime Number",
+      "count": 1
     }
   ],
   "geeksforgeeks": {
-    "solved": 32,
-    "codingScore": 48,
+    "solved": 33,
+    "codingScore": 50,
     "basic": 18,
-    "easy": 13,
+    "easy": 14,
     "medium": 1,
     "hard": 0,
     "basicTotal": 466,
     "easyTotal": 1041,
     "mediumTotal": 1174,
     "hardTotal": 240,
-    "instituteRank": 495,
+    "instituteRank": 485,
     "badgesCount": 0
   },
   "hackerrank": {
@@ -246,7 +251,13 @@
     "rank": "Unrated",
     "contestsAttended": 0,
     "problemsSolved": 0,
-    "contestSolved": 0
+    "contestSolved": 0,
+    "easy": 0,
+    "easyTotal": 3203,
+    "medium": 0,
+    "mediumTotal": 2980,
+    "hard": 0,
+    "hardTotal": 5460
   },
   "badges": [
     {
@@ -889,6 +900,13 @@
       "accepted": true
     },
     {
+      "id": "lc-1798329600",
+      "platform": "leetcode",
+      "occurredAt": "2026-12-27T00:00:00.000Z",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
       "id": "gfg-Basic-700269",
       "platform": "geeksforgeeks",
       "occurredAt": "2026-12-19",
@@ -1081,6 +1099,13 @@
       "id": "gfg-Easy-703932",
       "platform": "geeksforgeeks",
       "occurredAt": "2026-12-14",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
+      "id": "gfg-Easy-703954",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-27",
       "solvedCount": 1,
       "accepted": true
     },
