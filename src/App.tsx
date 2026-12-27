@@ -140,7 +140,7 @@ export default function App() {
     setIsSyncing(true);
     setSyncError(null);
     try {
-      const live = await fetchFreshLiveSnapshot();
+      const live = await fetchFreshLiveSnapshot(true);
       if (live) {
         setSnapshot(live);
       } else {

@@ -15,14 +15,20 @@ export default async function handler(req, res) {
   }
 
   try {
-    if (!inFlight) {
+    const isForceFresh = req.query?.fresh === '1';
+    if (!inFlight || isForceFresh) {
       inFlight = fetchAllLivePortfolioData().finally(() => {
         inFlight = null;
       });
     }
     const data = await inFlight;
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
-    res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
+    res.setHeader(
+      'Cache-Control',
+      isForceFresh
+        ? 'no-store, no-cache, must-revalidate'
+        : 'public, s-maxage=300, stale-while-revalidate=600'
+    );
     return res.status(200).json(data);
   } catch {
     return res.status(500).json({ error: 'Failed to sync live platform data' });

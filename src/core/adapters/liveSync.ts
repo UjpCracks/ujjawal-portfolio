@@ -112,17 +112,19 @@ export async function fetchStaticSnapshot(): Promise<LiveSnapshot | null> {
  * Deduplicates concurrent live sync requests so multiple clicks or parallel
  * callers share a single outbound request instead of flooding the server.
  */
-export async function fetchFreshLiveSnapshot(): Promise<LiveSnapshot | null> {
-  if (inFlightLiveSync) return inFlightLiveSync;
-  inFlightLiveSync = fetchJsonEndpoint('/api/live-sync', 2, 500)
+export async function fetchFreshLiveSnapshot(forceFresh = false): Promise<LiveSnapshot | null> {
+  if (!forceFresh && inFlightLiveSync) return inFlightLiveSync;
+  const endpoint = forceFresh ? `/api/live-sync?fresh=1&t=${Date.now()}` : '/api/live-sync';
+  const request = fetchJsonEndpoint(endpoint, 2, 500)
     .then((data) => {
       if (data) writeCachedSnapshot(data);
       return data;
     })
     .finally(() => {
-      inFlightLiveSync = null;
+      if (inFlightLiveSync === request) inFlightLiveSync = null;
     });
-  return inFlightLiveSync;
+  inFlightLiveSync = request;
+  return request;
 }
 
 export function formatSyncLabel(snapshot: LiveSnapshot | null, isSyncing: boolean): string {
