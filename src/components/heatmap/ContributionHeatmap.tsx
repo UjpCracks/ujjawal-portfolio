@@ -4,6 +4,7 @@ import {
   DEFAULT_HEATMAP_INTENSITY_CONFIG,
   getHeatmapIntensityLevel,
   HEATMAP_LEVEL_COLORS,
+  type HeatmapLevel,
 } from '../../core/config';
 import { formatReadableDate, shiftDateKey } from '../../core/activity/normalize';
 import { BadgeGlyph, PlatformLogo } from '../ui/PlatformLogos';
@@ -53,7 +54,7 @@ interface HeatmapCell {
   leetcode: number;
   gfg: number;
   total: number;
-  level: 0 | 1 | 2 | 3 | 4;
+  level: HeatmapLevel;
 }
 
 /**

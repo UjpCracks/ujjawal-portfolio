@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { Code2, Github, Linkedin, RefreshCw } from 'lucide-react';
-import { getHeatmapIntensityLevel, HEATMAP_LEVEL_COLORS } from '../../core/config';
+import { getHeatmapIntensityLevel, HEATMAP_LEVEL_COLORS, type HeatmapLevel } from '../../core/config';
 import { shiftDateKey } from '../../core/activity/normalize';
 import { getSafeHref } from '../../core/utils/security';
 import { BadgeGlyph } from '../ui/PlatformLogos';
@@ -63,13 +63,13 @@ export function HeroSection({
     const blocks: Array<{
       key: string;
       label: string;
-      weeks: Array<Array<{ date: string; level: 0 | 1 | 2 | 3 | 4 } | null>>;
+      weeks: Array<Array<{ date: string; level: HeatmapLevel } | null>>;
     }> = [];
     let cursor = startKey;
     let currentMonthKey = '';
     let currentLabel = '';
-    let currentWeeks: Array<Array<{ date: string; level: 0 | 1 | 2 | 3 | 4 } | null>> = [];
-    let currentCol: Array<{ date: string; level: 0 | 1 | 2 | 3 | 4 } | null> =
+    let currentWeeks: Array<Array<{ date: string; level: HeatmapLevel } | null>> = [];
+    let currentCol: Array<{ date: string; level: HeatmapLevel } | null> =
       Array(7).fill(null);
 
     while (cursor <= endKey) {

@@ -23,14 +23,17 @@ describe('computeCombinedSolved', () => {
 });
 
 describe('getHeatmapIntensityLevel', () => {
-  it('returns 0 for zero/negative counts and respects configurable thresholds', () => {
+  it('returns 0 for zero/negative counts and maps 7 distinct green levels', () => {
     expect(getHeatmapIntensityLevel(0)).toBe(0);
     expect(getHeatmapIntensityLevel(1)).toBe(1);
-    expect(getHeatmapIntensityLevel(3)).toBe(2);
-    expect(getHeatmapIntensityLevel(5)).toBe(3);
-    expect(getHeatmapIntensityLevel(8)).toBe(4);
+    expect(getHeatmapIntensityLevel(2)).toBe(2);
+    expect(getHeatmapIntensityLevel(3)).toBe(3);
+    expect(getHeatmapIntensityLevel(4)).toBe(4);
+    expect(getHeatmapIntensityLevel(6)).toBe(5);
+    expect(getHeatmapIntensityLevel(8)).toBe(6);
+    expect(getHeatmapIntensityLevel(11)).toBe(7);
 
-    expect(getHeatmapIntensityLevel(2, { thresholds: [1, 2, 4, 6] })).toBe(2);
+    expect(getHeatmapIntensityLevel(2, { thresholds: [1, 2, 4, 6, 8, 10, 12] })).toBe(2);
   });
 });
 
