@@ -1,3 +1,30 @@
+import { readFile } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const CATALOG_PATH = resolve(__dirname, '../public/data/platform-catalog.json');
+
+const DEFAULT_CATALOG = {
+  leetcode: { easyTotal: 983, mediumTotal: 2168, hardTotal: 1005 },
+  geeksforgeeks: { basicTotal: 466, easyTotal: 1041, mediumTotal: 1174, hardTotal: 240 },
+  codeforces: { easyTotal: 3203, mediumTotal: 2980, hardTotal: 5460 },
+};
+
+async function loadPlatformCatalog() {
+  try {
+    const raw = await readFile(CATALOG_PATH, 'utf-8');
+    const parsed = JSON.parse(raw);
+    return {
+      leetcode: { ...DEFAULT_CATALOG.leetcode, ...(parsed?.leetcode || {}) },
+      geeksforgeeks: { ...DEFAULT_CATALOG.geeksforgeeks, ...(parsed?.geeksforgeeks || {}) },
+      codeforces: { ...DEFAULT_CATALOG.codeforces, ...(parsed?.codeforces || {}) },
+    };
+  } catch {
+    return DEFAULT_CATALOG;
+  }
+}
+
 const TIMEOUT_MS = 12_000;
 const UA = 'Mozilla/5.0 (compatible; UjjawalPortfolioSync/1.0)';
 
@@ -488,13 +515,12 @@ function classifyCodeforcesRating(rating) {
   return 'hard';
 }
 
-async function fetchCodeforces() {
+async function fetchCodeforces(catalogTotals) {
   const handle = PLATFORM_HANDLES.codeforces;
-  const [infoJson, ratingJson, statusJson, problemsetJson] = await Promise.all([
+  const [infoJson, ratingJson, statusJson] = await Promise.all([
     fetchJson(`https://codeforces.com/api/user.info?handles=${encodeURIComponent(handle)}`),
     fetchJson(`https://codeforces.com/api/user.rating?handle=${encodeURIComponent(handle)}`).catch(() => ({ result: [] })),
     fetchJson(`https://codeforces.com/api/user.status?handle=${encodeURIComponent(handle)}`).catch(() => ({ result: [] })),
-    fetchJson('https://codeforces.com/api/problemset.problems').catch(() => null),
   ]);
 
   const user = infoJson?.result?.[0];
@@ -507,22 +533,9 @@ async function fetchCodeforces() {
       ? Math.min(...ratings.map((c) => Number(c.rank)).filter((n) => Number.isFinite(n) && n > 0))
       : undefined;
 
-  let easyTotal = 0;
-  let mediumTotal = 0;
-  let hardTotal = 0;
-  const catalogProblems = problemsetJson?.result?.problems;
-  if (Array.isArray(catalogProblems) && catalogProblems.length > 0) {
-    for (const p of catalogProblems) {
-      const bucket = classifyCodeforcesRating(p?.rating);
-      if (bucket === 'easy') easyTotal += 1;
-      else if (bucket === 'medium') mediumTotal += 1;
-      else hardTotal += 1;
-    }
-  } else {
-    easyTotal = 3203;
-    mediumTotal = 2980;
-    hardTotal = 5460;
-  }
+  const easyTotal = catalogTotals?.easyTotal ?? DEFAULT_CATALOG.codeforces.easyTotal;
+  const mediumTotal = catalogTotals?.mediumTotal ?? DEFAULT_CATALOG.codeforces.mediumTotal;
+  const hardTotal = catalogTotals?.hardTotal ?? DEFAULT_CATALOG.codeforces.hardTotal;
 
   let cfEasy = 0;
   let cfMedium = 0;
@@ -643,6 +656,7 @@ function mergeTopics(...lists) {
  * while reporting which sources succeeded.
  */
 export async function fetchAllLivePortfolioData() {
+  const catalog = await loadPlatformCatalog();
   const results = await Promise.allSettled([
     fetchGitHub(),
     fetchLeetCode(),
@@ -650,7 +664,7 @@ export async function fetchAllLivePortfolioData() {
     fetchHackerRank(),
     fetchCodeChef(),
     fetchCredly(),
-    fetchCodeforces(),
+    fetchCodeforces(catalog.codeforces),
   ]);
 
   const [gh, lc, gfg, hr, cc, credly, cf] = results.map((r) =>

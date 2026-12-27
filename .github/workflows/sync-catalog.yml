@@ -1,0 +1,37 @@
+name: Monthly Platform Catalog Scan
+
+on:
+  schedule:
+    # Runs once a month on the 1st day at 00:00 UTC
+    - cron: '0 0 1 * *'
+  workflow_dispatch: # Allows manual trigger from the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  scan-catalog:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Scan official question totals (LeetCode, GFG, Codeforces)
+        run: node scripts/sync-catalog.mjs
+
+      - name: Commit updated catalog if changed
+        run: |
+          if git diff --quiet public/data/platform-catalog.json; then
+            echo "No changes in platform catalog."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add public/data/platform-catalog.json
+            git commit -m "chore: monthly official platform question catalog scan"
+            git push
+          fi
