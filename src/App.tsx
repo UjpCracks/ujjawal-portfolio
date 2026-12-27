@@ -720,6 +720,7 @@ export default function App() {
                         combinedSolved={combinedSolved}
                         leetcodeStats={leetcodeStats}
                         gfgStats={gfgStats}
+                        codeforcesStats={codeforcesStats}
                         badges={platformBadges}
                         totalContestsAttended={totalContestsAttended}
                         highestRank={highestRank}

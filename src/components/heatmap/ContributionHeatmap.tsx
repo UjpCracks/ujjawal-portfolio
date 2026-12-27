@@ -11,11 +11,21 @@ import { SimpleTooltip } from '../ui/SimpleTooltip';
 import { SolvedGauge } from '../stats/SolvedGaugeCard';
 import type {
   AllPlatformId,
+  CodeforcesStats,
   GfgStats,
   LeetCodeStats,
   PlatformBadge,
   StreakEngineResult,
 } from '../../core/types';
+
+type GaugePlatformFilter = 'all' | 'leetcode' | 'geeksforgeeks' | 'codeforces';
+
+const GAUGE_PLATFORM_OPTIONS: Array<{ id: GaugePlatformFilter; label: string }> = [
+  { id: 'all', label: 'All' },
+  { id: 'leetcode', label: 'LeetCode' },
+  { id: 'geeksforgeeks', label: 'GeeksforGeeks' },
+  { id: 'codeforces', label: 'Codeforces' },
+];
 
 const FEATURED_BADGE_STORAGE_KEY = 'ujjawal_featured_badge_id';
 
@@ -31,6 +41,7 @@ interface ContributionHeatmapProps {
   combinedSolved: number;
   leetcodeStats?: LeetCodeStats;
   gfgStats?: GfgStats;
+  codeforcesStats?: CodeforcesStats;
   badges?: PlatformBadge[];
   totalContestsAttended?: number;
   highestRank?: PlatformRankEntry | null;
@@ -55,6 +66,7 @@ export function ContributionHeatmap({
   combinedSolved,
   leetcodeStats,
   gfgStats,
+  codeforcesStats,
   badges = [],
   totalContestsAttended = 0,
   highestRank = null,
@@ -63,6 +75,7 @@ export function ContributionHeatmap({
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const badgeMenuRef = useRef<HTMLDivElement | null>(null);
   const rankMenuRef = useRef<HTMLDivElement | null>(null);
+  const platformMenuRef = useRef<HTMLDivElement | null>(null);
   const [range, setRange] = useState<'current' | '6m' | '1y'>('current');
   const [infoHovered, setInfoHovered] = useState(false);
   const [hovered, setHovered] = useState<{
@@ -74,6 +87,9 @@ export function ContributionHeatmap({
   const [ranksMenuPinned, setRanksMenuPinned] = useState(false);
   const [badgesMenuOpen, setBadgesMenuOpen] = useState(false);
   const [badgesMenuPinned, setBadgesMenuPinned] = useState(false);
+  const [platformMenuOpen, setPlatformMenuOpen] = useState(false);
+  const [platformMenuPinned, setPlatformMenuPinned] = useState(false);
+  const [gaugeFilter, setGaugeFilter] = useState<GaugePlatformFilter>('all');
   const [selectedBadgeId, setSelectedBadgeId] = useState<string | null>(() => {
     try {
       return window.localStorage.getItem(FEATURED_BADGE_STORAGE_KEY);
@@ -99,13 +115,15 @@ export function ContributionHeatmap({
   };
 
   useEffect(() => {
-    if (!badgesMenuOpen && !ranksMenuOpen) return;
+    if (!badgesMenuOpen && !ranksMenuOpen && !platformMenuOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setBadgesMenuPinned(false);
         setBadgesMenuOpen(false);
         setRanksMenuPinned(false);
         setRanksMenuOpen(false);
+        setPlatformMenuPinned(false);
+        setPlatformMenuOpen(false);
       }
     };
     const onPointerDown = (e: MouseEvent | TouchEvent) => {
@@ -117,6 +135,10 @@ export function ContributionHeatmap({
         setRanksMenuPinned(false);
         setRanksMenuOpen(false);
       }
+      if (platformMenuRef.current && !platformMenuRef.current.contains(e.target as Node)) {
+        setPlatformMenuPinned(false);
+        setPlatformMenuOpen(false);
+      }
     };
     document.addEventListener('keydown', onKeyDown);
     document.addEventListener('mousedown', onPointerDown);
@@ -126,7 +148,7 @@ export function ContributionHeatmap({
       document.removeEventListener('mousedown', onPointerDown);
       document.removeEventListener('touchstart', onPointerDown);
     };
-  }, [badgesMenuOpen, ranksMenuOpen]);
+  }, [badgesMenuOpen, ranksMenuOpen, platformMenuOpen]);
 
   // Dismiss heatmap cell & info popups instantly on any scroll or touch swipe
   useEffect(() => {
@@ -216,41 +238,197 @@ export function ContributionHeatmap({
   const gfgMed = gfgStats?.medium ?? 0;
   const gfgHard = gfgStats?.hard ?? 0;
 
+  const lcEasyTotal = leetcodeStats?.easyTotal ?? 982;
+  const lcMedTotal = leetcodeStats?.mediumTotal ?? 2166;
+  const lcHardTotal = leetcodeStats?.hardTotal ?? 1004;
+  const gfgBasicTotal = gfgStats?.basicTotal ?? 466;
+  const gfgEasyTotal = gfgStats?.easyTotal ?? 1041;
+  const gfgMedTotal = gfgStats?.mediumTotal ?? 1174;
+  const gfgHardTotal = gfgStats?.hardTotal ?? 240;
+
   // Combined Easy / Medium / Hard solved & catalog totals (LeetCode + GeeksforGeeks)
   const combinedEasy = lcEasy + gfgEasy + gfgBasic;
   const combinedMed = lcMed + gfgMed;
   const combinedHard = lcHard + gfgHard;
 
-  const combinedEasyTotal =
-    (leetcodeStats?.easyTotal ?? 982) +
-    (gfgStats?.easyTotal ?? 1041) +
-    (gfgStats?.basicTotal ?? 466);
-  const combinedMedTotal =
-    (leetcodeStats?.mediumTotal ?? 2166) + (gfgStats?.mediumTotal ?? 1174);
-  const combinedHardTotal =
-    (leetcodeStats?.hardTotal ?? 1004) + (gfgStats?.hardTotal ?? 240);
+  const combinedEasyTotal = lcEasyTotal + gfgEasyTotal + gfgBasicTotal;
+  const combinedMedTotal = lcMedTotal + gfgMedTotal;
+  const combinedHardTotal = lcHardTotal + gfgHardTotal;
   const combinedGrandTotal = combinedEasyTotal + combinedMedTotal + combinedHardTotal;
+
+  const gaugeView = useMemo(() => {
+    if (gaugeFilter === 'leetcode') {
+      const easyTotal = lcEasyTotal;
+      const medTotal = lcMedTotal;
+      const hardTotal = lcHardTotal;
+      return {
+        easy: lcEasy,
+        easyTotal,
+        medium: lcMed,
+        mediumTotal: medTotal,
+        hard: lcHard,
+        hardTotal,
+        totalSolved: leetcodeStats?.solved ?? lcEasy + lcMed + lcHard,
+        grandTotal: easyTotal + medTotal + hardTotal,
+        footerLabel: 'LeetCode',
+      };
+    }
+    if (gaugeFilter === 'geeksforgeeks') {
+      const easy = gfgEasy + gfgBasic;
+      const easyTotal = gfgEasyTotal + gfgBasicTotal;
+      return {
+        easy,
+        easyTotal,
+        medium: gfgMed,
+        mediumTotal: gfgMedTotal,
+        hard: gfgHard,
+        hardTotal: gfgHardTotal,
+        totalSolved: gfgStats?.solved ?? easy + gfgMed + gfgHard,
+        grandTotal: easyTotal + gfgMedTotal + gfgHardTotal,
+        footerLabel: 'GeeksforGeeks',
+      };
+    }
+    if (gaugeFilter === 'codeforces') {
+      const total = codeforcesStats?.problemsSolved ?? 0;
+      return {
+        easy: 0,
+        easyTotal: 0,
+        medium: 0,
+        mediumTotal: 0,
+        hard: 0,
+        hardTotal: 0,
+        totalSolved: total,
+        grandTotal: Math.max(total, 1),
+        footerLabel: 'Codeforces',
+      };
+    }
+    return {
+      easy: combinedEasy,
+      easyTotal: combinedEasyTotal,
+      medium: combinedMed,
+      mediumTotal: combinedMedTotal,
+      hard: combinedHard,
+      hardTotal: combinedHardTotal,
+      totalSolved: combinedSolved,
+      grandTotal: combinedGrandTotal,
+      footerLabel: `Streak: ${streak.currentStreak}d`,
+    };
+  }, [
+    gaugeFilter,
+    lcEasy,
+    lcMed,
+    lcHard,
+    lcEasyTotal,
+    lcMedTotal,
+    lcHardTotal,
+    leetcodeStats?.solved,
+    gfgBasic,
+    gfgEasy,
+    gfgMed,
+    gfgHard,
+    gfgBasicTotal,
+    gfgEasyTotal,
+    gfgMedTotal,
+    gfgHardTotal,
+    gfgStats?.solved,
+    codeforcesStats?.problemsSolved,
+    combinedEasy,
+    combinedMed,
+    combinedHard,
+    combinedEasyTotal,
+    combinedMedTotal,
+    combinedHardTotal,
+    combinedSolved,
+    combinedGrandTotal,
+    streak.currentStreak,
+  ]);
 
   return (
     <div className="flex min-w-0 flex-col gap-3.5">
       {/* Separate Boxes: [Solved + Easy/Med/Hard] | [Badges] | [Contests & Highest Rank] */}
       <div className="grid grid-cols-2 gap-2.5 md:grid-cols-1 md:gap-3.5 lg:grid-cols-[1.45fr_0.9fr_1fr]">
-        {/* Box 1: Segmented arc gauge — LC + GFG combined */}
-        <div className="dashboard-card col-span-2 flex items-center justify-center p-4 md:col-span-1">
+        {/* Box 1: Segmented arc gauge — dashboard-only platform filter (All / LC / GFG / CF) */}
+        <div className="dashboard-card relative col-span-2 flex items-center justify-center p-4 md:col-span-1">
+          <div
+            ref={platformMenuRef}
+            className="absolute left-2.5 top-2.5 z-20"
+            onMouseEnter={() => setPlatformMenuOpen(true)}
+            onMouseLeave={() => {
+              if (!platformMenuPinned) setPlatformMenuOpen(false);
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setPlatformMenuPinned((prev) => {
+                  const next = !prev;
+                  setPlatformMenuOpen(next);
+                  return next;
+                });
+              }}
+              aria-label="Filter stats by coding platform"
+              aria-expanded={platformMenuOpen}
+              className={`inline-flex h-6 w-6 items-center justify-center rounded-lg border bg-[#181818] text-zinc-400 transition-colors hover:border-white/20 hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30 md:h-7 md:w-7 ${
+                platformMenuPinned || gaugeFilter !== 'all'
+                  ? 'border-white/25 text-zinc-100'
+                  : 'border-white/10'
+              }`}
+            >
+              <ChevronDown
+                className={`h-3 w-3 transition-transform md:h-3.5 md:w-3.5 ${
+                  platformMenuOpen ? 'rotate-180 text-zinc-200' : ''
+                }`}
+              />
+            </button>
+
+            {platformMenuOpen && (
+              <div
+                role="listbox"
+                aria-label="Select coding platform"
+                className="absolute left-0 top-full z-40 mt-2 w-44 max-w-[calc(100vw-2.5rem)] rounded-xl border border-white/10 bg-[#1a1a1a] p-1.5 shadow-xl shadow-black/60"
+              >
+                <ul className="space-y-0.5">
+                  {GAUGE_PLATFORM_OPTIONS.map((option) => {
+                    const isSelected = gaugeFilter === option.id;
+                    return (
+                      <li key={option.id}>
+                        <button
+                          type="button"
+                          role="option"
+                          aria-selected={isSelected}
+                          onClick={() => {
+                            setGaugeFilter(option.id);
+                            setPlatformMenuPinned(false);
+                            setPlatformMenuOpen(false);
+                          }}
+                          className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors ${
+                            isSelected
+                              ? 'bg-white/10 font-medium text-white'
+                              : 'text-zinc-300 hover:bg-white/5 hover:text-white'
+                          }`}
+                        >
+                          <span className="truncate">{option.label}</span>
+                          {isSelected && <Check className="h-3.5 w-3.5 shrink-0 text-zinc-200" />}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
+          </div>
+
           <div className="w-full">
             <SolvedGauge
-              easy={combinedEasy}
-              easyTotal={combinedEasyTotal}
-              medium={combinedMed}
-              mediumTotal={combinedMedTotal}
-              hard={combinedHard}
-              hardTotal={combinedHardTotal}
-              totalSolved={combinedSolved}
-              grandTotal={combinedGrandTotal}
-              footerLabel={`Streak: ${streak.currentStreak}d`}
-              easyTooltip={`Easy: ${combinedEasy}/${combinedEasyTotal} (LeetCode: ${lcEasy}, GFG: ${gfgEasy}${gfgBasic > 0 ? ` + ${gfgBasic} Basic` : ''})`}
-              mediumTooltip={`Medium: ${combinedMed}/${combinedMedTotal} (LeetCode: ${lcMed}, GFG: ${gfgMed})`}
-              hardTooltip={`Hard: ${combinedHard}/${combinedHardTotal} (LeetCode: ${lcHard}, GFG: ${gfgHard})`}
+              easy={gaugeView.easy}
+              easyTotal={gaugeView.easyTotal}
+              medium={gaugeView.medium}
+              mediumTotal={gaugeView.mediumTotal}
+              hard={gaugeView.hard}
+              hardTotal={gaugeView.hardTotal}
+              totalSolved={gaugeView.totalSolved}
+              grandTotal={gaugeView.grandTotal}
+              footerLabel={gaugeView.footerLabel}
             />
           </div>
         </div>
