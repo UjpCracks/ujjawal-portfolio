@@ -419,7 +419,12 @@ export function ContributionHeatmap({
                               : 'text-zinc-300 hover:bg-white/5 hover:text-white'
                           }`}
                         >
-                          <span className="truncate">{option.label}</span>
+                          <span className="flex min-w-0 items-center gap-2 truncate">
+                            {option.id !== 'all' && (
+                              <PlatformLogo platform={option.id} className="h-3.5 w-3.5 shrink-0" />
+                            )}
+                            <span className="truncate">{option.label}</span>
+                          </span>
                           {isSelected && <Check className="h-3.5 w-3.5 shrink-0 text-zinc-200" />}
                         </button>
                       </li>
