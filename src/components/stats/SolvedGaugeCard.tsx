@@ -46,8 +46,6 @@ const META: Record<
     trackColor: string;
     activeColor: string;
     textColor: string;
-    startAngle: number;
-    endAngle: number;
   }
 > = {
   easy: {
@@ -55,26 +53,69 @@ const META: Record<
     trackColor: '#164e56',
     activeColor: '#2dd4bf',
     textColor: 'text-[#2dd4bf]',
-    startAngle: 225,
-    endAngle: 295,
   },
   medium: {
     label: 'Medium',
     trackColor: '#59471b',
     activeColor: '#f5b301',
     textColor: 'text-[#f5b301]',
-    startAngle: 303,
-    endAngle: 417,
   },
   hard: {
     label: 'Hard',
     trackColor: '#5c2329',
     activeColor: '#ef4444',
     textColor: 'text-[#ef4444]',
-    startAngle: 425,
-    endAngle: 495,
   },
 };
+
+function computeDynamicArcs(
+  easyTotal: number,
+  mediumTotal: number,
+  hardTotal: number
+): Record<DifficultyKey, { startAngle: number; endAngle: number }> {
+  const startBase = 225;
+  const totalSweep = 270;
+  const gap = 8;
+  const usable = totalSweep - gap * 2; // 254° across 3 segments
+
+  const counts = {
+    easy: Math.max(0, easyTotal),
+    medium: Math.max(0, mediumTotal),
+    hard: Math.max(0, hardTotal),
+  };
+  const sum = counts.easy + counts.medium + counts.hard;
+
+  let spans: Record<DifficultyKey, number>;
+  if (sum <= 0) {
+    spans = { easy: usable / 3, medium: usable / 3, hard: usable / 3 };
+  } else {
+    const minSpan = 14;
+    const raw = {
+      easy: Math.max(minSpan, (counts.easy / sum) * usable),
+      medium: Math.max(minSpan, (counts.medium / sum) * usable),
+      hard: Math.max(minSpan, (counts.hard / sum) * usable),
+    };
+    const rawSum = raw.easy + raw.medium + raw.hard;
+    spans = {
+      easy: (raw.easy / rawSum) * usable,
+      medium: (raw.medium / rawSum) * usable,
+      hard: (raw.hard / rawSum) * usable,
+    };
+  }
+
+  const easyStart = startBase;
+  const easyEnd = easyStart + spans.easy;
+  const medStart = easyEnd + gap;
+  const medEnd = medStart + spans.medium;
+  const hardStart = medEnd + gap;
+  const hardEnd = hardStart + spans.hard;
+
+  return {
+    easy: { startAngle: easyStart, endAngle: easyEnd },
+    medium: { startAngle: medStart, endAngle: medEnd },
+    hard: { startAngle: hardStart, endAngle: hardEnd },
+  };
+}
 
 /**
  * Interactive LeetCode-style segmented open-arc gauge (LC + GFG combined):
@@ -117,11 +158,13 @@ export function SolvedGauge({
     hard: { solved: hard, total: Math.max(1, hardTotal), tooltip: hardTooltip },
   };
 
+  const arcs = computeDynamicArcs(easyTotal, mediumTotal, hardTotal);
+
   // True solved/catalog ratio (with a tiny 1.5° minimum dot only when solved > 0, like LeetCode)
   const getFillEndAngle = (key: DifficultyKey): number | null => {
     const { solved, total } = stats[key];
     if (solved <= 0) return null;
-    const { startAngle, endAngle } = META[key];
+    const { startAngle, endAngle } = arcs[key];
     const span = endAngle - startAngle;
     const frac = Math.min(1, solved / total);
     const activeSpan = Math.max(1.2, span * frac);
@@ -149,6 +192,7 @@ export function SolvedGauge({
         >
           {(['easy', 'medium', 'hard'] as DifficultyKey[]).map((key) => {
             const meta = META[key];
+            const arc = arcs[key];
             const isHighlighted = activeDiff === key;
             const isHidden = isolateMode && hoveredBox !== key;
             const fillEnd = getFillEndAngle(key);
@@ -167,7 +211,7 @@ export function SolvedGauge({
               >
                 {/* Invisible wider hit target for effortless hovering */}
                 <path
-                  d={describeArc(cx, cy, baseRadius, meta.startAngle, meta.endAngle)}
+                  d={describeArc(cx, cy, baseRadius, arc.startAngle, arc.endAngle)}
                   fill="none"
                   stroke="transparent"
                   strokeWidth={14}
@@ -176,7 +220,7 @@ export function SolvedGauge({
 
                 {/* Dim base track */}
                 <path
-                  d={describeArc(cx, cy, r, meta.startAngle, meta.endAngle)}
+                  d={describeArc(cx, cy, r, arc.startAngle, arc.endAngle)}
                   fill="none"
                   stroke={meta.trackColor}
                   strokeWidth={strokeW}
@@ -187,7 +231,7 @@ export function SolvedGauge({
                 {/* True proportional active progress */}
                 {fillEnd !== null && (
                   <path
-                    d={describeArc(cx, cy, r, meta.startAngle, fillEnd)}
+                    d={describeArc(cx, cy, r, arc.startAngle, fillEnd)}
                     fill="none"
                     stroke={meta.activeColor}
                     strokeWidth={strokeW}
