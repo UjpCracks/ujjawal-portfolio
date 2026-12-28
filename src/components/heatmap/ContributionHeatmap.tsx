@@ -397,11 +397,19 @@ export function ContributionHeatmap({
               <div
                 role="listbox"
                 aria-label="Select coding platform"
-                className="absolute left-0 top-full z-40 mt-2 w-44 max-w-[calc(100vw-2.5rem)] rounded-xl border border-white/10 bg-[#1a1a1a] p-1.5 shadow-xl shadow-black/60"
+                className="absolute left-0 top-full z-40 mt-2 w-48 max-w-[calc(100vw-2.5rem)] rounded-xl border border-white/10 bg-[#1a1a1a] p-1.5 shadow-xl shadow-black/60"
               >
                 <ul className="space-y-0.5">
                   {GAUGE_PLATFORM_OPTIONS.map((option) => {
                     const isSelected = gaugeFilter === option.id;
+                    const solvedCount =
+                      option.id === 'leetcode'
+                        ? (leetcodeStats?.solved ?? lcEasy + lcMed + lcHard)
+                        : option.id === 'geeksforgeeks'
+                          ? (gfgStats?.solved ?? gfgEasy + gfgBasic + gfgMed + gfgHard)
+                          : option.id === 'codeforces'
+                            ? (codeforcesStats?.problemsSolved ?? cfEasy + cfMed + cfHard)
+                            : combinedSolved;
                     return (
                       <li key={option.id}>
                         <button
@@ -425,7 +433,13 @@ export function ContributionHeatmap({
                             )}
                             <span className="truncate">{option.label}</span>
                           </span>
-                          {isSelected && <Check className="h-3.5 w-3.5 shrink-0 text-zinc-200" />}
+                          <span
+                            className={`shrink-0 font-mono-num text-[11px] ${
+                              isSelected ? 'text-white' : 'text-zinc-400'
+                            }`}
+                          >
+                            {solvedCount}
+                          </span>
                         </button>
                       </li>
                     );
