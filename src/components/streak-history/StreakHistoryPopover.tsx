@@ -211,7 +211,7 @@ export function StreakHistoryPopover({
                 </span>
               </div>
               <div className="rounded-lg bg-[#1c1c1c] p-2.5">
-                <span className="block text-[10px] text-zinc-500">LeetCode Solves</span>
+                <span className="block text-[10px] text-zinc-500">LeetCode Submissions</span>
                 <span className="font-mono-num font-semibold text-zinc-100">
                   {streak.totalLeetCodeSolves}
                 </span>
@@ -225,8 +225,8 @@ export function StreakHistoryPopover({
             </div>
 
             <p className="text-[10px] leading-relaxed text-zinc-500">
-              Strict rule: Only LeetCode and GeeksforGeeks count toward streaks.
-              HackerRank, CodeChef, Codeforces, and GitHub are excluded.
+              Strict rule: Only LeetCode, GeeksforGeeks, and Codeforces count toward streaks.
+              HackerRank, CodeChef, and GitHub are excluded.
             </p>
           </div>
         </motion.div>
