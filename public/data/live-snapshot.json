@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-29T01:28:31.625Z",
+  "fetchedAt": "2026-12-29T14:30:47.167Z",
   "sources": {
     "github": true,
     "leetcode": true,
@@ -116,28 +116,28 @@
     }
   ],
   "leetcode": {
-    "solved": 38,
-    "easy": 35,
+    "solved": 40,
+    "easy": 37,
     "easyTotal": 983,
     "medium": 3,
     "mediumTotal": 2168,
     "hard": 0,
-    "hardTotal": 1005,
+    "hardTotal": 1006,
     "contestRating": 0,
     "contestsAttended": 0,
     "contestSolved": 0,
-    "globalRanking": 3432470,
+    "globalRanking": 3383305,
     "badgesCount": 0,
-    "annualSubmissions": 80
+    "annualSubmissions": 82
   },
   "topics": [
     {
       "topic": "Math",
-      "count": 38
+      "count": 40
     },
     {
       "topic": "Array",
-      "count": 34
+      "count": 35
     },
     {
       "topic": "Sorting",
@@ -156,16 +156,16 @@
       "count": 5
     },
     {
+      "topic": "String",
+      "count": 4
+    },
+    {
       "topic": "Two Pointers",
       "count": 4
     },
     {
       "topic": "Bit Manipulation",
       "count": 4
-    },
-    {
-      "topic": "String",
-      "count": 3
     },
     {
       "topic": "Greedy",
@@ -188,6 +188,10 @@
       "count": 1
     },
     {
+      "topic": "Numbers",
+      "count": 1
+    },
+    {
       "topic": "Number Theory",
       "count": 1
     },
@@ -201,9 +205,9 @@
     }
   ],
   "geeksforgeeks": {
-    "solved": 35,
-    "codingScore": 52,
-    "basic": 20,
+    "solved": 37,
+    "codingScore": 54,
+    "basic": 22,
     "easy": 14,
     "medium": 1,
     "hard": 0,
@@ -211,7 +215,7 @@
     "easyTotal": 1042,
     "mediumTotal": 1173,
     "hardTotal": 240,
-    "instituteRank": 472,
+    "instituteRank": 465,
     "badgesCount": 0
   },
   "hackerrank": {
@@ -914,6 +918,13 @@
       "accepted": true
     },
     {
+      "id": "lc-1798502400",
+      "platform": "leetcode",
+      "occurredAt": "2026-12-29T00:00:00.000Z",
+      "solvedCount": 2,
+      "accepted": true
+    },
+    {
       "id": "gfg-Basic-700269",
       "platform": "geeksforgeeks",
       "occurredAt": "2026-12-19",
@@ -963,6 +974,13 @@
       "accepted": true
     },
     {
+      "id": "gfg-Basic-703865",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-29",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
       "id": "gfg-Basic-703868",
       "platform": "geeksforgeeks",
       "occurredAt": "2026-12-28",
@@ -1008,6 +1026,13 @@
       "id": "gfg-Basic-704184",
       "platform": "geeksforgeeks",
       "occurredAt": "2026-12-25",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
+      "id": "gfg-Basic-704382",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-29",
       "solvedCount": 1,
       "accepted": true
     },
