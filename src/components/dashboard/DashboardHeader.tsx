@@ -6,6 +6,7 @@ import type { StreakEngineResult } from '../../core/types';
 
 interface DashboardHeaderProps {
   streak: StreakEngineResult;
+  leetcodeSolved?: number;
   historyOpen: boolean;
   onToggleHistory: () => void;
   onCloseHistory: () => void;
@@ -20,6 +21,7 @@ interface DashboardHeaderProps {
  */
 export function DashboardHeader({
   streak,
+  leetcodeSolved,
   historyOpen,
   onToggleHistory,
   onCloseHistory,
@@ -75,6 +77,7 @@ export function DashboardHeader({
           open={historyOpen}
           onClose={onCloseHistory}
           streak={streak}
+          leetcodeSolved={leetcodeSolved}
           anchorRef={triggerRef}
         />
       </div>

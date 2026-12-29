@@ -75,6 +75,7 @@ interface TopNavBarProps {
   activeTopId: string;
   streakCount: number;
   streak: StreakEngineResult;
+  leetcodeSolved?: number;
   mobileStreakOpen: boolean;
   onToggleMobileStreak: () => void;
   onCloseMobileStreak: () => void;
@@ -89,6 +90,7 @@ export function TopNavBar({
   activeTopId,
   streakCount,
   streak,
+  leetcodeSolved,
   mobileStreakOpen,
   onToggleMobileStreak,
   onCloseMobileStreak,
@@ -185,6 +187,7 @@ export function TopNavBar({
             open={mobileStreakOpen}
             onClose={onCloseMobileStreak}
             streak={streak}
+            leetcodeSolved={leetcodeSolved}
             anchorRef={mobileStreakTriggerRef}
           />
 

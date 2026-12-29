@@ -8,6 +8,7 @@ interface StreakHistoryPopoverProps {
   open: boolean;
   onClose: () => void;
   streak: StreakEngineResult;
+  leetcodeSolved?: number;
   anchorRef: React.RefObject<HTMLButtonElement | null>;
 }
 
@@ -29,6 +30,7 @@ export function StreakHistoryPopover({
   open,
   onClose,
   streak,
+  leetcodeSolved,
   anchorRef,
 }: StreakHistoryPopoverProps) {
   const panelRef = useRef<HTMLDivElement | null>(null);
@@ -211,9 +213,9 @@ export function StreakHistoryPopover({
                 </span>
               </div>
               <div className="rounded-lg bg-[#1c1c1c] p-2.5">
-                <span className="block text-[10px] text-zinc-500">LeetCode Submissions</span>
+                <span className="block text-[10px] text-zinc-500">LeetCode Solves</span>
                 <span className="font-mono-num font-semibold text-zinc-100">
-                  {streak.totalLeetCodeSolves}
+                  {leetcodeSolved ?? streak.totalLeetCodeSolves}
                 </span>
               </div>
               <div className="rounded-lg bg-[#1c1c1c] p-2.5">

@@ -611,6 +611,7 @@ export default function App() {
         activeTopId={activeTopId}
         streakCount={streak.currentStreak}
         streak={streak}
+        leetcodeSolved={leetcodeStats.solved}
         mobileStreakOpen={mobileStreakOpen}
         onToggleMobileStreak={() => setMobileStreakOpen((prev) => !prev)}
         onCloseMobileStreak={() => setMobileStreakOpen(false)}
@@ -706,6 +707,7 @@ export default function App() {
 
                 <DashboardHeader
                   streak={streak}
+                  leetcodeSolved={leetcodeStats.solved}
                   historyOpen={streakHistoryOpen}
                   onToggleHistory={() => setStreakHistoryOpen((prev) => !prev)}
                   onCloseHistory={() => setStreakHistoryOpen(false)}
