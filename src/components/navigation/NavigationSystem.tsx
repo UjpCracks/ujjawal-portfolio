@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Award,
@@ -19,7 +19,8 @@ import {
 import { getSafeHref } from '../../core/utils/security';
 import { GmailActionLink } from '../ui/GmailActionLink';
 import { BrandMark } from '../ui/PlatformLogos';
-import type { ContactInfo } from '../../core/types';
+import { StreakHistoryPopover } from '../streak-history/StreakHistoryPopover';
+import type { ContactInfo, StreakEngineResult } from '../../core/types';
 
 function XMark({ className = 'h-4 w-4' }: { className?: string }) {
   return (
@@ -73,6 +74,10 @@ interface TopNavBarProps {
   visible: boolean;
   activeTopId: string;
   streakCount: number;
+  streak: StreakEngineResult;
+  mobileStreakOpen: boolean;
+  onToggleMobileStreak: () => void;
+  onCloseMobileStreak: () => void;
   onActiveTopChange: (id: string) => void;
   onOpenStreak: () => void;
   onSelect: (target: SidebarSectionId, scrollTo?: string) => void;
@@ -83,11 +88,17 @@ export function TopNavBar({
   visible,
   activeTopId,
   streakCount,
+  streak,
+  mobileStreakOpen,
+  onToggleMobileStreak,
+  onCloseMobileStreak,
   onActiveTopChange,
   onOpenStreak,
   onSelect,
   onOpenMobileMenu,
 }: TopNavBarProps) {
+  const mobileStreakTriggerRef = useRef<HTMLButtonElement | null>(null);
+
   return (
     <header
       className={`fixed inset-x-0 top-0 z-40 border-b border-white/10 bg-[#101010]/55 shadow-[0_8px_24px_rgba(0,0,0,0.28)] backdrop-blur-xl backdrop-saturate-150 transition-[transform,opacity] duration-500 ease-out will-change-transform md:absolute md:border-b-0 md:bg-transparent md:shadow-none md:backdrop-blur-none md:backdrop-saturate-100 ${
@@ -149,11 +160,14 @@ export function TopNavBar({
           })}
         </nav>
 
-        <div className="flex items-center gap-2 md:hidden">
+        <div className="relative flex items-center gap-2 md:hidden">
           <motion.button
+            ref={mobileStreakTriggerRef}
             type="button"
             whileTap={{ scale: 0.93 }}
-            onClick={onOpenStreak}
+            onClick={onToggleMobileStreak}
+            aria-expanded={mobileStreakOpen}
+            aria-haspopup="dialog"
             aria-label={`Current streak ${streakCount} days. Click to view streak history.`}
             title="View streak history"
             className="inline-flex h-9 items-center gap-1.5 px-1.5 font-mono-num text-sm font-medium text-zinc-200 transition-colors hover:text-white"
@@ -166,6 +180,13 @@ export function TopNavBar({
             />
             <span>{streakCount}</span>
           </motion.button>
+
+          <StreakHistoryPopover
+            open={mobileStreakOpen}
+            onClose={onCloseMobileStreak}
+            streak={streak}
+            anchorRef={mobileStreakTriggerRef}
+          />
 
           <motion.button
             type="button"

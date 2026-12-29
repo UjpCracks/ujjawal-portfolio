@@ -64,6 +64,7 @@ export default function App() {
   const [sidebarExpanded, setSidebarExpanded] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [streakHistoryOpen, setStreakHistoryOpen] = useState(false);
+  const [mobileStreakOpen, setMobileStreakOpen] = useState(false);
   const [mobileAnalyticsOpen, setMobileAnalyticsOpen] = useState(false);
   const [snapshot, setSnapshot] = useState<LiveSnapshot | null>(() => readCachedSnapshot());
   const [isSyncing, setIsSyncing] = useState(false);
@@ -115,6 +116,7 @@ export default function App() {
       const nextView = (event.state?.view as SidebarSectionId | undefined) || 'portfolio';
       setMobileMenuOpen(false);
       setStreakHistoryOpen(false);
+      setMobileStreakOpen(false);
       navLockUntilRef.current = 0;
       navScrollIntentRef.current = null;
       pendingScrollIdRef.current = null;
@@ -504,6 +506,7 @@ export default function App() {
 
   const handleGoHome = () => {
     setStreakHistoryOpen(false);
+    setMobileStreakOpen(false);
     pendingScrollIdRef.current = null;
     navLockUntilRef.current = 0;
     setActiveTopId('home');
@@ -522,6 +525,7 @@ export default function App() {
 
   const handleSelectSection = (target: SidebarSectionId, scrollTo?: string) => {
     setStreakHistoryOpen(false);
+    setMobileStreakOpen(false);
 
     if (target === 'achievements') {
       navLockUntilRef.current = Date.now() + 900;
@@ -606,6 +610,10 @@ export default function App() {
         visible={showTopNav}
         activeTopId={activeTopId}
         streakCount={streak.currentStreak}
+        streak={streak}
+        mobileStreakOpen={mobileStreakOpen}
+        onToggleMobileStreak={() => setMobileStreakOpen((prev) => !prev)}
+        onCloseMobileStreak={() => setMobileStreakOpen(false)}
         onActiveTopChange={setActiveTopId}
         onOpenStreak={() => {
           setActiveView('portfolio');
@@ -615,7 +623,10 @@ export default function App() {
           });
         }}
         onSelect={handleSelectSection}
-        onOpenMobileMenu={() => setMobileMenuOpen(true)}
+        onOpenMobileMenu={() => {
+          setMobileStreakOpen(false);
+          setMobileMenuOpen(true);
+        }}
       />
 
       <CollapsibleSidebar
