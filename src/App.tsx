@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { Flame } from 'lucide-react';
 import {
   DEMO_ACTIVITY_EVENTS,
   DEMO_CODECHEF_STATS,
@@ -944,7 +945,7 @@ export default function App() {
               sidebarExpanded ? 'md:pl-60' : 'md:pl-24'
             } lg:pr-12`}
           >
-            <div className="hidden items-center pb-1 md:flex">
+            <div className="hidden items-center justify-between pb-1 md:flex">
               <button
                 type="button"
                 onClick={handleGoHome}
@@ -957,6 +958,24 @@ export default function App() {
                   className="ml-0.5 inline-block h-1.5 w-1.5 rounded-full bg-[#22c55e]"
                 />
               </button>
+
+              <div
+                aria-hidden="true"
+                className="pointer-events-none flex select-none items-center gap-3.5"
+              >
+                <span className="inline-flex items-center gap-1.5 font-mono-num text-sm font-medium text-zinc-200">
+                  <Flame className="h-4 w-4 text-zinc-300" strokeWidth={1.65} fill="none" />
+                  <span>{streak.currentStreak}</span>
+                </span>
+                <div className="h-8 w-8 overflow-hidden rounded-full bg-[#1a1a1a]">
+                  <img
+                    src={DEMO_USER_PROFILE.portraitSrc}
+                    alt=""
+                    className="h-full w-full origin-top scale-[1.22] object-cover object-[50%_14%]"
+                    draggable={false}
+                  />
+                </div>
+              </div>
             </div>
 
             {activeView === 'resume' && <ResumeSection />}
