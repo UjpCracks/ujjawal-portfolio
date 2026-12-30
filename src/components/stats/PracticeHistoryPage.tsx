@@ -1510,23 +1510,23 @@ export function PracticeHistoryPage({
                     </div>
                   )}
 
-                  <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-white/[0.06] pt-2.5 text-[10px] text-zinc-400">
-                    <div className="flex min-w-0 items-center gap-x-1.5 whitespace-nowrap">
-                      <span className="inline-flex shrink-0 items-center gap-1 font-medium text-zinc-300">
+                  <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-white/[0.06] pt-2.5 text-[10.5px] text-zinc-400">
+                    <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                      <span className="inline-flex items-center gap-1.5 font-medium text-zinc-300">
                         <PlatformLogo platform={item.platform} className="h-3.5 w-3.5 shrink-0" />
                         <span>
                           {item.platform === 'geeksforgeeks' ? 'GFG' : PLATFORM_LABELS[item.platform]}
                         </span>
                       </span>
                       <span className="text-white/15" aria-hidden="true">|</span>
-                      <span className="inline-flex shrink-0 items-center gap-1 font-mono-num text-zinc-400">
+                      <span className="inline-flex items-center gap-1 font-mono-num text-zinc-400">
                         <Calendar className="h-3 w-3 shrink-0 text-zinc-500" aria-hidden="true" />
                         {date}
                       </span>
                       {time && (
                         <>
                           <span className="text-white/15" aria-hidden="true">|</span>
-                          <span className="inline-flex shrink-0 items-center gap-1 font-mono-num text-zinc-400">
+                          <span className="inline-flex items-center gap-1 font-mono-num text-zinc-400">
                             <Clock className="h-3 w-3 shrink-0 text-zinc-500" aria-hidden="true" />
                             {time}
                           </span>
