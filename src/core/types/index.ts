@@ -183,6 +183,8 @@ export interface PracticeHistoryItem {
   submissions?: number;
   /** Where the problem was solved (defaults to 'home') */
   venue?: 'home' | 'college';
+  /** Optional explicit category tag (e.g. 'sql', 'dsa', 'competitive', 'languages') */
+  category?: 'dsa' | 'competitive' | 'sql' | 'languages';
 }
 
 export interface PlatformBadge {

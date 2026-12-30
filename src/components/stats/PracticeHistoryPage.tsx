@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpDown, Check, Filter, GraduationCap, Home, Info, X } from 'lucide-react';
+import { ArrowUpDown, Calendar, Check, Database, Filter, GraduationCap, Home, Info, RotateCcw, X } from 'lucide-react';
 import { getHeatmapIntensityLevel, HEATMAP_LEVEL_COLORS } from '../../core/config';
 import { formatReadableDate, shiftDateKey } from '../../core/activity/normalize';
 import { getSafeHref } from '../../core/utils/security';
@@ -16,6 +16,45 @@ import type {
 
 type PlatformFilter = 'all' | 'leetcode' | 'geeksforgeeks' | 'codeforces' | 'hackerrank' | 'codechef';
 type DifficultyFilter = 'all' | 'Basic' | 'Easy' | 'Medium' | 'Hard';
+type VenueFilter = 'all' | 'home' | 'college';
+type CategoryFilter = 'all' | 'dsa' | 'competitive' | 'languages' | 'sql';
+type DatePreset = 'all' | 'today' | '7d' | '30d' | 'custom';
+
+const SQL_TITLE_REGEX =
+  /\b(sql|mysql|postgres|postgresql|database|select\s+(all|by)|revising the select|weather observation station|japanese cities|employee\s+(names|salaries)|higher than \d+ marks|revising aggregations|average population|asian population|african cities|the pads|occupations|binary tree nodes|new companies|type of triangle|population census|top earners|draw the triangle|symmetric pairs|contest leaderboard|ollivander)\b/i;
+
+function getItemCategory(item: PracticeHistoryItem): Exclude<CategoryFilter, 'all'> {
+  if (item.category) return item.category;
+  if (SQL_TITLE_REGEX.test(item.title) || /\bsql\b|\bdatabase\b/i.test(item.url)) {
+    return 'sql';
+  }
+  if (item.platform === 'codechef' || item.platform === 'codeforces') {
+    return 'competitive';
+  }
+  if (item.platform === 'hackerrank') {
+    return 'languages';
+  }
+  return 'dsa';
+}
+
+function toIstDateKey(isoOrDate: string | Date): string {
+  const dt = typeof isoOrDate === 'string' ? new Date(isoOrDate) : isoOrDate;
+  if (Number.isNaN(dt.getTime())) return '';
+  return new Intl.DateTimeFormat('en-CA', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    timeZone: 'Asia/Kolkata',
+  }).format(dt);
+}
+
+const CATEGORY_LABELS: Record<CategoryFilter, string> = {
+  all: 'All',
+  dsa: 'DSA',
+  competitive: 'Competitive',
+  languages: 'Languages',
+  sql: 'SQL',
+};
 
 const PLATFORM_LABELS: Record<PracticeHistoryItem['platform'], string> = {
   leetcode: 'LeetCode',
@@ -207,6 +246,7 @@ export function PracticeHistoryPage({
   codeforces?: CodeforcesStats;
 }) {
   const scrollRef = useRef<HTMLDivElement | null>(null);
+  const filterRef = useRef<HTMLDivElement | null>(null);
   const [hovered, setHovered] = useState<{
     date: string;
     total: number;
@@ -215,8 +255,43 @@ export function PracticeHistoryPage({
   } | null>(null);
   const [filterOpen, setFilterOpen] = useState(false);
   const [platformFilter, setPlatformFilter] = useState<PlatformFilter>('all');
+  const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
   const [difficultyFilter, setDifficultyFilter] = useState<DifficultyFilter>('all');
+  const [venueFilter, setVenueFilter] = useState<VenueFilter>('all');
+  const [datePreset, setDatePreset] = useState<DatePreset>('all');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
   const [sortDir, setSortDir] = useState<'desc' | 'asc'>('desc');
+
+  const resetAllFilters = () => {
+    setPlatformFilter('all');
+    setCategoryFilter('all');
+    setDifficultyFilter('all');
+    setVenueFilter('all');
+    setDatePreset('all');
+    setDateFrom('');
+    setDateTo('');
+  };
+
+  useEffect(() => {
+    if (!filterOpen) return;
+    const onPointerDown = (e: MouseEvent | TouchEvent) => {
+      if (filterRef.current && !filterRef.current.contains(e.target as Node)) {
+        setFilterOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setFilterOpen(false);
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('touchstart', onPointerDown, { passive: true });
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('touchstart', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [filterOpen]);
 
   const monthBlocks = useMemo(() => {
     const endKey = streak.referenceDate;
@@ -297,17 +372,58 @@ export function PracticeHistoryPage({
   }, [hovered]);
 
   const filtered = useMemo(() => {
+    const todayKey = toIstDateKey(new Date());
+    const minPresetKey =
+      datePreset === 'today'
+        ? todayKey
+        : datePreset === '7d'
+          ? shiftDateKey(todayKey, -6)
+          : datePreset === '30d'
+            ? shiftDateKey(todayKey, -29)
+            : '';
+
     return items
+      .filter((item) => {
+        const cat = getItemCategory(item);
+        // Selecting "All" intentionally excludes SQL / Database problems.
+        if (categoryFilter === 'all') return cat !== 'sql';
+        return cat === categoryFilter;
+      })
       .filter((item) => (platformFilter === 'all' ? true : item.platform === platformFilter))
       .filter((item) => (difficultyFilter === 'all' ? true : item.difficulty === difficultyFilter))
+      .filter((item) => {
+        if (venueFilter === 'all') return true;
+        const venue = item.venue === 'college' ? 'college' : 'home';
+        return venue === venueFilter;
+      })
+      .filter((item) => {
+        const itemDate = toIstDateKey(item.submittedAt);
+        if (!itemDate) return datePreset === 'all' && !dateFrom && !dateTo;
+        if (datePreset === 'custom') {
+          if (dateFrom && itemDate < dateFrom) return false;
+          if (dateTo && itemDate > dateTo) return false;
+          return true;
+        }
+        if (minPresetKey && itemDate < minPresetKey) return false;
+        return true;
+      })
       .sort((a, b) => {
         const diff = new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime();
         return sortDir === 'desc' ? diff : -diff;
       });
-  }, [items, platformFilter, difficultyFilter, sortDir]);
+  }, [items, categoryFilter, platformFilter, difficultyFilter, venueFilter, datePreset, dateFrom, dateTo, sortDir]);
+
+  const sqlCount = useMemo(
+    () => items.filter((item) => getItemCategory(item) === 'sql').length,
+    [items]
+  );
 
   const activeFiltersCount =
-    (platformFilter !== 'all' ? 1 : 0) + (difficultyFilter !== 'all' ? 1 : 0);
+    (platformFilter !== 'all' ? 1 : 0) +
+    (categoryFilter !== 'all' ? 1 : 0) +
+    (difficultyFilter !== 'all' ? 1 : 0) +
+    (venueFilter !== 'all' ? 1 : 0) +
+    (datePreset !== 'all' && (datePreset !== 'custom' || dateFrom || dateTo) ? 1 : 0);
 
   const ringStats = useMemo(() => {
     const lcE = leetcode?.easy ?? 0;
@@ -467,10 +583,14 @@ export function PracticeHistoryPage({
             Practice History
           </h3>
           <SimpleTooltip
-            content={`Showing ${filtered.length} ${filtered.length === 1 ? 'problem' : 'problems'} across LeetCode, GeeksforGeeks, Codeforces, HackerRank, and CodeChef.`}
+            content={
+              categoryFilter === 'sql'
+                ? `Showing ${filtered.length} SQL / Database ${filtered.length === 1 ? 'problem' : 'problems'}.`
+                : `Showing ${filtered.length} ${filtered.length === 1 ? 'problem' : 'problems'} across LeetCode, GeeksforGeeks, Codeforces, HackerRank, and CodeChef${categoryFilter === 'all' && sqlCount > 0 ? ` (excludes ${sqlCount} SQL)` : ''}.`
+            }
           >
             <span
-              aria-label={`Showing ${filtered.length} problems across LeetCode, GeeksforGeeks, Codeforces, HackerRank, and CodeChef.`}
+              aria-label={`Showing ${filtered.length} problems`}
               className="inline-flex text-zinc-500 transition-colors hover:text-zinc-300"
             >
               <Info className="h-3.5 w-3.5" />
@@ -478,72 +598,277 @@ export function PracticeHistoryPage({
           </SimpleTooltip>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setFilterOpen((prev) => !prev)}
-          aria-expanded={filterOpen}
-          className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
-            filterOpen || activeFiltersCount > 0
-              ? 'border-white/25 bg-white/10 text-white'
-              : 'border-white/12 bg-[#181818] text-zinc-300 hover:border-white/25 hover:text-white'
-          }`}
-        >
-          <Filter className="h-3.5 w-3.5" />
-          Filter{activeFiltersCount > 0 ? ` (${activeFiltersCount})` : ''}
-        </button>
+        <div ref={filterRef} className="relative">
+          <button
+            type="button"
+            onClick={() => setFilterOpen((prev) => !prev)}
+            aria-expanded={filterOpen}
+            aria-haspopup="dialog"
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
+              filterOpen || activeFiltersCount > 0
+                ? 'border-[#22c55e]/45 bg-[#22c55e]/12 text-white'
+                : 'border-white/12 bg-[#181818] text-zinc-300 hover:border-white/25 hover:text-white'
+            }`}
+          >
+            <Filter className="h-3.5 w-3.5" />
+            Filter
+            {activeFiltersCount > 0 && (
+              <span className="inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#22c55e] px-1 font-mono-num text-[10px] font-bold text-black">
+                {activeFiltersCount}
+              </span>
+            )}
+          </button>
+
+          {filterOpen && (
+            <div
+              role="dialog"
+              aria-label="Practice history filters"
+              className="absolute right-0 top-full z-40 mt-2 w-[min(370px,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-white/12 bg-[#141414] shadow-2xl shadow-black/70 sm:w-[400px]"
+            >
+              {/* Header */}
+              <div className="flex items-center justify-between border-b border-white/[0.07] px-4 py-2.5">
+                <span className="text-xs font-semibold text-white">Filter Problems</span>
+                <button
+                  type="button"
+                  onClick={resetAllFilters}
+                  disabled={activeFiltersCount === 0}
+                  className={`inline-flex items-center gap-1 text-[11px] font-medium transition-colors ${
+                    activeFiltersCount > 0
+                      ? 'text-zinc-300 hover:text-white'
+                      : 'cursor-default text-zinc-600'
+                  }`}
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  Reset
+                </button>
+              </div>
+
+              <div className="max-h-[70vh] space-y-3.5 overflow-y-auto px-4 py-3.5">
+                {/* Category */}
+                <div>
+                  <div className="mb-1.5 flex items-center justify-between gap-2">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+                      Category
+                    </span>
+                    <span className="text-[10px] text-zinc-500">All excludes SQL</span>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {(['all', 'dsa', 'competitive', 'languages', 'sql'] as CategoryFilter[]).map((c) => {
+                      const active = categoryFilter === c;
+                      const isSql = c === 'sql';
+                      return (
+                        <button
+                          key={c}
+                          type="button"
+                          onClick={() => setCategoryFilter(c)}
+                          className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                            active
+                              ? isSql
+                                ? 'border-sky-400/50 bg-sky-500/15 text-sky-200'
+                                : 'border-[#22c55e]/50 bg-[#22c55e]/15 text-white'
+                              : 'border-white/[0.08] bg-[#1b1b1b] text-zinc-400 hover:border-white/20 hover:text-zinc-200'
+                          }`}
+                        >
+                          {isSql && <Database className="h-3 w-3 shrink-0 text-sky-400" />}
+                          {CATEGORY_LABELS[c]}
+                          {isSql && sqlCount > 0 && (
+                            <span className="font-mono-num text-[10px] text-zinc-500">
+                              {sqlCount}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Coding Platform */}
+                <div className="border-t border-white/[0.06] pt-3">
+                  <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+                    Coding Platform
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {(['all', 'leetcode', 'geeksforgeeks', 'codeforces', 'hackerrank', 'codechef'] as PlatformFilter[]).map((p) => {
+                      const active = platformFilter === p;
+                      return (
+                        <button
+                          key={p}
+                          type="button"
+                          onClick={() => setPlatformFilter(p)}
+                          className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                            active
+                              ? 'border-[#22c55e]/50 bg-[#22c55e]/15 text-white'
+                              : 'border-white/[0.08] bg-[#1b1b1b] text-zinc-400 hover:border-white/20 hover:text-zinc-200'
+                          }`}
+                        >
+                          {p !== 'all' && <PlatformLogo platform={p} className="h-3 w-3 shrink-0" />}
+                          {p === 'all' ? 'All' : PLATFORM_LABELS[p]}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Difficulty */}
+                <div className="border-t border-white/[0.06] pt-3">
+                  <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+                    Difficulty
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {(['all', 'Basic', 'Easy', 'Medium', 'Hard'] as DifficultyFilter[]).map((d) => {
+                      const active = difficultyFilter === d;
+                      return (
+                        <button
+                          key={d}
+                          type="button"
+                          onClick={() => setDifficultyFilter(d)}
+                          className={`rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                            active
+                              ? 'border-[#22c55e]/50 bg-[#22c55e]/15 text-white'
+                              : 'border-white/[0.08] bg-[#1b1b1b] text-zinc-400 hover:border-white/20 hover:text-zinc-200'
+                          }`}
+                        >
+                          {d === 'all' ? 'All' : d}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Venue */}
+                <div className="border-t border-white/[0.06] pt-3">
+                  <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+                    Venue
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {(['all', 'home', 'college'] as VenueFilter[]).map((v) => {
+                      const active = venueFilter === v;
+                      return (
+                        <button
+                          key={v}
+                          type="button"
+                          onClick={() => setVenueFilter(v)}
+                          className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                            active
+                              ? 'border-[#22c55e]/50 bg-[#22c55e]/15 text-white'
+                              : 'border-white/[0.08] bg-[#1b1b1b] text-zinc-400 hover:border-white/20 hover:text-zinc-200'
+                          }`}
+                        >
+                          {v === 'home' && <Home className="h-3 w-3 shrink-0" />}
+                          {v === 'college' && (
+                            <GraduationCap className="h-3 w-3 shrink-0 text-[#22c55e]" />
+                          )}
+                          {v === 'all' ? 'All' : v === 'home' ? 'Home' : 'College'}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Date */}
+                <div className="border-t border-white/[0.06] pt-3">
+                  <span className="mb-1.5 inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+                    <Calendar className="h-3 w-3 text-zinc-500" />
+                    Date
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {(
+                      [
+                        { id: 'all', label: 'All time' },
+                        { id: 'today', label: 'Today' },
+                        { id: '7d', label: 'Last 7d' },
+                        { id: '30d', label: 'Last 30d' },
+                      ] as Array<{ id: DatePreset; label: string }>
+                    ).map((opt) => {
+                      const active = datePreset === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => {
+                            setDatePreset(opt.id);
+                            if (opt.id !== 'custom') {
+                              setDateFrom('');
+                              setDateTo('');
+                            }
+                          }}
+                          className={`rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                            active
+                              ? 'border-[#22c55e]/50 bg-[#22c55e]/15 text-white'
+                              : 'border-white/[0.08] bg-[#1b1b1b] text-zinc-400 hover:border-white/20 hover:text-zinc-200'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="mt-2 grid grid-cols-2 gap-2">
+                    <label className="block">
+                      <span className="mb-1 block text-[10px] text-zinc-500">From</span>
+                      <input
+                        type="date"
+                        value={dateFrom}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setDateFrom(val);
+                          setDatePreset(val || dateTo ? 'custom' : 'all');
+                        }}
+                        className="w-full rounded-lg border border-white/[0.09] bg-[#1b1b1b] px-2 py-1 text-[11px] text-zinc-200 [color-scheme:dark] focus:border-[#22c55e]/50 focus:outline-none"
+                      />
+                    </label>
+                    <label className="block">
+                      <span className="mb-1 block text-[10px] text-zinc-500">To</span>
+                      <input
+                        type="date"
+                        value={dateTo}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setDateTo(val);
+                          setDatePreset(dateFrom || val ? 'custom' : 'all');
+                        }}
+                        className="w-full rounded-lg border border-white/[0.09] bg-[#1b1b1b] px-2 py-1 text-[11px] text-zinc-200 [color-scheme:dark] focus:border-[#22c55e]/50 focus:outline-none"
+                      />
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              {/* Footer */}
+              <div className="flex items-center justify-between border-t border-white/[0.07] bg-white/[0.015] px-4 py-2.5">
+                <span className="font-mono-num text-[11px] text-zinc-400">
+                  {filtered.length} {filtered.length === 1 ? 'problem' : 'problems'}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setFilterOpen(false)}
+                  className="rounded-lg bg-white px-3 py-1 text-[11px] font-semibold text-black transition-opacity hover:opacity-90"
+                >
+                  Done
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
-
-      {filterOpen && (
-        <SectionCard className="flex flex-col gap-3 !p-3.5 md:flex-row md:items-center md:justify-between">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 text-[10px] font-medium uppercase tracking-wider text-zinc-500">
-              Platform:
-            </span>
-            {(['all', 'leetcode', 'geeksforgeeks', 'codeforces', 'hackerrank', 'codechef'] as PlatformFilter[]).map((p) => (
-              <button
-                key={p}
-                type="button"
-                onClick={() => setPlatformFilter(p)}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] transition-colors ${
-                  platformFilter === p
-                    ? 'border-[#22c55e]/50 bg-[#22c55e]/15 text-white'
-                    : 'border-white/10 bg-[#161616] text-zinc-400 hover:text-zinc-200'
-                }`}
-              >
-                {p !== 'all' && <PlatformLogo platform={p} className="h-3 w-3 shrink-0" />}
-                {p === 'all' ? 'All' : PLATFORM_LABELS[p]}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 text-[10px] font-medium uppercase tracking-wider text-zinc-500">
-              Difficulty:
-            </span>
-            {(['all', 'Basic', 'Easy', 'Medium', 'Hard'] as DifficultyFilter[]).map((d) => (
-              <button
-                key={d}
-                type="button"
-                onClick={() => setDifficultyFilter(d)}
-                className={`rounded-full border px-2.5 py-1 text-[11px] transition-colors ${
-                  difficultyFilter === d
-                    ? 'border-[#22c55e]/50 bg-[#22c55e]/15 text-white'
-                    : 'border-white/10 bg-[#161616] text-zinc-400 hover:text-zinc-200'
-                }`}
-              >
-                {d === 'all' ? 'All' : d}
-              </button>
-            ))}
-          </div>
-        </SectionCard>
-      )}
 
       {filtered.length === 0 ? (
         <SectionCard className="py-12 text-center">
           <p className="text-sm font-medium text-zinc-300">No matching problems found</p>
           <p className="mt-1 text-xs text-zinc-500">
-            Try clearing your platform or difficulty filter.
+            Try adjusting or resetting your filters.
           </p>
+          {activeFiltersCount > 0 && (
+            <button
+              type="button"
+              onClick={resetAllFilters}
+              className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[11px] font-medium text-zinc-200 transition-colors hover:bg-white/10"
+            >
+              <RotateCcw className="h-3 w-3" />
+              Reset filters
+            </button>
+          )}
         </SectionCard>
       ) : (
         <>
