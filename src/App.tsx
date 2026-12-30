@@ -50,8 +50,11 @@ import { ProjectsSection } from './components/projects/ProjectsSection';
 import { ResumeSection } from './components/resume/ResumeSection';
 import { ContactSection, HelpSection } from './components/contact/ContactAndHelp';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
+import { useAuth } from './core/auth/AuthContext';
 
 export default function App() {
+  const { isOwner, ownerLogin, expiresAt, startLogin, logout } = useAuth();
+  const [ownerModalOpen, setOwnerModalOpen] = useState(false);
   const heroWrapRef = useRef<HTMLDivElement | null>(null);
   const pendingScrollIdRef = useRef<string | null>(null);
   const portfolioScrollYRef = useRef<number>(0);
@@ -794,8 +797,71 @@ export default function App() {
               <ContactSection contact={DEMO_CONTACT} />
 
               <footer className="border-t border-white/8 pt-6 text-center text-xs text-zinc-500">
-                © {new Date().getFullYear()} {DEMO_USER_PROFILE.fullName} • Read-only developer portfolio
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (isOwner) {
+                      setOwnerModalOpen(true);
+                    } else {
+                      startLogin();
+                    }
+                  }}
+                  className="cursor-default select-none border-0 bg-transparent p-0 font-inherit text-inherit focus:outline-none"
+                >
+                  ©
+                </button>{' '}
+                {new Date().getFullYear()} {DEMO_USER_PROFILE.fullName} • Read-only developer portfolio
               </footer>
+
+              {isOwner && ownerModalOpen && (
+                <div
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label="Owner session"
+                  className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4 backdrop-blur-sm"
+                  onClick={() => setOwnerModalOpen(false)}
+                >
+                  <div
+                    className="w-full max-w-xs rounded-2xl border border-white/12 bg-[#161616] p-5 text-left shadow-2xl"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[#22c55e]">
+                      Owner Mode Active
+                    </p>
+                    <p className="mt-1.5 text-sm font-medium text-white">
+                      {ownerLogin ? `@${ownerLogin}` : 'Verified Owner'}
+                    </p>
+                    {expiresAt && (
+                      <p className="mt-1 text-[11px] text-zinc-400">
+                        Session valid until{' '}
+                        {new Date(expiresAt).toLocaleDateString('en-IN', {
+                          day: 'numeric',
+                          month: 'short',
+                          year: 'numeric',
+                        })}
+                      </p>
+                    )}
+                    <div className="mt-4 flex items-center justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setOwnerModalOpen(false)}
+                        className="rounded-lg border border-white/10 px-3 py-1.5 text-xs text-zinc-300 transition-colors hover:border-white/25 hover:text-white"
+                      >
+                        Close
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          void logout().then(() => setOwnerModalOpen(false));
+                        }}
+                        className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-1.5 text-xs font-medium text-red-300 transition-colors hover:bg-red-500/20"
+                      >
+                        Sign out
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
             </main>
           </motion.div>
         ) : (
