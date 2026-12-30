@@ -367,22 +367,25 @@ export function PracticeHistoryPage({
   const [filterOpen, setFilterOpen] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [copiedSheet, setCopiedSheet] = useState(false);
-  const [platformFilter, setPlatformFilter] = useState<PlatformFilter>('all');
-  const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
-  const [difficultyFilter, setDifficultyFilter] = useState<DifficultyFilter>('all');
-  const [venueFilter, setVenueFilter] = useState<VenueFilter>('all');
-  const [topicFilter, setTopicFilter] = useState<string>('all');
+  const [platformFilters, setPlatformFilters] = useState<Array<Exclude<PlatformFilter, 'all'>>>([]);
+  const [categoryFilters, setCategoryFilters] = useState<Array<Exclude<CategoryFilter, 'all'>>>([]);
+  const [difficultyFilters, setDifficultyFilters] = useState<Array<Exclude<DifficultyFilter, 'all'>>>([]);
+  const [venueFilters, setVenueFilters] = useState<Array<Exclude<VenueFilter, 'all'>>>([]);
+  const [topicFilters, setTopicFilters] = useState<string[]>([]);
   const [datePreset, setDatePreset] = useState<DatePreset>('all');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
   const [sortDir, setSortDir] = useState<'desc' | 'asc'>('desc');
 
+  const toggleItem = <T extends string>(list: T[], value: T): T[] =>
+    list.includes(value) ? list.filter((x) => x !== value) : [...list, value];
+
   const resetAllFilters = () => {
-    setPlatformFilter('all');
-    setCategoryFilter('all');
-    setDifficultyFilter('all');
-    setVenueFilter('all');
-    setTopicFilter('all');
+    setPlatformFilters([]);
+    setCategoryFilters([]);
+    setDifficultyFilters([]);
+    setVenueFilters([]);
+    setTopicFilters([]);
     setDatePreset('all');
     setDateFrom('');
     setDateTo('');
@@ -554,20 +557,29 @@ export function PracticeHistoryPage({
     return items
       .filter((item) => {
         const cat = getItemCategory(item);
-        // Selecting "All" intentionally excludes SQL / Database problems.
-        if (categoryFilter === 'all') return cat !== 'sql';
-        return cat === categoryFilter;
+        // Selecting "All" (none selected) intentionally excludes SQL / Database problems.
+        if (categoryFilters.length === 0) return cat !== 'sql';
+        return categoryFilters.includes(cat);
       })
-      .filter((item) => (platformFilter === 'all' ? true : item.platform === platformFilter))
-      .filter((item) => (difficultyFilter === 'all' ? true : item.difficulty === difficultyFilter))
+      .filter((item) =>
+        platformFilters.length === 0 ? true : platformFilters.includes(item.platform)
+      )
+      .filter((item) =>
+        difficultyFilters.length === 0
+          ? true
+          : item.difficulty !== undefined && difficultyFilters.includes(item.difficulty)
+      )
       .filter((item) => {
-        if (venueFilter === 'all') return true;
+        if (venueFilters.length === 0) return true;
         const venue = venueOverrides?.[item.id] ?? (item.venue === 'college' ? 'college' : 'home');
-        return venue === venueFilter;
+        return venueFilters.includes(venue);
       })
       .filter((item) => {
-        if (topicFilter === 'all') return true;
-        return Array.isArray(item.topics) && item.topics.some((t) => t.trim() === topicFilter);
+        if (topicFilters.length === 0) return true;
+        return (
+          Array.isArray(item.topics) &&
+          item.topics.some((t) => topicFilters.includes(t.trim()))
+        );
       })
       .filter((item) => {
         const itemDate = toIstDateKey(item.submittedAt);
@@ -590,7 +602,7 @@ export function PracticeHistoryPage({
         const diff = new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime();
         return sortDir === 'desc' ? diff : -diff;
       });
-  }, [items, categoryFilter, platformFilter, difficultyFilter, venueFilter, topicFilter, venueOverrides, datePreset, dateFrom, dateTo, sortDir]);
+  }, [items, categoryFilters, platformFilters, difficultyFilters, venueFilters, topicFilters, venueOverrides, datePreset, dateFrom, dateTo, sortDir]);
 
   const availableTopics = useMemo(() => {
     const counts = new Map<string, number>();
@@ -624,20 +636,19 @@ export function PracticeHistoryPage({
   const sheetRows = useMemo<SheetRow[]>(
     () =>
       filtered.map((item, idx) => {
-        const { name } = formatProblemTitle(item.title);
+        const { name, code } = formatProblemTitle(item.title);
         const { date, time } = formatIstDateTime(item.submittedAt);
         const venue = venueOverrides?.[item.id] ?? (item.venue === 'college' ? 'college' : 'home');
         const cat = getItemCategory(item);
         return {
           index: idx + 1,
-          title: name,
+          title: code ? `${name} (${code})` : name,
           category: CATEGORY_LABELS[cat],
           difficulty: item.difficulty ?? '-',
           topics: item.topics && item.topics.length > 0 ? item.topics.join(', ') : '-',
           venue: venue === 'college' ? 'College' : 'Home',
           platform: item.platform,
           platformLabel: PLATFORM_LABELS[item.platform],
-          submissions: item.submissions ?? 1,
           dateTimeIst: time ? `${date}, ${time} IST` : date,
           result: item.status,
           url: getSafeHref(item.url),
@@ -657,11 +668,11 @@ export function PracticeHistoryPage({
   };
 
   const activeFiltersCount =
-    (platformFilter !== 'all' ? 1 : 0) +
-    (categoryFilter !== 'all' ? 1 : 0) +
-    (difficultyFilter !== 'all' ? 1 : 0) +
-    (venueFilter !== 'all' ? 1 : 0) +
-    (topicFilter !== 'all' ? 1 : 0) +
+    platformFilters.length +
+    categoryFilters.length +
+    difficultyFilters.length +
+    venueFilters.length +
+    topicFilters.length +
     (datePreset !== 'all' && (datePreset !== 'custom' || dateFrom || dateTo) ? 1 : 0);
 
   const ringStats = useMemo(() => {
@@ -671,38 +682,40 @@ export function PracticeHistoryPage({
     const lcET = leetcode?.easyTotal ?? 983;
     const lcMT = leetcode?.mediumTotal ?? 2168;
     const lcHT = leetcode?.hardTotal ?? 1005;
+    const lcSolved = leetcode?.solved ?? lcE + lcM + lcH;
     const gfgE = (gfg?.easy ?? 0) + (gfg?.basic ?? 0);
     const gfgM = gfg?.medium ?? 0;
     const gfgH = gfg?.hard ?? 0;
     const gfgET = (gfg?.easyTotal ?? 1041) + (gfg?.basicTotal ?? 466);
     const gfgMT = gfg?.mediumTotal ?? 1174;
     const gfgHT = gfg?.hardTotal ?? 240;
+    const gfgSolved = gfg?.solved ?? gfgE + gfgM + gfgH;
     const cfE = codeforces?.easy ?? 0;
     const cfM = codeforces?.medium ?? 0;
     const cfH = codeforces?.hard ?? 0;
     const cfET = codeforces?.easyTotal ?? 3203;
     const cfMT = codeforces?.mediumTotal ?? 2980;
     const cfHT = codeforces?.hardTotal ?? 5460;
+    const cfSolved = codeforces?.problemsSolved ?? cfE + cfM + cfH;
 
-    if (platformFilter === 'leetcode') {
-      return { easy: lcE, easyTotal: lcET, medium: lcM, mediumTotal: lcMT, hard: lcH, hardTotal: lcHT, totalSolved: leetcode?.solved ?? lcE + lcM + lcH };
-    }
-    if (platformFilter === 'geeksforgeeks') {
-      return { easy: gfgE, easyTotal: gfgET, medium: gfgM, mediumTotal: gfgMT, hard: gfgH, hardTotal: gfgHT, totalSolved: gfg?.solved ?? gfgE + gfgM + gfgH };
-    }
-    if (platformFilter === 'codeforces') {
-      return { easy: cfE, easyTotal: cfET, medium: cfM, mediumTotal: cfMT, hard: cfH, hardTotal: cfHT, totalSolved: codeforces?.problemsSolved ?? cfE + cfM + cfH };
-    }
+    const selectedQualifying = platformFilters.filter(
+      (p) => p === 'leetcode' || p === 'geeksforgeeks' || p === 'codeforces'
+    );
+    const useAll = selectedQualifying.length === 0;
+    const incLc = useAll || selectedQualifying.includes('leetcode');
+    const incGfg = useAll || selectedQualifying.includes('geeksforgeeks');
+    const incCf = useAll || selectedQualifying.includes('codeforces');
+
     return {
-      easy: lcE + gfgE + cfE,
-      easyTotal: lcET + gfgET + cfET,
-      medium: lcM + gfgM + cfM,
-      mediumTotal: lcMT + gfgMT + cfMT,
-      hard: lcH + gfgH + cfH,
-      hardTotal: lcHT + gfgHT + cfHT,
-      totalSolved: (leetcode?.solved ?? lcE + lcM + lcH) + (gfg?.solved ?? gfgE + gfgM + gfgH) + (codeforces?.problemsSolved ?? cfE + cfM + cfH),
+      easy: (incLc ? lcE : 0) + (incGfg ? gfgE : 0) + (incCf ? cfE : 0),
+      easyTotal: (incLc ? lcET : 0) + (incGfg ? gfgET : 0) + (incCf ? cfET : 0),
+      medium: (incLc ? lcM : 0) + (incGfg ? gfgM : 0) + (incCf ? cfM : 0),
+      mediumTotal: (incLc ? lcMT : 0) + (incGfg ? gfgMT : 0) + (incCf ? cfMT : 0),
+      hard: (incLc ? lcH : 0) + (incGfg ? gfgH : 0) + (incCf ? cfH : 0),
+      hardTotal: (incLc ? lcHT : 0) + (incGfg ? gfgHT : 0) + (incCf ? cfHT : 0),
+      totalSolved: (incLc ? lcSolved : 0) + (incGfg ? gfgSolved : 0) + (incCf ? cfSolved : 0),
     };
-  }, [platformFilter, leetcode, gfg, codeforces]);
+  }, [platformFilters, leetcode, gfg, codeforces]);
 
   return (
     <section className="space-y-5">
@@ -823,9 +836,9 @@ export function PracticeHistoryPage({
           </h3>
           <SimpleTooltip
             content={
-              categoryFilter === 'sql'
+              categoryFilters.length === 1 && categoryFilters[0] === 'sql'
                 ? `Showing ${filtered.length} SQL / Database ${filtered.length === 1 ? 'problem' : 'problems'}.`
-                : `Showing ${filtered.length} ${filtered.length === 1 ? 'problem' : 'problems'} across LeetCode, GeeksforGeeks, Codeforces, HackerRank, and CodeChef${categoryFilter === 'all' && sqlCount > 0 ? ` (excludes ${sqlCount} SQL)` : ''}.`
+                : `Showing ${filtered.length} ${filtered.length === 1 ? 'problem' : 'problems'} across LeetCode, GeeksforGeeks, Codeforces, HackerRank, and CodeChef${categoryFilters.length === 0 && sqlCount > 0 ? ` (excludes ${sqlCount} SQL)` : ''}.`
             }
           >
             <span
@@ -926,13 +939,19 @@ export function PracticeHistoryPage({
                     </div>
                     <div className="flex flex-wrap gap-1.5">
                       {(['all', 'dsa', 'competitive', 'languages', 'sql'] as CategoryFilter[]).map((c) => {
-                        const active = categoryFilter === c;
+                        const active =
+                          c === 'all' ? categoryFilters.length === 0 : categoryFilters.includes(c);
                         const isSql = c === 'sql';
                         return (
                           <button
                             key={c}
                             type="button"
-                            onClick={() => setCategoryFilter(c)}
+                            onClick={() =>
+                              c === 'all'
+                                ? setCategoryFilters([])
+                                : setCategoryFilters((prev) => toggleItem(prev, c))
+                            }
+                            aria-pressed={active}
                             className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors ${
                               active
                                 ? isSql
@@ -960,12 +979,18 @@ export function PracticeHistoryPage({
                     </span>
                     <div className="flex flex-wrap gap-1.5">
                       {(['all', 'home', 'college'] as VenueFilter[]).map((v) => {
-                        const active = venueFilter === v;
+                        const active =
+                          v === 'all' ? venueFilters.length === 0 : venueFilters.includes(v);
                         return (
                           <button
                             key={v}
                             type="button"
-                            onClick={() => setVenueFilter(v)}
+                            onClick={() =>
+                              v === 'all'
+                                ? setVenueFilters([])
+                                : setVenueFilters((prev) => toggleItem(prev, v))
+                            }
+                            aria-pressed={active}
                             className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors ${
                               active
                                 ? 'border-[#22c55e]/50 bg-[#22c55e]/15 text-white'
@@ -991,12 +1016,18 @@ export function PracticeHistoryPage({
                   </span>
                   <div className="flex flex-wrap gap-1.5">
                     {(['all', 'leetcode', 'geeksforgeeks', 'codeforces', 'hackerrank', 'codechef'] as PlatformFilter[]).map((p) => {
-                      const active = platformFilter === p;
+                      const active =
+                        p === 'all' ? platformFilters.length === 0 : platformFilters.includes(p);
                       return (
                         <button
                           key={p}
                           type="button"
-                          onClick={() => setPlatformFilter(p)}
+                          onClick={() =>
+                            p === 'all'
+                              ? setPlatformFilters([])
+                              : setPlatformFilters((prev) => toggleItem(prev, p))
+                          }
+                          aria-pressed={active}
                           className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors ${
                             active
                               ? 'border-[#22c55e]/50 bg-[#22c55e]/15 text-white'
@@ -1011,26 +1042,57 @@ export function PracticeHistoryPage({
                   </div>
                 </div>
 
-                {/* Row 2b: Topic dropdown */}
-                <div className="flex items-center gap-3 border-t border-white/[0.06] pt-2.5">
-                  <span className="shrink-0 text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
-                    Topic
-                  </span>
-                  <select
-                    value={topicFilter}
-                    onChange={(e) => setTopicFilter(e.target.value)}
-                    aria-label="Filter by topic"
-                    className="w-full min-w-0 rounded-lg border border-white/[0.09] bg-[#1b1b1b] px-2.5 py-1.5 text-[11px] text-zinc-200 [color-scheme:dark] focus:border-[#22c55e]/50 focus:outline-none"
-                  >
-                    <option value="all">
-                      All topics{availableTopics.length > 0 ? ` (${availableTopics.length})` : ''}
-                    </option>
-                    {availableTopics.map((t) => (
-                      <option key={t.name} value={t.name}>
-                        {t.name} ({t.count})
+                {/* Row 2b: Topic multi-select dropdown */}
+                <div className="border-t border-white/[0.06] pt-2.5">
+                  <div className="flex items-center gap-3">
+                    <span className="shrink-0 text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+                      Topic
+                    </span>
+                    <select
+                      value=""
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        if (val === '__all__') {
+                          setTopicFilters([]);
+                        } else if (val) {
+                          setTopicFilters((prev) => (prev.includes(val) ? prev : [...prev, val]));
+                        }
+                      }}
+                      aria-label="Add topic filter"
+                      className="w-full min-w-0 rounded-lg border border-white/[0.09] bg-[#1b1b1b] px-2.5 py-1.5 text-[11px] text-zinc-200 [color-scheme:dark] focus:border-[#22c55e]/50 focus:outline-none"
+                    >
+                      <option value="">
+                        {topicFilters.length === 0
+                          ? `All topics${availableTopics.length > 0 ? ` (${availableTopics.length})` : ''}`
+                          : `Add another topic (${topicFilters.length} selected)`}
                       </option>
-                    ))}
-                  </select>
+                      {topicFilters.length > 0 && (
+                        <option value="__all__">Clear selected topics</option>
+                      )}
+                      {availableTopics
+                        .filter((t) => !topicFilters.includes(t.name))
+                        .map((t) => (
+                          <option key={t.name} value={t.name}>
+                            {t.name} ({t.count})
+                          </option>
+                        ))}
+                    </select>
+                  </div>
+                  {topicFilters.length > 0 && (
+                    <div className="mt-1.5 flex flex-wrap gap-1">
+                      {topicFilters.map((t) => (
+                        <button
+                          key={t}
+                          type="button"
+                          onClick={() => setTopicFilters((prev) => prev.filter((x) => x !== t))}
+                          className="inline-flex items-center gap-1 rounded-full border border-[#22c55e]/40 bg-[#22c55e]/15 px-2 py-0.5 text-[10px] font-medium text-white transition-colors hover:bg-[#22c55e]/25"
+                        >
+                          {t}
+                          <X className="h-2.5 w-2.5" aria-hidden="true" />
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 {/* Row 3: Difficulty | Date */}
@@ -1041,12 +1103,18 @@ export function PracticeHistoryPage({
                     </span>
                     <div className="flex flex-wrap gap-1.5">
                       {(['all', 'Basic', 'Easy', 'Medium', 'Hard'] as DifficultyFilter[]).map((d) => {
-                        const active = difficultyFilter === d;
+                        const active =
+                          d === 'all' ? difficultyFilters.length === 0 : difficultyFilters.includes(d);
                         return (
                           <button
                             key={d}
                             type="button"
-                            onClick={() => setDifficultyFilter(d)}
+                            onClick={() =>
+                              d === 'all'
+                                ? setDifficultyFilters([])
+                                : setDifficultyFilters((prev) => toggleItem(prev, d))
+                            }
+                            aria-pressed={active}
                             className={`rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors ${
                               active
                                 ? 'border-[#22c55e]/50 bg-[#22c55e]/15 text-white'
@@ -1667,9 +1735,6 @@ export function PracticeHistoryPage({
                         </td>
                         <td className="whitespace-nowrap border-b border-r border-[#E5E7EB] px-2.5 py-1 text-center font-medium">
                           {row.platformLabel}
-                        </td>
-                        <td className="border-b border-r border-[#E5E7EB] px-2 py-1 text-center font-mono-num">
-                          {row.submissions}
                         </td>
                         <td className="whitespace-nowrap border-b border-r border-[#E5E7EB] px-2.5 py-1 font-mono-num">
                           {row.dateTimeIst}
