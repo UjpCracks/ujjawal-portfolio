@@ -1034,7 +1034,18 @@ export function PracticeHistoryPage({
                           </div>
                         </div>
                       </td>
-                      <td className="px-3 py-3 text-center align-middle">
+                      <td
+                        className={`px-3 py-3 text-center align-middle ${
+                          isOwner && onSetVenue && !isWithinVenuePillWindow(item.submittedAt)
+                            ? 'cursor-context-menu'
+                            : ''
+                        }`}
+                        onContextMenu={
+                          isOwner && onSetVenue && !isWithinVenuePillWindow(item.submittedAt)
+                            ? (e) => openVenueContextMenu(e, item, resolveVenue(item))
+                            : undefined
+                        }
+                      >
                         {(() => {
                           const venue = resolveVenue(item);
                           const showPill = isOwner && Boolean(onSetVenue) && isWithinVenuePillWindow(item.submittedAt);
@@ -1092,14 +1103,9 @@ export function PracticeHistoryPage({
                               }
                             >
                               <span
-                                onContextMenu={
-                                  isOwner && onSetVenue
-                                    ? (e) => openVenueContextMenu(e, item, venue)
-                                    : undefined
-                                }
                                 aria-label={venue === 'college' ? 'Solved at college' : 'Solved at home'}
                                 className={`inline-flex items-center justify-center ${
-                                  isOwner && onSetVenue ? 'cursor-context-menu rounded p-1 hover:bg-white/[0.06]' : ''
+                                  isOwner && onSetVenue ? 'rounded p-1 hover:bg-white/[0.06]' : ''
                                 }`}
                               >
                                 {venue === 'college' ? (
@@ -1280,7 +1286,7 @@ export function PracticeHistoryPage({
           role="menu"
           aria-label="Change venue"
           style={{ left: venueMenu.x, top: venueMenu.y }}
-          className="fixed z-50 min-w-[164px] rounded-xl border border-white/15 bg-[#181818] p-1 shadow-2xl shadow-black/70"
+          className="fixed z-[70] min-w-[164px] rounded-xl border border-white/15 bg-[#181818] p-1 shadow-2xl shadow-black/70"
         >
           <button
             type="button"
