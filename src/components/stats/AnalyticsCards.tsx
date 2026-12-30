@@ -93,7 +93,6 @@ export function QuestionDistributionCard({
   const [localMobileOpen, setLocalMobileOpen] = useState(false);
   const mobileOpen = controlledMobileOpen ?? localMobileOpen;
   const toggleMobileOpen = onToggleMobileOpen ?? (() => setLocalMobileOpen((prev) => !prev));
-  const [cpExpanded, setCpExpanded] = useState(false);
 
   useEffect(() => {
     if (!onContentHeightChange) return;
@@ -107,7 +106,7 @@ export function QuestionDistributionCard({
     const observer = new ResizeObserver(report);
     observer.observe(el);
     return () => observer.disconnect();
-  }, [onContentHeightChange, cpExpanded]);
+  }, [onContentHeightChange]);
   const fundTotal = gfg.basic + hackerrank.solved;
   const gfgBasicPct = (gfg.basic / Math.max(1, fundTotal)) * 100;
 
@@ -122,9 +121,7 @@ export function QuestionDistributionCard({
     { name: 'CodeChef', count: codechef.problemsSolved, color: '#10b981' },
     { name: 'Codeforces', count: codeforces?.problemsSolved ?? 0, color: '#3b82f6' },
     { name: 'LeetCode', count: leetcode.contestSolved ?? 0, color: '#f59e0b' },
-  ].filter((entry) => entry.count > 0);
-  const cpHasMore = cpEntries.length > 2;
-  const visibleCpEntries = cpExpanded || !cpHasMore ? cpEntries : cpEntries.slice(0, 2);
+  ];
   const cpTotal = cpEntries.reduce((sum, entry) => sum + entry.count, 0);
   const cpGradient = (() => {
     if (cpEntries.length === 0 || cpTotal === 0) return 'conic-gradient(#27272a 0% 100%)';
@@ -226,49 +223,22 @@ export function QuestionDistributionCard({
           <div className="flex items-center gap-1.5 md:gap-3">
             <DonutRing total={cpTotal} gradient={cpGradient} />
             <div className="min-w-0 flex-1 space-y-0.5 text-[9px] md:space-y-1 md:text-[11px]">
-              {visibleCpEntries.length > 0 ? (
-                visibleCpEntries.map((entry) => (
-                  <div
-                    key={entry.name}
-                    className="flex items-center justify-between gap-1 rounded bg-[#161616] px-1.5 py-0.5 md:px-2 md:py-1"
-                  >
-                    <span className="truncate text-zinc-300">{entry.name}</span>
-                    <span className="shrink-0 font-mono-num font-semibold text-white">
-                      {entry.count}
-                    </span>
-                  </div>
-                ))
-              ) : (
-                <div className="rounded bg-[#161616] px-2 py-1 text-center text-zinc-500">
-                  No attempts yet
+              {cpEntries.map((entry) => (
+                <div
+                  key={entry.name}
+                  className="flex items-center justify-between gap-1 rounded bg-[#161616] px-1.5 py-0.5 md:px-2 md:py-1"
+                >
+                  <span className="truncate text-zinc-300">{entry.name}</span>
+                  <span className="shrink-0 font-mono-num font-semibold text-white">
+                    {entry.count}
+                  </span>
                 </div>
-              )}
+              ))}
             </div>
           </div>
         </div>
         </div>
       </div>
-
-      {/* Desktop-only bottom-right expand toggle (shown only when CP overflows 2 rows) */}
-      {cpHasMore && (
-        <div className="mt-3 hidden justify-end md:flex">
-          <SimpleTooltip content={cpExpanded ? 'Show less' : `Show all ${cpEntries.length} platforms`}>
-            <button
-              type="button"
-              onClick={() => setCpExpanded((prev) => !prev)}
-              aria-expanded={cpExpanded}
-              aria-label={cpExpanded ? 'Collapse competitive programming list' : 'Expand competitive programming list'}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-white/10 bg-[#181818] text-zinc-400 transition-colors hover:border-white/20 hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30"
-            >
-              <ChevronDown
-                className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                  cpExpanded ? 'rotate-180 text-zinc-200' : ''
-                }`}
-              />
-            </button>
-          </SimpleTooltip>
-        </div>
-      )}
 
       {/* Mobile-only synced bottom-right toggle */}
       <div className="mt-2 flex justify-end md:hidden">
