@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpDown, Calendar, Check, Database, Filter, GraduationCap, Home, Info, RotateCcw, X } from 'lucide-react';
 import { getHeatmapIntensityLevel, HEATMAP_LEVEL_COLORS } from '../../core/config';
-import { formatReadableDate, shiftDateKey } from '../../core/activity/normalize';
+import { dateKeyToDayNumber, formatReadableDate, shiftDateKey, toTimezoneDateKey } from '../../core/activity/normalize';
 import { getSafeHref } from '../../core/utils/security';
 import { PlatformLogo } from '../ui/PlatformLogos';
 import { SectionCard } from '../ui/Primitives';
@@ -38,14 +38,11 @@ function getItemCategory(item: PracticeHistoryItem): Exclude<CategoryFilter, 'al
 }
 
 function toIstDateKey(isoOrDate: string | Date): string {
-  const dt = typeof isoOrDate === 'string' ? new Date(isoOrDate) : isoOrDate;
-  if (Number.isNaN(dt.getTime())) return '';
-  return new Intl.DateTimeFormat('en-CA', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    timeZone: 'Asia/Kolkata',
-  }).format(dt);
+  try {
+    return toTimezoneDateKey(isoOrDate);
+  } catch {
+    return '';
+  }
 }
 
 const CATEGORY_LABELS: Record<CategoryFilter, string> = {
@@ -373,14 +370,28 @@ export function PracticeHistoryPage({
 
   const filtered = useMemo(() => {
     const todayKey = toIstDateKey(new Date());
-    const minPresetKey =
+    const todayDay = dateKeyToDayNumber(todayKey);
+    const minPresetDay =
       datePreset === 'today'
-        ? todayKey
+        ? todayDay
         : datePreset === '7d'
-          ? shiftDateKey(todayKey, -6)
+          ? dateKeyToDayNumber(shiftDateKey(todayKey, -6))
           : datePreset === '30d'
-            ? shiftDateKey(todayKey, -29)
-            : '';
+            ? dateKeyToDayNumber(shiftDateKey(todayKey, -29))
+            : null;
+
+    const hasFrom = Boolean(dateFrom);
+    const hasTo = Boolean(dateTo);
+    const singleSelectedDate =
+      hasFrom && !hasTo ? dateFrom : !hasFrom && hasTo ? dateTo : null;
+    const rangeStartDay =
+      hasFrom && hasTo
+        ? Math.min(dateKeyToDayNumber(dateFrom), dateKeyToDayNumber(dateTo))
+        : null;
+    const rangeEndDay =
+      hasFrom && hasTo
+        ? Math.max(dateKeyToDayNumber(dateFrom), dateKeyToDayNumber(dateTo))
+        : null;
 
     return items
       .filter((item) => {
@@ -398,13 +409,19 @@ export function PracticeHistoryPage({
       })
       .filter((item) => {
         const itemDate = toIstDateKey(item.submittedAt);
-        if (!itemDate) return datePreset === 'all' && !dateFrom && !dateTo;
+        if (!itemDate) return datePreset === 'all' && !hasFrom && !hasTo;
         if (datePreset === 'custom') {
-          if (dateFrom && itemDate < dateFrom) return false;
-          if (dateTo && itemDate > dateTo) return false;
+          if (singleSelectedDate) return itemDate === singleSelectedDate;
+          if (rangeStartDay !== null && rangeEndDay !== null) {
+            const itemDay = dateKeyToDayNumber(itemDate);
+            return itemDay >= rangeStartDay && itemDay <= rangeEndDay;
+          }
           return true;
         }
-        if (minPresetKey && itemDate < minPresetKey) return false;
+        if (minPresetDay !== null) {
+          const itemDay = dateKeyToDayNumber(itemDate);
+          return itemDay >= minPresetDay && itemDay <= todayDay;
+        }
         return true;
       })
       .sort((a, b) => {
@@ -623,10 +640,10 @@ export function PracticeHistoryPage({
             <div
               role="dialog"
               aria-label="Practice history filters"
-              className="absolute right-0 top-full z-40 mt-2 w-[min(360px,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-white/12 bg-[#141414] shadow-2xl shadow-black/70 sm:w-[460px]"
+              className="absolute right-0 top-full z-40 mt-2 w-[min(360px,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-white/12 bg-[#141414] shadow-2xl shadow-black/70 sm:w-[580px] lg:w-[640px]"
             >
               {/* Header */}
-              <div className="flex items-center justify-between border-b border-white/[0.07] px-3.5 py-2">
+              <div className="flex items-center justify-between border-b border-white/[0.07] px-4 py-2.5">
                 <span className="text-xs font-semibold text-white">Filter Problems</span>
                 <button
                   type="button"
@@ -643,51 +660,82 @@ export function PracticeHistoryPage({
                 </button>
               </div>
 
-              <div className="space-y-2.5 px-3.5 py-2.5">
-                {/* Category */}
-                <div>
-                  <div className="mb-1 flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
-                      Category
-                    </span>
-                    <span className="text-[10px] text-zinc-500">All excludes SQL</span>
+              <div className="space-y-3 px-4 py-3">
+                {/* Row 1: Category | Venue */}
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1.4fr_0.9fr]">
+                  <div>
+                    <div className="mb-1.5 flex items-center justify-between gap-2">
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+                        Category
+                      </span>
+                      <span className="text-[10px] text-zinc-500">All excludes SQL</span>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {(['all', 'dsa', 'competitive', 'languages', 'sql'] as CategoryFilter[]).map((c) => {
+                        const active = categoryFilter === c;
+                        const isSql = c === 'sql';
+                        return (
+                          <button
+                            key={c}
+                            type="button"
+                            onClick={() => setCategoryFilter(c)}
+                            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                              active
+                                ? isSql
+                                  ? 'border-sky-400/50 bg-sky-500/15 text-sky-200'
+                                  : 'border-[#22c55e]/50 bg-[#22c55e]/15 text-white'
+                                : 'border-white/[0.08] bg-[#1b1b1b] text-zinc-400 hover:border-white/20 hover:text-zinc-200'
+                            }`}
+                          >
+                            {isSql && <Database className="h-3 w-3 shrink-0 text-sky-400" />}
+                            {CATEGORY_LABELS[c]}
+                            {isSql && sqlCount > 0 && (
+                              <span className="font-mono-num text-[10px] text-zinc-500">
+                                {sqlCount}
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
-                  <div className="flex flex-wrap gap-1">
-                    {(['all', 'dsa', 'competitive', 'languages', 'sql'] as CategoryFilter[]).map((c) => {
-                      const active = categoryFilter === c;
-                      const isSql = c === 'sql';
-                      return (
-                        <button
-                          key={c}
-                          type="button"
-                          onClick={() => setCategoryFilter(c)}
-                          className={`inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-[10.5px] font-medium transition-colors ${
-                            active
-                              ? isSql
-                                ? 'border-sky-400/50 bg-sky-500/15 text-sky-200'
-                                : 'border-[#22c55e]/50 bg-[#22c55e]/15 text-white'
-                              : 'border-white/[0.08] bg-[#1b1b1b] text-zinc-400 hover:border-white/20 hover:text-zinc-200'
-                          }`}
-                        >
-                          {isSql && <Database className="h-2.5 w-2.5 shrink-0 text-sky-400" />}
-                          {CATEGORY_LABELS[c]}
-                          {isSql && sqlCount > 0 && (
-                            <span className="font-mono-num text-[9.5px] text-zinc-500">
-                              {sqlCount}
-                            </span>
-                          )}
-                        </button>
-                      );
-                    })}
+
+                  <div className="border-t border-white/[0.06] pt-2.5 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
+                    <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+                      Venue
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {(['all', 'home', 'college'] as VenueFilter[]).map((v) => {
+                        const active = venueFilter === v;
+                        return (
+                          <button
+                            key={v}
+                            type="button"
+                            onClick={() => setVenueFilter(v)}
+                            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                              active
+                                ? 'border-[#22c55e]/50 bg-[#22c55e]/15 text-white'
+                                : 'border-white/[0.08] bg-[#1b1b1b] text-zinc-400 hover:border-white/20 hover:text-zinc-200'
+                            }`}
+                          >
+                            {v === 'home' && <Home className="h-3 w-3 shrink-0" />}
+                            {v === 'college' && (
+                              <GraduationCap className="h-3 w-3 shrink-0 text-[#22c55e]" />
+                            )}
+                            {v === 'all' ? 'All' : v === 'home' ? 'Home' : 'College'}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
 
-                {/* Coding Platform */}
-                <div className="border-t border-white/[0.06] pt-2">
-                  <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+                {/* Row 2: Coding Platform (full width) */}
+                <div className="border-t border-white/[0.06] pt-2.5">
+                  <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
                     Coding Platform
                   </span>
-                  <div className="flex flex-wrap gap-1">
+                  <div className="flex flex-wrap gap-1.5">
                     {(['all', 'leetcode', 'geeksforgeeks', 'codeforces', 'hackerrank', 'codechef'] as PlatformFilter[]).map((p) => {
                       const active = platformFilter === p;
                       return (
@@ -695,13 +743,13 @@ export function PracticeHistoryPage({
                           key={p}
                           type="button"
                           onClick={() => setPlatformFilter(p)}
-                          className={`inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-[10.5px] font-medium transition-colors ${
+                          className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors ${
                             active
                               ? 'border-[#22c55e]/50 bg-[#22c55e]/15 text-white'
                               : 'border-white/[0.08] bg-[#1b1b1b] text-zinc-400 hover:border-white/20 hover:text-zinc-200'
                           }`}
                         >
-                          {p !== 'all' && <PlatformLogo platform={p} className="h-2.5 w-2.5 shrink-0" />}
+                          {p !== 'all' && <PlatformLogo platform={p} className="h-3 w-3 shrink-0" />}
                           {p === 'all' ? 'All' : PLATFORM_LABELS[p]}
                         </button>
                       );
@@ -709,13 +757,13 @@ export function PracticeHistoryPage({
                   </div>
                 </div>
 
-                {/* Difficulty & Venue */}
-                <div className="grid grid-cols-1 gap-2 border-t border-white/[0.06] pt-2 sm:grid-cols-[1.25fr_0.75fr]">
+                {/* Row 3: Difficulty | Date */}
+                <div className="grid grid-cols-1 gap-3 border-t border-white/[0.06] pt-2.5 sm:grid-cols-[0.95fr_1.35fr]">
                   <div>
-                    <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+                    <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
                       Difficulty
                     </span>
-                    <div className="flex flex-wrap gap-1">
+                    <div className="flex flex-wrap gap-1.5">
                       {(['all', 'Basic', 'Easy', 'Medium', 'Hard'] as DifficultyFilter[]).map((d) => {
                         const active = difficultyFilter === d;
                         return (
@@ -723,7 +771,7 @@ export function PracticeHistoryPage({
                             key={d}
                             type="button"
                             onClick={() => setDifficultyFilter(d)}
-                            className={`rounded-lg border px-2 py-0.5 text-[10.5px] font-medium transition-colors ${
+                            className={`rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors ${
                               active
                                 ? 'border-[#22c55e]/50 bg-[#22c55e]/15 text-white'
                                 : 'border-white/[0.08] bg-[#1b1b1b] text-zinc-400 hover:border-white/20 hover:text-zinc-200'
@@ -736,110 +784,80 @@ export function PracticeHistoryPage({
                     </div>
                   </div>
 
-                  <div>
-                    <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
-                      Venue
-                    </span>
-                    <div className="flex flex-wrap gap-1">
-                      {(['all', 'home', 'college'] as VenueFilter[]).map((v) => {
-                        const active = venueFilter === v;
-                        return (
-                          <button
-                            key={v}
-                            type="button"
-                            onClick={() => setVenueFilter(v)}
-                            className={`inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-[10.5px] font-medium transition-colors ${
-                              active
-                                ? 'border-[#22c55e]/50 bg-[#22c55e]/15 text-white'
-                                : 'border-white/[0.08] bg-[#1b1b1b] text-zinc-400 hover:border-white/20 hover:text-zinc-200'
-                            }`}
-                          >
-                            {v === 'home' && <Home className="h-2.5 w-2.5 shrink-0" />}
-                            {v === 'college' && (
-                              <GraduationCap className="h-2.5 w-2.5 shrink-0 text-[#22c55e]" />
-                            )}
-                            {v === 'all' ? 'All' : v === 'home' ? 'Home' : 'College'}
-                          </button>
-                        );
-                      })}
+                  <div className="border-t border-white/[0.06] pt-2.5 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
+                    <div className="mb-1.5 flex flex-wrap items-center justify-between gap-1.5">
+                      <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+                        <Calendar className="h-3 w-3 text-zinc-500" />
+                        Date
+                      </span>
+                      <div className="flex flex-wrap gap-1">
+                        {(
+                          [
+                            { id: 'all', label: 'All' },
+                            { id: 'today', label: 'Today' },
+                            { id: '7d', label: '7d' },
+                            { id: '30d', label: '30d' },
+                          ] as Array<{ id: DatePreset; label: string }>
+                        ).map((opt) => {
+                          const active = datePreset === opt.id;
+                          return (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              onClick={() => {
+                                setDatePreset(opt.id);
+                                if (opt.id !== 'custom') {
+                                  setDateFrom('');
+                                  setDateTo('');
+                                }
+                              }}
+                              className={`rounded-lg border px-2 py-0.5 text-[10.5px] font-medium transition-colors ${
+                                active
+                                  ? 'border-[#22c55e]/50 bg-[#22c55e]/15 text-white'
+                                  : 'border-white/[0.08] bg-[#1b1b1b] text-zinc-400 hover:border-white/20 hover:text-zinc-200'
+                              }`}
+                            >
+                              {opt.label}
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
-                  </div>
-                </div>
 
-                {/* Date */}
-                <div className="border-t border-white/[0.06] pt-2">
-                  <div className="mb-1 flex flex-wrap items-center justify-between gap-1.5">
-                    <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
-                      <Calendar className="h-2.5 w-2.5 text-zinc-500" />
-                      Date
-                    </span>
-                    <div className="flex flex-wrap gap-1">
-                      {(
-                        [
-                          { id: 'all', label: 'All time' },
-                          { id: 'today', label: 'Today' },
-                          { id: '7d', label: '7d' },
-                          { id: '30d', label: '30d' },
-                        ] as Array<{ id: DatePreset; label: string }>
-                      ).map((opt) => {
-                        const active = datePreset === opt.id;
-                        return (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            onClick={() => {
-                              setDatePreset(opt.id);
-                              if (opt.id !== 'custom') {
-                                setDateFrom('');
-                                setDateTo('');
-                              }
-                            }}
-                            className={`rounded-lg border px-2 py-0.5 text-[10.5px] font-medium transition-colors ${
-                              active
-                                ? 'border-[#22c55e]/50 bg-[#22c55e]/15 text-white'
-                                : 'border-white/[0.08] bg-[#1b1b1b] text-zinc-400 hover:border-white/20 hover:text-zinc-200'
-                            }`}
-                          >
-                            {opt.label}
-                          </button>
-                        );
-                      })}
+                    <div className="grid grid-cols-2 gap-1.5">
+                      <label className="flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-[#1b1b1b] px-2 py-1 focus-within:border-[#22c55e]/50">
+                        <span className="shrink-0 text-[10px] text-zinc-500">From</span>
+                        <input
+                          type="date"
+                          value={dateFrom}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setDateFrom(val);
+                            setDatePreset(val || dateTo ? 'custom' : 'all');
+                          }}
+                          className="w-full min-w-0 bg-transparent text-[10.5px] text-zinc-200 [color-scheme:dark] focus:outline-none"
+                        />
+                      </label>
+                      <label className="flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-[#1b1b1b] px-2 py-1 focus-within:border-[#22c55e]/50">
+                        <span className="shrink-0 text-[10px] text-zinc-500">To</span>
+                        <input
+                          type="date"
+                          value={dateTo}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setDateTo(val);
+                            setDatePreset(dateFrom || val ? 'custom' : 'all');
+                          }}
+                          className="w-full min-w-0 bg-transparent text-[10.5px] text-zinc-200 [color-scheme:dark] focus:outline-none"
+                        />
+                      </label>
                     </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-1.5">
-                    <label className="flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-[#1b1b1b] px-2 py-1 focus-within:border-[#22c55e]/50">
-                      <span className="shrink-0 text-[10px] text-zinc-500">From</span>
-                      <input
-                        type="date"
-                        value={dateFrom}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          setDateFrom(val);
-                          setDatePreset(val || dateTo ? 'custom' : 'all');
-                        }}
-                        className="w-full min-w-0 bg-transparent text-[10.5px] text-zinc-200 [color-scheme:dark] focus:outline-none"
-                      />
-                    </label>
-                    <label className="flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-[#1b1b1b] px-2 py-1 focus-within:border-[#22c55e]/50">
-                      <span className="shrink-0 text-[10px] text-zinc-500">To</span>
-                      <input
-                        type="date"
-                        value={dateTo}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          setDateTo(val);
-                          setDatePreset(dateFrom || val ? 'custom' : 'all');
-                        }}
-                        className="w-full min-w-0 bg-transparent text-[10.5px] text-zinc-200 [color-scheme:dark] focus:outline-none"
-                      />
-                    </label>
                   </div>
                 </div>
               </div>
 
               {/* Footer */}
-              <div className="flex items-center justify-between border-t border-white/[0.07] bg-white/[0.015] px-3.5 py-2">
+              <div className="flex items-center justify-between border-t border-white/[0.07] bg-white/[0.015] px-4 py-2.5">
                 <span className="font-mono-num text-[11px] text-zinc-400">
                   {filtered.length} {filtered.length === 1 ? 'problem' : 'problems'}
                 </span>
