@@ -1,7 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpDown, Calendar, Check, ChevronDown, Database, Filter, GraduationCap, Home, Info, RotateCcw, X } from 'lucide-react';
+import { ArrowUpDown, Calendar, Check, ChevronDown, Copy, Database, Download, ExternalLink, Eye, Filter, GraduationCap, Home, Info, RotateCcw, X } from 'lucide-react';
 import { getHeatmapIntensityLevel, HEATMAP_LEVEL_COLORS } from '../../core/config';
 import { dateKeyToDayNumber, formatReadableDate, shiftDateKey, toTimezoneDateKey } from '../../core/activity/normalize';
+import {
+  buildSpreadsheetTsv,
+  downloadSolvedProblemsXls,
+  PLATFORM_SHEET_COLORS,
+  SHEET_COLUMNS,
+  SHEET_FILENAME,
+  type SheetRow,
+} from '../../core/utils/exportSpreadsheet';
 import { getSafeHref } from '../../core/utils/security';
 import { PlatformLogo } from '../ui/PlatformLogos';
 import { SectionCard } from '../ui/Primitives';
@@ -357,6 +365,8 @@ export function PracticeHistoryPage({
     y: number;
   } | null>(null);
   const [filterOpen, setFilterOpen] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [copiedSheet, setCopiedSheet] = useState(false);
   const [platformFilter, setPlatformFilter] = useState<PlatformFilter>('all');
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
   const [difficultyFilter, setDifficultyFilter] = useState<DifficultyFilter>('all');
@@ -597,10 +607,55 @@ export function PracticeHistoryPage({
       .map(([name, count]) => ({ name, count }));
   }, [items]);
 
+  useEffect(() => {
+    if (!previewOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPreviewOpen(false);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [previewOpen]);
+
   const sqlCount = useMemo(
     () => items.filter((item) => getItemCategory(item) === 'sql').length,
     [items]
   );
+
+  const sheetRows = useMemo<SheetRow[]>(
+    () =>
+      filtered.map((item, idx) => {
+        const { name, code } = formatProblemTitle(item.title);
+        const { date, time } = formatIstDateTime(item.submittedAt);
+        const venue = venueOverrides?.[item.id] ?? (item.venue === 'college' ? 'college' : 'home');
+        const cat = getItemCategory(item);
+        return {
+          index: idx + 1,
+          title: name,
+          code: code ?? '-',
+          category: CATEGORY_LABELS[cat],
+          difficulty: item.difficulty ?? '-',
+          topics: item.topics && item.topics.length > 0 ? item.topics.join(', ') : '-',
+          venue: venue === 'college' ? 'College' : 'Home',
+          platform: item.platform,
+          platformLabel: PLATFORM_LABELS[item.platform],
+          submissions: item.submissions ?? 1,
+          dateTimeIst: time ? `${date}, ${time} IST` : date,
+          result: item.status,
+          url: getSafeHref(item.url),
+        };
+      }),
+    [filtered, venueOverrides]
+  );
+
+  const handleCopyForSheets = async () => {
+    try {
+      await navigator.clipboard.writeText(buildSpreadsheetTsv(sheetRows));
+      setCopiedSheet(true);
+      setTimeout(() => setCopiedSheet(false), 1800);
+    } catch {
+      // Clipboard API may be blocked in restricted contexts
+    }
+  };
 
   const activeFiltersCount =
     (platformFilter !== 'all' ? 1 : 0) +
@@ -783,7 +838,39 @@ export function PracticeHistoryPage({
           </SimpleTooltip>
         </div>
 
-        <div ref={filterRef} className="relative">
+        <div className="flex items-center gap-2">
+          <div
+            role="group"
+            aria-label="Spreadsheet actions"
+            className="inline-flex items-center overflow-hidden rounded-full border border-white/12 bg-[#181818]"
+          >
+            <SimpleTooltip content={`Download ${SHEET_FILENAME} (${filtered.length})`}>
+              <button
+                type="button"
+                disabled={sheetRows.length === 0}
+                onClick={() => downloadSolvedProblemsXls(sheetRows)}
+                aria-label={`Download ${SHEET_FILENAME}`}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-300 transition-colors hover:bg-white/[0.06] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Sheet</span>
+              </button>
+            </SimpleTooltip>
+            <span className="h-3.5 w-px bg-white/12" aria-hidden="true" />
+            <SimpleTooltip content="Preview spreadsheet">
+              <button
+                type="button"
+                disabled={sheetRows.length === 0}
+                onClick={() => setPreviewOpen(true)}
+                aria-label="Preview spreadsheet"
+                className="inline-flex items-center justify-center px-2.5 py-1.5 text-zinc-300 transition-colors hover:bg-white/[0.06] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <Eye className="h-3.5 w-3.5" />
+              </button>
+            </SimpleTooltip>
+          </div>
+
+          <div ref={filterRef} className="relative">
           <button
             type="button"
             onClick={() => setFilterOpen((prev) => !prev)}
@@ -1061,6 +1148,7 @@ export function PracticeHistoryPage({
               </div>
             </div>
           )}
+          </div>
         </div>
       </div>
 
@@ -1449,6 +1537,172 @@ export function PracticeHistoryPage({
               </>
             )}
           </button>
+        </div>
+      )}
+      {previewOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Spreadsheet preview"
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/75 p-3 backdrop-blur-sm sm:p-6"
+          onClick={() => setPreviewOpen(false)}
+        >
+          <div
+            className="flex max-h-[88vh] w-full max-w-[1200px] flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#141414] shadow-2xl shadow-black/80"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Header */}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-4 py-3">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold text-white">{SHEET_FILENAME}</p>
+                <p className="text-[11px] text-zinc-400">
+                  {sheetRows.length} {sheetRows.length === 1 ? 'row' : 'rows'} matching current filter • pastel color-coded by platform
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => void handleCopyForSheets()}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:bg-white/[0.12] hover:text-white"
+                >
+                  {copiedSheet ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 text-[#22c55e]" />
+                      Copied for Sheets
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5" />
+                      Copy for Sheets
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => downloadSolvedProblemsXls(sheetRows)}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#22c55e] px-3 py-1.5 text-xs font-semibold text-black transition-opacity hover:opacity-90"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  Download .xls
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPreviewOpen(false)}
+                  aria-label="Close preview"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 text-zinc-400 transition-colors hover:border-white/25 hover:text-white"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Platform Color Legend */}
+            <div className="flex flex-wrap items-center gap-2 border-b border-white/[0.08] bg-[#1a1a1a] px-4 py-2">
+              {(['leetcode', 'geeksforgeeks', 'codeforces', 'hackerrank', 'codechef'] as const).map(
+                (p) => (
+                  <span
+                    key={p}
+                    className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-medium text-[#1F2937]"
+                    style={{ backgroundColor: PLATFORM_SHEET_COLORS[p].badgeBg }}
+                  >
+                    {PLATFORM_LABELS[p]}
+                  </span>
+                )
+              )}
+            </div>
+
+            {/* Excel-style Grid */}
+            <div className="flex-1 overflow-auto bg-white">
+              <table className="w-max min-w-full border-collapse text-left text-[11px] text-[#1F2937]">
+                <thead className="sticky top-0 z-10">
+                  <tr className="bg-[#E5E7EB] text-[10px] font-semibold text-[#4B5563]">
+                    <th className="w-8 border-b border-r border-[#D1D5DB] px-2 py-1 text-center" />
+                    {SHEET_COLUMNS.map((_, cIdx) => (
+                      <th
+                        key={cIdx}
+                        className="border-b border-r border-[#D1D5DB] px-2 py-1 text-center font-mono-num"
+                      >
+                        {String.fromCharCode(65 + cIdx)}
+                      </th>
+                    ))}
+                  </tr>
+                  <tr className="bg-[#18181B] text-[10.5px] font-semibold text-white">
+                    <th className="border-b border-r border-[#374151] px-2 py-1.5 text-center font-mono-num text-zinc-400">
+                      1
+                    </th>
+                    {SHEET_COLUMNS.map((col) => (
+                      <th
+                        key={col.key}
+                        className="whitespace-nowrap border-b border-r border-[#374151] px-2.5 py-1.5 text-center"
+                      >
+                        {col.label}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {sheetRows.map((row, rIdx) => {
+                    const colors = PLATFORM_SHEET_COLORS[row.platform];
+                    return (
+                      <tr key={`${row.platform}-${row.index}`} style={{ backgroundColor: colors.bg }}>
+                        <td className="border-b border-r border-[#D1D5DB] bg-[#F3F4F6] px-2 py-1 text-center font-mono-num text-[10px] text-[#6B7280]">
+                          {rIdx + 2}
+                        </td>
+                        <td className="border-b border-r border-[#E5E7EB] px-2 py-1 text-center font-mono-num">
+                          {row.index}
+                        </td>
+                        <td className="max-w-[260px] truncate border-b border-r border-[#E5E7EB] px-2.5 py-1 font-medium">
+                          {row.title}
+                        </td>
+                        <td className="border-b border-r border-[#E5E7EB] px-2 py-1 text-center font-mono-num">
+                          {row.code}
+                        </td>
+                        <td className="border-b border-r border-[#E5E7EB] px-2 py-1 text-center">
+                          {row.category}
+                        </td>
+                        <td className="border-b border-r border-[#E5E7EB] px-2 py-1 text-center">
+                          {row.difficulty}
+                        </td>
+                        <td className="max-w-[220px] truncate border-b border-r border-[#E5E7EB] px-2.5 py-1">
+                          {row.topics}
+                        </td>
+                        <td className="border-b border-r border-[#E5E7EB] px-2 py-1 text-center">
+                          {row.venue}
+                        </td>
+                        <td className="whitespace-nowrap border-b border-r border-[#E5E7EB] px-2.5 py-1 text-center font-medium">
+                          {row.platformLabel}
+                        </td>
+                        <td className="border-b border-r border-[#E5E7EB] px-2 py-1 text-center font-mono-num">
+                          {row.submissions}
+                        </td>
+                        <td className="whitespace-nowrap border-b border-r border-[#E5E7EB] px-2.5 py-1 font-mono-num">
+                          {row.dateTimeIst}
+                        </td>
+                        <td className="border-b border-r border-[#E5E7EB] px-2 py-1 text-center">
+                          {row.result}
+                        </td>
+                        <td className="max-w-[220px] truncate border-b border-r border-[#E5E7EB] px-2.5 py-1">
+                          {row.url && row.url !== '#' ? (
+                            <a
+                              href={row.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-[#1D4ED8] underline"
+                            >
+                              Open
+                              <ExternalLink className="h-2.5 w-2.5 shrink-0" />
+                            </a>
+                          ) : (
+                            '-'
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
       )}
     </section>
