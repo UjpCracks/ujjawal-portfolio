@@ -33,10 +33,12 @@ export function ProjectsSection({
   projects,
   featuredProjectId,
   onFeatureProject,
+  isOwner = false,
 }: {
   projects: ProjectItem[];
   featuredProjectId: string | null;
   onFeatureProject: (id: string) => void;
+  isOwner?: boolean;
 }) {
   return (
     <section id="projects" className="scroll-mt-20 space-y-4">
@@ -109,25 +111,36 @@ export function ProjectsSection({
               </div>
               <button
                 type="button"
-                onClick={() => onFeatureProject(project.id)}
+                disabled={!isOwner}
+                onClick={() => {
+                  if (isOwner) onFeatureProject(project.id);
+                }}
                 aria-label={
                   featuredProjectId === project.id
                     ? `Featured project: ${project.name}`
-                    : `Feature ${project.name} on dashboard`
+                    : isOwner
+                      ? `Feature ${project.name} on dashboard`
+                      : `${project.name}`
                 }
                 aria-pressed={featuredProjectId === project.id}
                 title={
-                  featuredProjectId === project.id
-                    ? 'Featured on dashboard'
-                    : 'Show in Featured Project'
+                  isOwner
+                    ? featuredProjectId === project.id
+                      ? 'Featured on dashboard'
+                      : 'Show in Featured Project'
+                    : undefined
                 }
-                className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-white/5"
+                className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-colors ${
+                  isOwner ? 'cursor-pointer hover:bg-white/5' : 'cursor-default'
+                }`}
               >
                 <Star
                   className={`h-3.5 w-3.5 transition-all duration-200 ${
                     featuredProjectId === project.id
                       ? 'fill-white text-white'
-                      : 'text-white/25 hover:text-white/70'
+                      : isOwner
+                        ? 'text-white/25 hover:text-white/70'
+                        : 'text-white/20'
                   }`}
                 />
               </button>

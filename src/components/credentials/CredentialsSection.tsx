@@ -10,12 +10,14 @@ export function CertificationsPreviewSection({
   featuredCertId,
   onFeatureCert,
   onViewAll,
+  isOwner = false,
 }: {
   credentials: CredlyCredential[];
   totalCredlyCount: number;
   featuredCertId: string | null;
   onFeatureCert: (id: string) => void;
   onViewAll: () => void;
+  isOwner?: boolean;
 }) {
   return (
     <section id="certifications" className="scroll-mt-20 space-y-4">
@@ -50,25 +52,36 @@ export function CertificationsPreviewSection({
               action={
                 <button
                   type="button"
-                  onClick={() => onFeatureCert(cred.id)}
+                  disabled={!isOwner}
+                  onClick={() => {
+                    if (isOwner) onFeatureCert(cred.id);
+                  }}
                   aria-label={
                     featuredCertId === cred.id
                       ? `Featured certificate: ${cred.title}`
-                      : `Feature ${cred.title} on dashboard`
+                      : isOwner
+                        ? `Feature ${cred.title} on dashboard`
+                        : `${cred.title}`
                   }
                   aria-pressed={featuredCertId === cred.id}
                   title={
-                    featuredCertId === cred.id
-                      ? 'Featured on dashboard'
-                      : 'Show in Featured Certificate'
+                    isOwner
+                      ? featuredCertId === cred.id
+                        ? 'Featured on dashboard'
+                        : 'Show in Featured Certificate'
+                      : undefined
                   }
-                  className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-white/5"
+                  className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-colors ${
+                    isOwner ? 'cursor-pointer hover:bg-white/5' : 'cursor-default'
+                  }`}
                 >
                   <Star
                     className={`h-3.5 w-3.5 transition-all duration-200 ${
                       featuredCertId === cred.id
                         ? 'fill-white text-white'
-                        : 'text-white/25 hover:text-white/70'
+                        : isOwner
+                          ? 'text-white/25 hover:text-white/70'
+                          : 'text-white/20'
                     }`}
                   />
                 </button>
@@ -99,10 +112,12 @@ export function CredlySection({
   credentials,
   selectedCertIds,
   onToggleSelectCert,
+  isOwner = false,
 }: {
   credentials: CredlyCredential[];
   selectedCertIds: Set<string>;
   onToggleSelectCert: (id: string) => void;
+  isOwner?: boolean;
 }) {
   const [showAll, setShowAll] = useState(true);
   const displayed = showAll ? credentials : credentials.slice(0, 2);
@@ -138,20 +153,39 @@ export function CredlySection({
               action={
                 <button
                   type="button"
-                  onClick={() => onToggleSelectCert(cred.id)}
+                  disabled={!isOwner}
+                  onClick={() => {
+                    if (isOwner) onToggleSelectCert(cred.id);
+                  }}
                   aria-label={
                     isSelected
-                      ? `Remove ${cred.title} from Certifications`
-                      : `Show ${cred.title} in Certifications`
+                      ? isOwner
+                        ? `Remove ${cred.title} from Certifications`
+                        : `${cred.title} shown in Certifications`
+                      : isOwner
+                        ? `Show ${cred.title} in Certifications`
+                        : `${cred.title}`
                   }
                   aria-pressed={isSelected}
-                  title={isSelected ? 'Shown in Certifications' : 'Add to Certifications'}
-                  className="inline-flex h-5 w-5 shrink-0 items-center justify-center transition-all duration-200"
+                  title={
+                    isOwner
+                      ? isSelected
+                        ? 'Shown in Certifications'
+                        : 'Add to Certifications'
+                      : undefined
+                  }
+                  className={`inline-flex h-5 w-5 shrink-0 items-center justify-center transition-all duration-200 ${
+                    isOwner ? 'cursor-pointer' : 'cursor-default'
+                  }`}
                 >
                   {isSelected ? (
                     <Check className="h-3.5 w-3.5 stroke-[2.5] text-[#22c55e]" />
                   ) : (
-                    <span className="h-3.5 w-3.5 rounded-full border border-white/25 transition-colors hover:border-white/60" />
+                    <span
+                      className={`h-3.5 w-3.5 rounded-full border border-white/25 transition-colors ${
+                        isOwner ? 'hover:border-white/60' : ''
+                      }`}
+                    />
                   )}
                 </button>
               }

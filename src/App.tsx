@@ -53,7 +53,7 @@ import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { useAuth } from './core/auth/AuthContext';
 
 export default function App() {
-  const { isOwner, ownerLogin, expiresAt, startLogin, logout } = useAuth();
+  const { isOwner, ownerLogin, expiresAt, startLogin, logout, requireOwnerAuth } = useAuth();
   const [ownerModalOpen, setOwnerModalOpen] = useState(false);
   const heroWrapRef = useRef<HTMLDivElement | null>(null);
   const pendingScrollIdRef = useRef<string | null>(null);
@@ -389,36 +389,85 @@ export default function App() {
     [credlyCredentials, selectedCertIds]
   );
 
+  // Load globally curated Owner selections from /api/featured so every visitor sees the same picks
+  useEffect(() => {
+    let active = true;
+    fetch('/api/featured', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then(
+        (
+          data: {
+            selectedCertIds?: string[];
+            featuredCertId?: string | null;
+            featuredProjectId?: string | null;
+          } | null
+        ) => {
+          if (!active || !data) return;
+          if (Array.isArray(data.selectedCertIds)) {
+            setSelectedCertIdsState(data.selectedCertIds);
+          }
+          if (typeof data.featuredCertId === 'string' || data.featuredCertId === null) {
+            setFeaturedCertId(data.featuredCertId);
+          }
+          if (typeof data.featuredProjectId === 'string' || data.featuredProjectId === null) {
+            setFeaturedProjectId(data.featuredProjectId);
+          }
+        }
+      )
+      .catch(() => {
+        // Keep current fallback state silently if endpoint is unreachable
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const persistFeaturedPatch = async (patch: {
+    selectedCertIds?: string[];
+    featuredCertId?: string | null;
+    featuredProjectId?: string | null;
+  }) => {
+    try {
+      const res = await fetch('/api/featured', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(patch),
+      });
+      if (res.status === 401) {
+        requireOwnerAuth();
+        return;
+      }
+      if (!res.ok) {
+        const err = (await res.json().catch(() => null)) as { error?: string } | null;
+        setSyncError(err?.error || 'Could not save Owner selection.');
+      }
+    } catch {
+      setSyncError('Could not save Owner selection.');
+    }
+  };
+
   const handleToggleSelectCert = (id: string) => {
+    if (!isOwner) return;
     const base =
       selectedCertIdsState !== null
         ? selectedCertIdsState
         : credlyCredentials.filter((c) => c.isRecent).map((c) => c.id);
     const next = base.includes(id) ? base.filter((x) => x !== id) : [...base, id];
     setSelectedCertIdsState(next);
-    try {
-      window.localStorage.setItem('ujjawal_portfolio_selected_certs_v1', JSON.stringify(next));
-    } catch {
-      // Ignore storage quota / private browsing restrictions
-    }
+    void persistFeaturedPatch({ selectedCertIds: next });
   };
 
   const handleFeatureCert = (id: string) => {
+    if (!isOwner) return;
     setFeaturedCertId(id);
-    try {
-      window.localStorage.setItem('ujjawal_portfolio_featured_cert_v1', id);
-    } catch {
-      // Ignore storage quota / private browsing restrictions
-    }
+    void persistFeaturedPatch({ featuredCertId: id });
   };
 
   const handleFeatureProject = (id: string) => {
+    if (!isOwner) return;
     setFeaturedProjectId(id);
-    try {
-      window.localStorage.setItem('ujjawal_portfolio_featured_project_v1', id);
-    } catch {
-      // Ignore storage quota / private browsing restrictions
-    }
+    void persistFeaturedPatch({ featuredProjectId: id });
   };
 
   // Single reliable scroll listener controlling both top navbar and sidebar visibility
@@ -898,6 +947,7 @@ export default function App() {
                 featuredCertId={featuredCertId}
                 onFeatureCert={handleFeatureCert}
                 onViewAll={() => handleSelectSection('credly')}
+                isOwner={isOwner}
               />
             )}
 
@@ -906,6 +956,7 @@ export default function App() {
                 credentials={credlyCredentials}
                 selectedCertIds={selectedCertIds}
                 onToggleSelectCert={handleToggleSelectCert}
+                isOwner={isOwner}
               />
             )}
 
@@ -914,6 +965,7 @@ export default function App() {
                 projects={projects}
                 featuredProjectId={featuredProjectId}
                 onFeatureProject={handleFeatureProject}
+                isOwner={isOwner}
               />
             )}
 

@@ -225,6 +225,27 @@ export async function revokeActiveSession(jti) {
   return true;
 }
 
+export function isRedisConfigured() {
+  return Boolean(getRedisConfig());
+}
+
+export async function readRedisJson(key) {
+  if (!getRedisConfig()) return null;
+  const res = await redisCommand(['GET', key]);
+  if (typeof res?.result !== 'string') return null;
+  try {
+    return JSON.parse(res.result);
+  } catch {
+    return null;
+  }
+}
+
+export async function writeRedisJson(key, value) {
+  if (!getRedisConfig()) return false;
+  await redisCommand(['SET', key, JSON.stringify(value)]);
+  return true;
+}
+
 export async function getAuthenticatedOwner(req) {
   const cookies = parseCookies(req);
   const token = cookies[SESSION_COOKIE_NAME];
