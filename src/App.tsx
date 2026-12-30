@@ -39,9 +39,9 @@ import { ProfileCard } from './components/profile/ProfileCard';
 import { ContributionHeatmap } from './components/heatmap/ContributionHeatmap';
 import {
   DsaTopicAnalysisCard,
-  DsaTopicsPage,
   QuestionDistributionCard,
 } from './components/stats/AnalyticsCards';
+import { PracticeHistoryPage } from './components/stats/PracticeHistoryPage';
 import {
   CertificationsPreviewSection,
   CredlySection,
@@ -992,7 +992,9 @@ export default function App() {
               />
             )}
 
-            {activeView === 'topics' && <DsaTopicsPage topics={dsaTopics} />}
+            {activeView === 'topics' && (
+              <PracticeHistoryPage items={snapshot?.practiceHistory || []} />
+            )}
 
             {activeView === 'help' && <HelpSection />}
           </motion.main>

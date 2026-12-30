@@ -9,6 +9,7 @@ import type {
   HackerRankStats,
   LeetCodeStats,
   PlatformBadge,
+  PracticeHistoryItem,
   ProjectItem,
 } from '../types';
 
@@ -34,6 +35,7 @@ export interface LiveSnapshot {
   badges: PlatformBadge[];
   credentials: CredlyCredential[];
   activities: ActivityEvent[];
+  practiceHistory?: PracticeHistoryItem[];
 }
 
 export const LIVE_SNAPSHOT_CACHE_KEY = 'ujjawal_portfolio_live_snapshot_v3';

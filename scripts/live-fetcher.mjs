@@ -216,6 +216,12 @@ async function fetchLeetCode() {
       attended
       problemsSolved
     }
+    recentAcSubmissionList(username: $username, limit: 20) {
+      id
+      title
+      titleSlug
+      timestamp
+    }
   }`;
 
   const json = await fetchJson('https://leetcode.com/graphql', {
@@ -289,6 +295,64 @@ async function fetchLeetCode() {
   const medium = getCount('Medium');
   const hard = getCount('Hard');
 
+  // Build per-problem Practice History from recentAcSubmissionList with exact difficulty & question ID
+  const recentRaw = Array.isArray(json?.data?.recentAcSubmissionList)
+    ? json.data.recentAcSubmissionList
+    : [];
+  const seenSlugs = new Set();
+  const uniqueRecent = [];
+  for (const item of recentRaw) {
+    if (!item?.titleSlug || seenSlugs.has(item.titleSlug)) continue;
+    seenSlugs.add(item.titleSlug);
+    uniqueRecent.push(item);
+  }
+
+  const metaMap = {};
+  const LC_BATCH = 8;
+  for (let i = 0; i < uniqueRecent.length; i += LC_BATCH) {
+    const batch = uniqueRecent.slice(i, i + LC_BATCH);
+    const metaResults = await Promise.allSettled(
+      batch.map((item) =>
+        fetchJson('https://leetcode.com/graphql', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Referer: 'https://leetcode.com' },
+          body: JSON.stringify({
+            query: 'query ($titleSlug: String!) { question(titleSlug: $titleSlug) { questionFrontendId difficulty } }',
+            variables: { titleSlug: item.titleSlug },
+          }),
+        })
+      )
+    );
+    batch.forEach((item, idx) => {
+      const r = metaResults[idx];
+      if (r.status === 'fulfilled' && r.value?.data?.question) {
+        metaMap[item.titleSlug] = r.value.data.question;
+      }
+    });
+  }
+
+  const practiceHistory = uniqueRecent
+    .map((item) => {
+      const ts = Number(item.timestamp);
+      if (!Number.isFinite(ts) || ts <= 0) return null;
+      const meta = metaMap[item.titleSlug];
+      const diff =
+        meta?.difficulty === 'Hard' || meta?.difficulty === 'Medium' ? meta.difficulty : 'Easy';
+      const title = meta?.questionFrontendId
+        ? `${meta.questionFrontendId}. ${item.title}`
+        : item.title;
+      return {
+        id: `lc-ph-${item.titleSlug}`,
+        platform: 'leetcode',
+        title,
+        url: safeHttps(`https://leetcode.com/problems/${item.titleSlug}/`),
+        difficulty: diff,
+        submittedAt: new Date(ts * 1000).toISOString(),
+        status: 'Accepted',
+      };
+    })
+    .filter(Boolean);
+
   return {
     stats: {
       solved,
@@ -308,6 +372,7 @@ async function fetchLeetCode() {
     topics,
     badges,
     activities,
+    practiceHistory,
   };
 }
 
@@ -336,12 +401,15 @@ async function fetchGeeksforGeeks() {
   const hard = countBucket('Hard');
   const computedTotal = school + basic + easy + medium + hard;
 
-  // Build qualifying activity events strictly from GFG user_subtime timestamps (IST)
+  // Build qualifying activity events & practice history strictly from GFG user_subtime timestamps (IST)
   const activities = [];
+  const practiceHistory = [];
   const solvedSlugs = new Set();
   for (const bucket of ['School', 'Basic', 'Easy', 'Medium', 'Hard']) {
     const items = result[bucket];
     if (!items || typeof items !== 'object') continue;
+    const difficulty =
+      bucket === 'Hard' || bucket === 'Medium' || bucket === 'Easy' ? bucket : 'Basic';
     for (const [id, entry] of Object.entries(items)) {
       if (entry?.slug && typeof entry.slug === 'string') {
         solvedSlugs.add(entry.slug);
@@ -358,6 +426,21 @@ async function fetchGeeksforGeeks() {
           solvedCount: 1,
           accepted: true,
         });
+        if (entry?.pname && entry?.slug) {
+          const isoWithIst = subtime.includes(' ')
+            ? `${subtime.replace(' ', 'T')}+05:30`
+            : `${dateOnly}T00:00:00+05:30`;
+          const dt = new Date(isoWithIst);
+          practiceHistory.push({
+            id: `gfg-ph-${bucket}-${id}`,
+            platform: 'geeksforgeeks',
+            title: String(entry.pname).trim(),
+            url: safeHttps(`https://www.geeksforgeeks.org/problems/${entry.slug}/1`),
+            difficulty,
+            submittedAt: Number.isNaN(dt.getTime()) ? `${dateOnly}T00:00:00.000Z` : dt.toISOString(),
+            status: 'Accepted',
+          });
+        }
       }
     }
   }
@@ -407,6 +490,7 @@ async function fetchGeeksforGeeks() {
     },
     topics,
     activities,
+    practiceHistory,
   };
 }
 
@@ -544,6 +628,7 @@ async function fetchCodeforces(catalogTotals) {
   const contestSolvedSet = new Set();
   const cfTopicMap = {};
   const activities = [];
+  const practiceHistory = [];
   for (const sub of Array.isArray(statusJson?.result) ? statusJson.result : []) {
     if (sub?.verdict === 'OK' && sub?.problem?.name) {
       const key = `${sub.problem.contestId ?? ''}-${sub.problem.index ?? ''}-${sub.problem.name}`;
@@ -561,12 +646,28 @@ async function fetchCodeforces(catalogTotals) {
           }
         }
         if (typeof sub.creationTimeSeconds === 'number') {
+          const iso = new Date(sub.creationTimeSeconds * 1000).toISOString();
           activities.push({
             id: `cf-${sub.id ?? key}`,
             platform: 'codeforces',
-            occurredAt: new Date(sub.creationTimeSeconds * 1000).toISOString(),
+            occurredAt: iso,
             solvedCount: 1,
             accepted: true,
+          });
+          const probUrl =
+            sub.problem.contestId && sub.problem.index
+              ? `https://codeforces.com/problemset/problem/${sub.problem.contestId}/${sub.problem.index}`
+              : `https://codeforces.com/profile/${handle}`;
+          practiceHistory.push({
+            id: `cf-ph-${sub.id ?? key}`,
+            platform: 'codeforces',
+            title: sub.problem.index
+              ? `${sub.problem.index}. ${sub.problem.name}`
+              : String(sub.problem.name),
+            url: safeHttps(probUrl),
+            difficulty: bucket === 'hard' ? 'Hard' : bucket === 'medium' ? 'Medium' : 'Easy',
+            submittedAt: iso,
+            status: 'Accepted',
           });
         }
       }
@@ -595,6 +696,7 @@ async function fetchCodeforces(catalogTotals) {
     },
     topics,
     activities,
+    practiceHistory,
   };
 }
 
@@ -697,6 +799,13 @@ export async function fetchAllLivePortfolioData() {
   // Merge DSA topic tags from LeetCode + GeeksforGeeks + Codeforces
   const topics = mergeTopics(lc?.topics, gfg?.topics, cf?.topics);
 
+  // Merge per-problem Practice History across LeetCode, GeeksforGeeks, and Codeforces (newest first)
+  const practiceHistory = [
+    ...(lc?.practiceHistory || []),
+    ...(gfg?.practiceHistory || []),
+    ...(cf?.practiceHistory || []),
+  ].sort((a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime());
+
   return {
     fetchedAt: new Date().toISOString(),
     sources,
@@ -711,5 +820,6 @@ export async function fetchAllLivePortfolioData() {
     badges,
     credentials: credly?.credentials || [],
     activities,
+    practiceHistory,
   };
 }

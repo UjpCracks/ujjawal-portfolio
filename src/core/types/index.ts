@@ -170,6 +170,17 @@ export interface DsaTopicStat {
   count: number;
 }
 
+export interface PracticeHistoryItem {
+  id: string;
+  platform: 'leetcode' | 'geeksforgeeks' | 'codeforces';
+  title: string;
+  url: string;
+  difficulty: 'Basic' | 'Easy' | 'Medium' | 'Hard';
+  /** ISO-8601 timestamp including date and time */
+  submittedAt: string;
+  status: 'Accepted';
+}
+
 export interface PlatformBadge {
   id: string;
   title: string;
