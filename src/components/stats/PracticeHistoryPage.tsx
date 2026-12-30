@@ -1718,8 +1718,20 @@ export function PracticeHistoryPage({
                         <td className="border-b border-r border-[#E5E7EB] px-2 py-1 text-center font-mono-num">
                           {row.index}
                         </td>
-                        <td className="max-w-[200px] truncate border-b border-r border-[#E5E7EB] px-2 py-1 font-medium">
-                          {row.title}
+                        <td className="max-w-[230px] truncate border-b border-r border-[#E5E7EB] px-2 py-1 font-medium">
+                          {row.url && row.url !== '#' ? (
+                            <a
+                              href={row.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex max-w-full items-center gap-1 text-[#1F2937] transition-colors hover:text-[#1D4ED8]"
+                            >
+                              <span className="truncate">{row.title}</span>
+                              <ExternalLink className="h-2.5 w-2.5 shrink-0 text-[#1D4ED8]" aria-hidden="true" />
+                            </a>
+                          ) : (
+                            row.title
+                          )}
                         </td>
                         <td className="border-b border-r border-[#E5E7EB] px-2 py-1 text-center">
                           {row.category}
@@ -1741,21 +1753,6 @@ export function PracticeHistoryPage({
                         </td>
                         <td className="border-b border-r border-[#E5E7EB] px-2 py-1 text-center">
                           {row.result}
-                        </td>
-                        <td className="max-w-[220px] truncate border-b border-r border-[#E5E7EB] px-2.5 py-1">
-                          {row.url && row.url !== '#' ? (
-                            <a
-                              href={row.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-[#1D4ED8] underline"
-                            >
-                              Open
-                              <ExternalLink className="h-2.5 w-2.5 shrink-0" />
-                            </a>
-                          ) : (
-                            '-'
-                          )}
                         </td>
                       </tr>
                     );

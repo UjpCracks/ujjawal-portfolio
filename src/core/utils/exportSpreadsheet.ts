@@ -28,7 +28,7 @@ export const PLATFORM_SHEET_COLORS: Record<
 // Compact widths in Excel character units
 export const SHEET_COLUMNS: Array<{ key: keyof SheetRow; label: string; width: number }> = [
   { key: 'index', label: '#', width: 5 },
-  { key: 'title', label: 'Problem', width: 32 },
+  { key: 'title', label: 'Problem', width: 34 },
   { key: 'category', label: 'Category', width: 12 },
   { key: 'difficulty', label: 'Difficulty', width: 10 },
   { key: 'topics', label: 'Topics', width: 28 },
@@ -36,7 +36,6 @@ export const SHEET_COLUMNS: Array<{ key: keyof SheetRow; label: string; width: n
   { key: 'platformLabel', label: 'Platform', width: 14 },
   { key: 'dateTimeIst', label: 'Date & Time (IST)', width: 22 },
   { key: 'result', label: 'Result', width: 10 },
-  { key: 'url', label: 'Link', width: 9 },
 ];
 
 export const SHEET_FILENAME = 'DSA_SolvedProblems_sheet.xlsx';
@@ -83,14 +82,14 @@ export async function downloadSolvedProblemsXls(rows: SheetRow[]): Promise<void>
     };
   });
 
-  const centeredCols = new Set([1, 3, 4, 6, 7, 9, 10]);
+  const centeredCols = new Set([1, 3, 4, 6, 7, 9]);
 
   rows.forEach((r) => {
     const href = safeSpreadsheetUrl(r.url);
     const colors = PLATFORM_SHEET_COLORS[r.platform];
     const row = sheet.addRow({
       index: r.index,
-      title: r.title,
+      title: href ? { text: `${r.title} ↗`, hyperlink: href } : r.title,
       category: r.category,
       difficulty: r.difficulty,
       topics: r.topics,
@@ -98,7 +97,6 @@ export async function downloadSolvedProblemsXls(rows: SheetRow[]): Promise<void>
       platformLabel: r.platformLabel,
       dateTimeIst: r.dateTimeIst,
       result: r.result,
-      url: href ? { text: 'Open', hyperlink: href } : '-',
     });
     row.height = 20;
 
@@ -117,20 +115,11 @@ export async function downloadSolvedProblemsXls(rows: SheetRow[]): Promise<void>
         vertical: 'middle',
         wrapText: true,
       };
-      if (colNumber === 10 && href) {
-        cell.font = {
-          name: 'Calibri',
-          size: 10,
-          color: { argb: 'FF1D4ED8' },
-          underline: true,
-        };
-      } else {
-        cell.font = {
-          name: 'Calibri',
-          size: 10,
-          color: { argb: toArgb(colors.text) },
-        };
-      }
+      cell.font = {
+        name: 'Calibri',
+        size: 10,
+        color: { argb: toArgb(colors.text) },
+      };
     });
   });
 
