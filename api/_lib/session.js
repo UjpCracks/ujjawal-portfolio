@@ -184,10 +184,10 @@ export function isSameOrigin(req) {
   }
 }
 
-// Optional Upstash Redis REST session store for server-side tracking & revocation
+// Optional Upstash Redis / Vercel KV REST session & featured-picks store
 function getRedisConfig() {
-  const url = getEnv('UPSTASH_REDIS_REST_URL');
-  const token = getEnv('UPSTASH_REDIS_REST_TOKEN');
+  const url = getEnv('UPSTASH_REDIS_REST_URL') || getEnv('KV_REST_API_URL');
+  const token = getEnv('UPSTASH_REDIS_REST_TOKEN') || getEnv('KV_REST_API_TOKEN');
   return url && token ? { url: url.replace(/\/+$/, ''), token } : null;
 }
 
