@@ -1,12 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpDown, Check, Filter, GraduationCap, Home, X } from 'lucide-react';
+import { ArrowUpDown, Check, Filter, GraduationCap, Home, Info, X } from 'lucide-react';
 import { getHeatmapIntensityLevel, HEATMAP_LEVEL_COLORS } from '../../core/config';
 import { formatReadableDate, shiftDateKey } from '../../core/activity/normalize';
 import { getSafeHref } from '../../core/utils/security';
 import { PlatformLogo } from '../ui/PlatformLogos';
 import { SectionCard } from '../ui/Primitives';
 import { SimpleTooltip } from '../ui/SimpleTooltip';
-import type { PracticeHistoryItem, StreakEngineResult } from '../../core/types';
+import type {
+  CodeforcesStats,
+  GfgStats,
+  LeetCodeStats,
+  PracticeHistoryItem,
+  StreakEngineResult,
+} from '../../core/types';
 
 type PlatformFilter = 'all' | 'leetcode' | 'geeksforgeeks' | 'codeforces' | 'hackerrank' | 'codechef';
 type DifficultyFilter = 'all' | 'Basic' | 'Easy' | 'Medium' | 'Hard';
@@ -52,12 +58,153 @@ function formatIstDateTime(iso: string): { date: string; time: string } {
   return { date, time };
 }
 
+function polarToCartesian(cx: number, cy: number, r: number, angleDeg: number) {
+  const rad = ((angleDeg - 90) * Math.PI) / 180;
+  return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+}
+
+function describeArc(cx: number, cy: number, r: number, startAngle: number, endAngle: number) {
+  const start = polarToCartesian(cx, cy, r, endAngle);
+  const end = polarToCartesian(cx, cy, r, startAngle);
+  const largeArc = endAngle - startAngle <= 180 ? '0' : '1';
+  return `M ${start.x} ${start.y} A ${r} ${r} 0 ${largeArc} 0 ${end.x} ${end.y}`;
+}
+
+function SplitRingGauge({
+  easy,
+  easyTotal,
+  medium,
+  mediumTotal,
+  hard,
+  hardTotal,
+  totalSolved,
+}: {
+  easy: number;
+  easyTotal: number;
+  medium: number;
+  mediumTotal: number;
+  hard: number;
+  hardTotal: number;
+  totalSolved: number;
+}) {
+  const [hovered, setHovered] = useState<'easy' | 'medium' | 'hard' | null>(null);
+  const size = 148;
+  const cx = size / 2;
+  const cy = size / 2;
+  const r = 60;
+  const strokeW = 7;
+  const gap = 10;
+  const usable = 360 - gap * 3;
+  const grandTotal = easyTotal + mediumTotal + hardTotal;
+  const sum = Math.max(1, grandTotal);
+
+  const segDefs = [
+    { key: 'easy' as const, label: 'Easy', solved: easy, total: easyTotal, track: '#15472b', active: '#22c55e', text: 'text-[#22c55e]' },
+    { key: 'medium' as const, label: 'Med.', solved: medium, total: mediumTotal, track: '#59471b', active: '#f5b301', text: 'text-[#f5b301]' },
+    { key: 'hard' as const, label: 'Hard', solved: hard, total: hardTotal, track: '#5c2329', active: '#ef4444', text: 'text-[#ef4444]' },
+  ];
+
+  const minSpan = 22;
+  const rawSpans = segDefs.map((s) => Math.max(minSpan, (Math.max(0, s.total) / sum) * usable));
+  const rawSum = rawSpans.reduce((a, b) => a + b, 0);
+  let cursor = 5;
+  const segments = segDefs.map((s, idx) => {
+    const span = (rawSpans[idx] / rawSum) * usable;
+    const startAngle = cursor;
+    const endAngle = startAngle + span;
+    cursor = endAngle + gap;
+    const frac = s.total > 0 ? Math.min(1, s.solved / s.total) : 0;
+    const fillEnd = s.solved > 0 ? startAngle + Math.max(2, span * frac) : null;
+    return { ...s, startAngle, endAngle, fillEnd };
+  });
+
+  const activeSeg = hovered ? segments.find((s) => s.key === hovered) : null;
+  const centerSolved = activeSeg ? activeSeg.solved : totalSolved;
+  const centerTotal = activeSeg ? activeSeg.total : grandTotal;
+
+  return (
+    <div className="relative flex h-[148px] w-[148px] shrink-0 items-center justify-center">
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="overflow-visible">
+        {segments.map((seg) => {
+          const isActive = hovered === seg.key;
+          return (
+            <g
+              key={seg.key}
+              className="cursor-pointer transition-opacity duration-200"
+              style={{ opacity: hovered && !isActive ? 0.25 : 1 }}
+              onMouseEnter={() => setHovered(seg.key)}
+              onMouseLeave={() => setHovered(null)}
+            >
+              <path
+                d={describeArc(cx, cy, r, seg.startAngle, seg.endAngle)}
+                fill="none"
+                stroke="transparent"
+                strokeWidth={16}
+              />
+              <path
+                d={describeArc(cx, cy, r, seg.startAngle, seg.endAngle)}
+                fill="none"
+                stroke={seg.track}
+                strokeWidth={isActive ? strokeW + 2 : strokeW}
+                strokeLinecap="round"
+                className="transition-all duration-200"
+              />
+              {seg.fillEnd !== null && (
+                <path
+                  d={describeArc(cx, cy, r, seg.startAngle, seg.fillEnd)}
+                  fill="none"
+                  stroke={seg.active}
+                  strokeWidth={isActive ? strokeW + 2 : strokeW}
+                  strokeLinecap="round"
+                  className="transition-all duration-200"
+                />
+              )}
+            </g>
+          );
+        })}
+      </svg>
+
+      <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
+        <div className="flex items-baseline font-mono-num leading-none">
+          <span className="text-[1.85rem] font-bold text-white">{centerSolved}</span>
+          <span className="ml-0.5 text-xs font-medium text-zinc-400">
+            /{centerTotal.toLocaleString()}
+          </span>
+        </div>
+        <span
+          className={`mt-1.5 inline-flex items-center gap-1 text-xs font-medium ${
+            activeSeg ? activeSeg.text : 'text-zinc-300'
+          }`}
+        >
+          {activeSeg ? (
+            <>
+              {activeSeg.label} •{' '}
+              {activeSeg.total > 0 ? ((activeSeg.solved / activeSeg.total) * 100).toFixed(1) : '0.0'}%
+            </>
+          ) : (
+            <>
+              <Check className="h-3.5 w-3.5 text-[#22c55e]" strokeWidth={2.7} aria-hidden="true" />
+              Solved
+            </>
+          )}
+        </span>
+      </div>
+    </div>
+  );
+}
+
 export function PracticeHistoryPage({
   items,
   streak,
+  leetcode,
+  gfg,
+  codeforces,
 }: {
   items: PracticeHistoryItem[];
   streak: StreakEngineResult;
+  leetcode?: LeetCodeStats;
+  gfg?: GfgStats;
+  codeforces?: CodeforcesStats;
 }) {
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const [hovered, setHovered] = useState<{
@@ -162,77 +309,124 @@ export function PracticeHistoryPage({
   const activeFiltersCount =
     (platformFilter !== 'all' ? 1 : 0) + (difficultyFilter !== 'all' ? 1 : 0);
 
+  const ringStats = useMemo(() => {
+    const lcE = leetcode?.easy ?? 0;
+    const lcM = leetcode?.medium ?? 0;
+    const lcH = leetcode?.hard ?? 0;
+    const lcET = leetcode?.easyTotal ?? 983;
+    const lcMT = leetcode?.mediumTotal ?? 2168;
+    const lcHT = leetcode?.hardTotal ?? 1005;
+    const gfgE = (gfg?.easy ?? 0) + (gfg?.basic ?? 0);
+    const gfgM = gfg?.medium ?? 0;
+    const gfgH = gfg?.hard ?? 0;
+    const gfgET = (gfg?.easyTotal ?? 1041) + (gfg?.basicTotal ?? 466);
+    const gfgMT = gfg?.mediumTotal ?? 1174;
+    const gfgHT = gfg?.hardTotal ?? 240;
+    const cfE = codeforces?.easy ?? 0;
+    const cfM = codeforces?.medium ?? 0;
+    const cfH = codeforces?.hard ?? 0;
+    const cfET = codeforces?.easyTotal ?? 3203;
+    const cfMT = codeforces?.mediumTotal ?? 2980;
+    const cfHT = codeforces?.hardTotal ?? 5460;
+
+    if (platformFilter === 'leetcode') {
+      return { easy: lcE, easyTotal: lcET, medium: lcM, mediumTotal: lcMT, hard: lcH, hardTotal: lcHT, totalSolved: leetcode?.solved ?? lcE + lcM + lcH };
+    }
+    if (platformFilter === 'geeksforgeeks') {
+      return { easy: gfgE, easyTotal: gfgET, medium: gfgM, mediumTotal: gfgMT, hard: gfgH, hardTotal: gfgHT, totalSolved: gfg?.solved ?? gfgE + gfgM + gfgH };
+    }
+    if (platformFilter === 'codeforces') {
+      return { easy: cfE, easyTotal: cfET, medium: cfM, mediumTotal: cfMT, hard: cfH, hardTotal: cfHT, totalSolved: codeforces?.problemsSolved ?? cfE + cfM + cfH };
+    }
+    return {
+      easy: lcE + gfgE + cfE,
+      easyTotal: lcET + gfgET + cfET,
+      medium: lcM + gfgM + cfM,
+      mediumTotal: lcMT + gfgMT + cfMT,
+      hard: lcH + gfgH + cfH,
+      hardTotal: lcHT + gfgHT + cfHT,
+      totalSolved: (leetcode?.solved ?? lcE + lcM + lcH) + (gfg?.solved ?? gfgE + gfgM + gfgH) + (codeforces?.problemsSolved ?? cfE + cfM + cfH),
+    };
+  }, [platformFilter, leetcode, gfg, codeforces]);
+
   return (
     <section className="space-y-5">
-      {/* Full-year contribution box graph matching the reference layout */}
+      {/* Split Overview Card: Heatmap (left) | Full-circle Difficulty Ring (right) */}
       <SectionCard className="!p-4 md:!p-5">
-        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-          <p className="text-sm text-zinc-400">
-            <span className="font-mono-num text-lg font-bold text-white">{annualTotal}</span>{' '}
-            submissions in the past year
-          </p>
-          <div className="flex flex-wrap items-center gap-4 text-[11px] text-zinc-400">
-            <span>
-              Total active days:{' '}
-              <strong className="font-mono-num font-semibold text-zinc-100">
-                {streak.totalActiveDays}
-              </strong>
-            </span>
-            <span>
-              All-time max streak:{' '}
-              <strong className="font-mono-num font-semibold text-zinc-100">
-                {streak.longestStreakDays}
-              </strong>
-            </span>
-          </div>
-        </div>
+        <div className="flex flex-col gap-5 md:flex-row md:items-center md:gap-6">
+          <div className="min-w-0 flex-1">
+            <p className="text-sm text-zinc-400">
+              <span className="font-mono-num text-xl font-bold text-white">{annualTotal}</span>{' '}
+              submissions in the past year
+            </p>
+            <div className="mt-1 mb-3.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-zinc-400">
+              <span>
+                Total active days:{' '}
+                <strong className="font-mono-num font-semibold text-zinc-100">
+                  {streak.totalActiveDays}
+                </strong>
+              </span>
+              <span className="text-white/15">|</span>
+              <span>
+                All-time max streak:{' '}
+                <strong className="font-mono-num font-semibold text-zinc-100">
+                  {streak.longestStreakDays}
+                </strong>
+              </span>
+            </div>
 
-        <div ref={scrollRef} className="overflow-x-auto pb-1.5">
-          <div className="flex w-max items-start gap-5 md:gap-6">
-            {monthBlocks.map((block) => (
-              <div key={block.key} className="flex flex-col items-center gap-2">
-                <div className="flex gap-[3px]">
-                  {block.weeks.map((week, wIdx) => (
-                    <div key={wIdx} className="flex flex-col gap-[3px]">
-                      {week.map((cell, dIdx) =>
-                        cell ? (
-                          <button
-                            key={cell.date}
-                            type="button"
-                            onMouseEnter={(e) => {
-                              const rect = e.currentTarget.getBoundingClientRect();
-                              setHovered({
-                                date: cell.date,
-                                total: cell.total,
-                                x: rect.left + rect.width / 2,
-                                y: rect.top,
-                              });
-                            }}
-                            onMouseLeave={() => setHovered(null)}
-                            onFocus={(e) => {
-                              const rect = e.currentTarget.getBoundingClientRect();
-                              setHovered({
-                                date: cell.date,
-                                total: cell.total,
-                                x: rect.left + rect.width / 2,
-                                y: rect.top,
-                              });
-                            }}
-                            onBlur={() => setHovered(null)}
-                            aria-label={`${formatReadableDate(cell.date)}: ${cell.total} submissions`}
-                            className="h-[11px] w-[11px] rounded-[2px] transition-transform hover:scale-125 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white"
-                            style={{ backgroundColor: HEATMAP_LEVEL_COLORS[cell.level] }}
-                          />
-                        ) : (
-                          <span key={dIdx} className="h-[11px] w-[11px]" />
-                        )
-                      )}
+            <div ref={scrollRef} className="overflow-x-auto pb-1.5">
+              <div className="flex w-max items-start gap-5 md:gap-6">
+                {monthBlocks.map((block) => (
+                  <div key={block.key} className="flex flex-col items-center gap-2">
+                    <div className="flex gap-[3px]">
+                      {block.weeks.map((week, wIdx) => (
+                        <div key={wIdx} className="flex flex-col gap-[3px]">
+                          {week.map((cell, dIdx) =>
+                            cell ? (
+                              <button
+                                key={cell.date}
+                                type="button"
+                                onMouseEnter={(e) => {
+                                  const rect = e.currentTarget.getBoundingClientRect();
+                                  setHovered({
+                                    date: cell.date,
+                                    total: cell.total,
+                                    x: rect.left + rect.width / 2,
+                                    y: rect.top,
+                                  });
+                                }}
+                                onMouseLeave={() => setHovered(null)}
+                                onFocus={(e) => {
+                                  const rect = e.currentTarget.getBoundingClientRect();
+                                  setHovered({
+                                    date: cell.date,
+                                    total: cell.total,
+                                    x: rect.left + rect.width / 2,
+                                    y: rect.top,
+                                  });
+                                }}
+                                onBlur={() => setHovered(null)}
+                                aria-label={`${formatReadableDate(cell.date)}: ${cell.total} submissions`}
+                                className="h-[11px] w-[11px] rounded-[2px] transition-transform hover:scale-125 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white"
+                                style={{ backgroundColor: HEATMAP_LEVEL_COLORS[cell.level] }}
+                              />
+                            ) : (
+                              <span key={dIdx} className="h-[11px] w-[11px]" />
+                            )
+                          )}
+                        </div>
+                      ))}
                     </div>
-                  ))}
-                </div>
-                <span className="text-[11px] text-zinc-500">{block.label}</span>
+                    <span className="text-[11px] text-zinc-500">{block.label}</span>
+                  </div>
+                ))}
               </div>
-            ))}
+            </div>
+          </div>
+
+          <div className="flex items-center justify-center border-t border-white/8 pt-4 md:border-l md:border-t-0 md:pl-6 md:pt-0">
+            <SplitRingGauge {...ringStats} />
           </div>
         </div>
 
@@ -263,13 +457,20 @@ export function PracticeHistoryPage({
       </SectionCard>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
+        <div className="flex items-center gap-2">
           <h3 className="text-lg font-semibold tracking-tight text-white">
             Practice History
           </h3>
-          <p className="text-xs text-zinc-500">
-            Showing {filtered.length} {filtered.length === 1 ? 'problem' : 'problems'} across LeetCode, GeeksforGeeks, Codeforces, HackerRank, and CodeChef.
-          </p>
+          <SimpleTooltip
+            content={`Showing ${filtered.length} ${filtered.length === 1 ? 'problem' : 'problems'} across LeetCode, GeeksforGeeks, Codeforces, HackerRank, and CodeChef.`}
+          >
+            <span
+              aria-label={`Showing ${filtered.length} problems across LeetCode, GeeksforGeeks, Codeforces, HackerRank, and CodeChef.`}
+              className="inline-flex text-zinc-500 transition-colors hover:text-zinc-300"
+            >
+              <Info className="h-3.5 w-3.5" />
+            </span>
+          </SimpleTooltip>
         </div>
 
         <button
