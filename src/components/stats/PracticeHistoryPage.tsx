@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpDown, Check, Filter, X } from 'lucide-react';
+import { ArrowUpDown, Check, Filter, GraduationCap, Home, X } from 'lucide-react';
 import { getHeatmapIntensityLevel, HEATMAP_LEVEL_COLORS } from '../../core/config';
 import { formatReadableDate, shiftDateKey } from '../../core/activity/normalize';
 import { getSafeHref } from '../../core/utils/security';
 import { PlatformLogo } from '../ui/PlatformLogos';
 import { SectionCard } from '../ui/Primitives';
+import { SimpleTooltip } from '../ui/SimpleTooltip';
 import type { PracticeHistoryItem, StreakEngineResult } from '../../core/types';
 
 type PlatformFilter = 'all' | 'leetcode' | 'geeksforgeeks' | 'codeforces' | 'hackerrank' | 'codechef';
@@ -340,14 +341,15 @@ export function PracticeHistoryPage({
         </SectionCard>
       ) : (
         <>
-          {/* Desktop Table View: Problem | Platform | Date & Time | Submissions | Result */}
+          {/* Desktop Table View: Problem | Platform | Venue | Date & Time | Submissions | Result */}
           <div className="hidden overflow-hidden rounded-2xl border border-white/10 bg-[#161616] md:block">
             <table className="w-full border-collapse text-left">
               <thead>
                 <tr className="border-b border-white/8 text-[11px] font-medium text-zinc-400">
                   <th className="px-4 py-3">Problem</th>
-                  <th className="w-[160px] px-4 py-3">Platform</th>
-                  <th className="w-[155px] px-4 py-3">
+                  <th className="w-[155px] px-4 py-3">Platform</th>
+                  <th className="w-[72px] px-3 py-3 text-center">Venue</th>
+                  <th className="w-[150px] px-4 py-3">
                     <button
                       type="button"
                       onClick={() => setSortDir((prev) => (prev === 'desc' ? 'asc' : 'desc'))}
@@ -357,8 +359,8 @@ export function PracticeHistoryPage({
                       <ArrowUpDown className="h-3 w-3" />
                     </button>
                   </th>
-                  <th className="w-[110px] px-4 py-3 text-center">Submissions</th>
-                  <th className="w-[120px] px-4 py-3 text-right">Result</th>
+                  <th className="w-[105px] px-4 py-3 text-center">Submissions</th>
+                  <th className="w-[110px] px-4 py-3 text-right">Result</th>
                 </tr>
               </thead>
               <tbody>
@@ -423,6 +425,20 @@ export function PracticeHistoryPage({
                           <PlatformLogo platform={item.platform} className="h-3.5 w-3.5 shrink-0" />
                           <span>{PLATFORM_LABELS[item.platform]}</span>
                         </span>
+                      </td>
+                      <td className="px-3 py-3 text-center align-middle">
+                        <SimpleTooltip content={item.venue === 'college' ? 'College' : 'Home'}>
+                          <span
+                            aria-label={item.venue === 'college' ? 'Solved at college' : 'Solved at home'}
+                            className="inline-flex items-center justify-center"
+                          >
+                            {item.venue === 'college' ? (
+                              <GraduationCap className="h-3.5 w-3.5 text-[#22c55e]" aria-hidden="true" />
+                            ) : (
+                              <Home className="h-3.5 w-3.5 text-zinc-400" aria-hidden="true" />
+                            )}
+                          </span>
+                        </SimpleTooltip>
                       </td>
                       <td className="px-4 py-3 align-middle">
                         <p className="font-mono-num text-xs text-zinc-200">{date}</p>
@@ -506,6 +522,14 @@ export function PracticeHistoryPage({
                     <span className="inline-flex items-center gap-1.5 text-zinc-300">
                       <PlatformLogo platform={item.platform} className="h-3 w-3 shrink-0" />
                       {PLATFORM_LABELS[item.platform]}
+                      {item.venue === 'college' ? (
+                        <GraduationCap
+                          className="ml-0.5 h-3 w-3 shrink-0 text-[#22c55e]"
+                          aria-label="College"
+                        />
+                      ) : (
+                        <Home className="ml-0.5 h-3 w-3 shrink-0 text-zinc-400" aria-label="Home" />
+                      )}
                     </span>
                     <span className="font-mono-num text-zinc-400">
                       {date} • {time} IST • {item.submissions ?? 1} sub

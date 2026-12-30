@@ -181,6 +181,8 @@ export interface PracticeHistoryItem {
   status: string;
   /** Number of submissions recorded for this problem */
   submissions?: number;
+  /** Where the problem was solved (defaults to 'home') */
+  venue?: 'home' | 'college';
 }
 
 export interface PlatformBadge {
