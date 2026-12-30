@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   Award,
   BadgeCheck,
+  BarChart3,
   ChevronRight,
   FileText,
   Flame,
@@ -60,6 +61,7 @@ export const SIDEBAR_ITEMS: Array<{
   icon: React.ComponentType<{ className?: string }>;
 }> = [
   { id: 'portfolio', label: 'Portfolio', icon: LayoutDashboard },
+  { id: 'topics', label: 'Statistics', icon: BarChart3 },
   { id: 'resume', label: 'Resume', icon: FileText },
   { id: 'certifications', label: 'Certifications', icon: Award },
   { id: 'credly', label: 'Credly', icon: BadgeCheck },

@@ -955,7 +955,7 @@ export default function App() {
                 Back to Portfolio
               </button>
               <span className="font-mono-num text-[11px] uppercase tracking-wider text-zinc-500">
-                {activeView}
+                {activeView === 'topics' ? 'statistics' : activeView}
               </span>
             </div>
 
