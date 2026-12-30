@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpDown, Calendar, Check, Database, Filter, GraduationCap, Home, Info, RotateCcw, X } from 'lucide-react';
+import { ArrowUpDown, Calendar, Check, ChevronDown, Database, Filter, GraduationCap, Home, Info, RotateCcw, X } from 'lucide-react';
 import { getHeatmapIntensityLevel, HEATMAP_LEVEL_COLORS } from '../../core/config';
 import { dateKeyToDayNumber, formatReadableDate, shiftDateKey, toTimezoneDateKey } from '../../core/activity/normalize';
 import { getSafeHref } from '../../core/utils/security';
@@ -226,6 +226,90 @@ function SplitRingGauge({
         </span>
       </div>
     </div>
+  );
+}
+
+const MAX_INLINE_TOPICS = 2;
+
+function ProblemTopicPills({ topics }: { topics?: string[] }) {
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef<HTMLSpanElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const close = () => setOpen(false);
+    const onPointerDown = (e: MouseEvent | TouchEvent) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('touchstart', onPointerDown, { passive: true });
+    document.addEventListener('keydown', onKeyDown);
+    window.addEventListener('scroll', close, { capture: true, passive: true });
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('touchstart', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('scroll', close, { capture: true });
+    };
+  }, [open]);
+
+  if (!topics || topics.length === 0) return null;
+
+  const visible = topics.slice(0, MAX_INLINE_TOPICS);
+  const hidden = topics.slice(MAX_INLINE_TOPICS);
+
+  return (
+    <span className="inline-flex flex-wrap items-center gap-1">
+      {visible.map((topic) => (
+        <span
+          key={topic}
+          className="inline-flex items-center rounded-full border border-white/10 bg-white/[0.06] px-2 py-0.5 text-[10px] font-medium leading-none text-zinc-300"
+        >
+          {topic}
+        </span>
+      ))}
+      {hidden.length > 0 && (
+        <span ref={wrapRef} className="relative inline-flex">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setOpen((prev) => !prev);
+            }}
+            aria-expanded={open}
+            aria-label={`Show ${hidden.length} more topics`}
+            className="inline-flex items-center gap-0.5 rounded-full border border-white/12 bg-white/[0.08] px-1.5 py-0.5 text-[10px] font-medium leading-none text-zinc-300 transition-colors hover:border-white/25 hover:text-white"
+          >
+            +{hidden.length}
+            <ChevronDown
+              className={`h-2.5 w-2.5 transition-transform ${open ? 'rotate-180' : ''}`}
+              aria-hidden="true"
+            />
+          </button>
+          {open && (
+            <div
+              role="menu"
+              aria-label="More topics"
+              className="absolute left-0 top-full z-40 mt-1.5 flex w-max max-w-[240px] flex-wrap gap-1 rounded-xl border border-white/12 bg-[#181818] p-2 shadow-xl shadow-black/70"
+            >
+              {hidden.map((topic) => (
+                <span
+                  key={topic}
+                  className="inline-flex items-center rounded-full border border-white/10 bg-white/[0.06] px-2 py-0.5 text-[10px] font-medium leading-none text-zinc-300"
+                >
+                  {topic}
+                </span>
+              ))}
+            </div>
+          )}
+        </span>
+      )}
+    </span>
   );
 }
 
@@ -956,7 +1040,7 @@ export function PracticeHistoryPage({
       ) : (
         <>
           {/* Desktop Table View: Problem | Venue | Platform | Submissions | Date & Time | Result */}
-          <div className="hidden overflow-hidden rounded-2xl border border-white/10 bg-[#161616] md:block">
+          <div className="hidden overflow-visible rounded-2xl border border-white/10 bg-[#161616] md:block">
             <table className="w-full border-collapse text-left">
               <thead>
                 <tr className="border-b border-white/8 text-[11px] font-medium text-zinc-400">
@@ -1024,12 +1108,17 @@ export function PracticeHistoryPage({
                                 );
                               })()}
                             </a>
-                            {item.difficulty && (
-                              <p
-                                className={`mt-0.5 text-[11px] font-medium ${DIFFICULTY_STYLES[item.difficulty]}`}
-                              >
-                                {item.difficulty}
-                              </p>
+                            {(item.difficulty || (item.topics && item.topics.length > 0)) && (
+                              <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                                {item.difficulty && (
+                                  <span
+                                    className={`text-[11px] font-medium leading-none ${DIFFICULTY_STYLES[item.difficulty]}`}
+                                  >
+                                    {item.difficulty}
+                                  </span>
+                                )}
+                                <ProblemTopicPills topics={item.topics} />
+                              </div>
                             )}
                           </div>
                         </div>
@@ -1201,6 +1290,12 @@ export function PracticeHistoryPage({
                       </span>
                     )}
                   </div>
+
+                  {item.topics && item.topics.length > 0 && (
+                    <div className="mt-1.5 pl-5">
+                      <ProblemTopicPills topics={item.topics} />
+                    </div>
+                  )}
 
                   <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-2 text-[10px]">
                     <span className="inline-flex items-center gap-1.5 text-zinc-300">

@@ -185,6 +185,8 @@ export interface PracticeHistoryItem {
   venue?: 'home' | 'college';
   /** Optional explicit category tag (e.g. 'sql', 'dsa', 'competitive', 'languages') */
   category?: 'dsa' | 'competitive' | 'sql' | 'languages';
+  /** Per-problem topic tags fetched from the platform */
+  topics?: string[];
 }
 
 export interface PlatformBadge {

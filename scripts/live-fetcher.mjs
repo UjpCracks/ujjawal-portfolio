@@ -320,7 +320,7 @@ async function fetchLeetCode() {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Referer: 'https://leetcode.com' },
           body: JSON.stringify({
-            query: 'query ($titleSlug: String!) { question(titleSlug: $titleSlug) { questionFrontendId difficulty } }',
+            query: 'query ($titleSlug: String!) { question(titleSlug: $titleSlug) { questionFrontendId difficulty topicTags { name } } }',
             variables: { titleSlug: item.titleSlug },
           }),
         })
@@ -344,6 +344,11 @@ async function fetchLeetCode() {
       const title = meta?.questionFrontendId
         ? `${meta.questionFrontendId}. ${item.title}`
         : item.title;
+      const topics = Array.isArray(meta?.topicTags)
+        ? meta.topicTags
+            .map((t) => (typeof t?.name === 'string' ? t.name.trim() : ''))
+            .filter(Boolean)
+        : [];
       return {
         id: `lc-ph-${item.titleSlug}`,
         platform: 'leetcode',
@@ -353,6 +358,7 @@ async function fetchLeetCode() {
         submittedAt: new Date(ts * 1000).toISOString(),
         status: 'Accepted',
         submissions: lcSubCounts[item.titleSlug] || 1,
+        ...(topics.length > 0 ? { topics } : {}),
       };
     })
     .filter(Boolean);
@@ -444,6 +450,7 @@ async function fetchGeeksforGeeks() {
             submittedAt: Number.isNaN(dt.getTime()) ? `${dateOnly}T00:00:00.000Z` : dt.toISOString(),
             status: 'Accepted',
             submissions: 1,
+            _slug: String(entry.slug),
           });
         }
       }
@@ -452,6 +459,7 @@ async function fetchGeeksforGeeks() {
 
   // Fetch topic_tags for solved GFG problems in parallel batches of 8 (cap 40 for speed)
   const gfgTopicMap = {};
+  const gfgSlugTopics = {};
   const slugList = Array.from(solvedSlugs).slice(0, 40);
   const BATCH_SIZE = 8;
   for (let i = 0; i < slugList.length; i += BATCH_SIZE) {
@@ -461,17 +469,26 @@ async function fetchGeeksforGeeks() {
         fetchJson(`https://practiceapi.geeksforgeeks.org/api/vr/problems/${encodeURIComponent(slug)}/`),
       ),
     );
-    for (const res of batchResults) {
-      if (res.status !== 'fulfilled') continue;
+    batch.forEach((slug, idx) => {
+      const res = batchResults[idx];
+      if (res.status !== 'fulfilled') return;
       const tags = res.value?.results?.tags?.topic_tags;
-      if (!Array.isArray(tags)) continue;
+      if (!Array.isArray(tags)) return;
+      const cleaned = [];
       for (const tag of tags) {
         if (typeof tag === 'string' && tag.trim()) {
-          gfgTopicMap[tag.trim()] = (gfgTopicMap[tag.trim()] || 0) + 1;
+          const t = tag.trim();
+          cleaned.push(t);
+          gfgTopicMap[t] = (gfgTopicMap[t] || 0) + 1;
         }
       }
-    }
+      if (cleaned.length > 0) gfgSlugTopics[slug] = cleaned;
+    });
   }
+  const finalizedPracticeHistory = practiceHistory.map(({ _slug, ...rest }) => {
+    const itemTopics = _slug ? gfgSlugTopics[_slug] : undefined;
+    return itemTopics && itemTopics.length > 0 ? { ...rest, topics: itemTopics } : rest;
+  });
   const topics = Object.entries(gfgTopicMap).map(([topic, count]) => ({ topic, count }));
 
   const htmlSolved = Number(html.match(/total_problems_solved\\?":\s*(\d+)/)?.[1] || 0);
@@ -495,7 +512,7 @@ async function fetchGeeksforGeeks() {
     },
     topics,
     activities,
-    practiceHistory,
+    practiceHistory: finalizedPracticeHistory,
   };
 }
 
@@ -757,6 +774,11 @@ async function fetchCodeforces(catalogTotals) {
             sub.problem.contestId && sub.problem.index
               ? `https://codeforces.com/problemset/problem/${sub.problem.contestId}/${sub.problem.index}`
               : `https://codeforces.com/profile/${handle}`;
+          const cfItemTopics = Array.isArray(sub.problem.tags)
+            ? sub.problem.tags
+                .filter((t) => typeof t === 'string' && t.trim())
+                .map((t) => t.trim())
+            : [];
           practiceHistory.push({
             id: `cf-ph-${sub.id ?? key}`,
             platform: 'codeforces',
@@ -768,6 +790,7 @@ async function fetchCodeforces(catalogTotals) {
             submittedAt: iso,
             status: 'Accepted',
             submissions: cfSubCounts[key] || 1,
+            ...(cfItemTopics.length > 0 ? { topics: cfItemTopics } : {}),
           });
         }
       }
