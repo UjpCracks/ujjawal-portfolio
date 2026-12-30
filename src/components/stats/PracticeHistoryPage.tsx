@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpDown, Calendar, Check, ChevronDown, ChevronRight, Clock, Copy, Database, Download, ExternalLink, Eye, Filter, GraduationCap, Home, Info, RotateCcw, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Calendar, Check, ChevronDown, ChevronRight, Clock, Copy, Database, Download, ExternalLink, Eye, Filter, GraduationCap, Home, Info, RotateCcw, X } from 'lucide-react';
 import { getHeatmapIntensityLevel, HEATMAP_LEVEL_COLORS } from '../../core/config';
 import { dateKeyToDayNumber, formatReadableDate, shiftDateKey, toTimezoneDateKey } from '../../core/activity/normalize';
 import {
@@ -1258,10 +1258,14 @@ export function PracticeHistoryPage({
                     <button
                       type="button"
                       onClick={() => setSortDir((prev) => (prev === 'desc' ? 'asc' : 'desc'))}
-                      className="inline-flex items-center gap-1 hover:text-white"
+                      className="inline-flex items-center gap-1 font-semibold text-zinc-200 hover:text-white"
                     >
                       Date &amp; Time
-                      <ArrowUpDown className="h-3 w-3" />
+                      {sortDir === 'desc' ? (
+                        <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+                      ) : (
+                        <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+                      )}
                     </button>
                   </th>
                   <th className="w-[110px] px-4 py-3 text-right">Result</th>
@@ -1413,24 +1417,24 @@ export function PracticeHistoryPage({
                           );
                         })()}
                       </td>
-                      <td className="px-4 py-3 align-middle">
-                        <span className="inline-flex items-center gap-2 text-xs text-zinc-300">
-                          <PlatformLogo platform={item.platform} className="h-3.5 w-3.5 shrink-0" />
+                      <td className="px-4 py-3.5 align-middle">
+                        <span className="inline-flex items-center gap-2.5 text-[13px] font-medium text-zinc-100">
+                          <PlatformLogo platform={item.platform} className="h-[18px] w-[18px] shrink-0" />
                           <span>{PLATFORM_LABELS[item.platform]}</span>
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-center align-middle font-mono-num text-xs text-zinc-300">
+                      <td className="px-4 py-3.5 text-center align-middle font-mono-num text-[13px] font-semibold text-white">
                         {item.submissions ?? 1}
                       </td>
-                      <td className="px-4 py-3 align-middle">
-                        <p className="font-mono-num text-xs text-zinc-200">{date}</p>
-                        <p className="mt-0.5 font-mono-num text-[10px] text-zinc-500">
+                      <td className="px-4 py-3.5 align-middle">
+                        <p className="font-mono-num text-[13px] font-semibold text-zinc-100">{date}</p>
+                        <p className="mt-0.5 font-mono-num text-[11px] text-zinc-400">
                           {time} IST
                         </p>
                       </td>
                       <td
-                        className={`px-4 py-3 text-right align-middle text-xs font-medium ${
-                          isAccepted ? 'text-zinc-300' : 'text-[#ef4444]'
+                        className={`px-4 py-3.5 text-right align-middle text-[13px] font-semibold ${
+                          isAccepted ? 'text-[#22c55e]' : 'text-[#ef4444]'
                         }`}
                       >
                         {item.status}
