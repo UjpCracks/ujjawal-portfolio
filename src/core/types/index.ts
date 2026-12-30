@@ -178,7 +178,7 @@ export interface PracticeHistoryItem {
   difficulty: 'Basic' | 'Easy' | 'Medium' | 'Hard';
   /** ISO-8601 timestamp including date and time */
   submittedAt: string;
-  status: 'Accepted';
+  status: string;
 }
 
 export interface PlatformBadge {

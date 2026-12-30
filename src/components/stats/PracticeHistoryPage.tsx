@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpDown, Check, ExternalLink, Filter } from 'lucide-react';
+import { ArrowUpDown, Check, ExternalLink, Filter, X } from 'lucide-react';
 import { getHeatmapIntensityLevel, HEATMAP_LEVEL_COLORS } from '../../core/config';
 import { formatReadableDate, shiftDateKey } from '../../core/activity/normalize';
 import { getSafeHref } from '../../core/utils/security';
@@ -330,12 +330,14 @@ export function PracticeHistoryPage({
         </SectionCard>
       ) : (
         <>
-          {/* Desktop Table View */}
+          {/* Desktop Table View: Problem | Platform | Date & Time | Result */}
           <div className="hidden overflow-hidden rounded-2xl border border-white/10 bg-[#161616] md:block">
             <table className="w-full border-collapse text-left">
               <thead>
                 <tr className="border-b border-white/8 text-[11px] font-medium text-zinc-400">
-                  <th className="w-[180px] px-4 py-3">
+                  <th className="px-4 py-3">Problem</th>
+                  <th className="w-[170px] px-4 py-3">Platform</th>
+                  <th className="w-[165px] px-4 py-3">
                     <button
                       type="button"
                       onClick={() => setSortDir((prev) => (prev === 'desc' ? 'asc' : 'desc'))}
@@ -345,14 +347,13 @@ export function PracticeHistoryPage({
                       <ArrowUpDown className="h-3 w-3" />
                     </button>
                   </th>
-                  <th className="px-4 py-3">Problem</th>
-                  <th className="w-[160px] px-4 py-3">Platform</th>
-                  <th className="w-[110px] px-4 py-3 text-right">Result</th>
+                  <th className="w-[130px] px-4 py-3 text-right">Result</th>
                 </tr>
               </thead>
               <tbody>
                 {filtered.map((item, idx) => {
                   const { date, time } = formatIstDateTime(item.submittedAt);
+                  const isAccepted = item.status === 'Accepted';
                   return (
                     <tr
                       key={item.id}
@@ -361,18 +362,20 @@ export function PracticeHistoryPage({
                       }`}
                     >
                       <td className="px-4 py-3 align-middle">
-                        <p className="font-mono-num text-xs text-zinc-200">{date}</p>
-                        <p className="mt-0.5 font-mono-num text-[10px] text-zinc-500">
-                          {time} IST
-                        </p>
-                      </td>
-                      <td className="px-4 py-3 align-middle">
                         <div className="flex items-start gap-2.5">
-                          <Check
-                            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#22c55e]"
-                            strokeWidth={2.6}
-                            aria-hidden="true"
-                          />
+                          {isAccepted ? (
+                            <Check
+                              className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#22c55e]"
+                              strokeWidth={2.6}
+                              aria-hidden="true"
+                            />
+                          ) : (
+                            <X
+                              className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#ef4444]"
+                              strokeWidth={2.6}
+                              aria-hidden="true"
+                            />
+                          )}
                           <div className="min-w-0">
                             <a
                               href={getSafeHref(item.url)}
@@ -397,7 +400,17 @@ export function PracticeHistoryPage({
                           <span>{PLATFORM_LABELS[item.platform]}</span>
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-right align-middle text-xs font-medium text-zinc-300">
+                      <td className="px-4 py-3 align-middle">
+                        <p className="font-mono-num text-xs text-zinc-200">{date}</p>
+                        <p className="mt-0.5 font-mono-num text-[10px] text-zinc-500">
+                          {time} IST
+                        </p>
+                      </td>
+                      <td
+                        className={`px-4 py-3 text-right align-middle text-xs font-medium ${
+                          isAccepted ? 'text-zinc-300' : 'text-[#ef4444]'
+                        }`}
+                      >
                         {item.status}
                       </td>
                     </tr>
@@ -411,6 +424,7 @@ export function PracticeHistoryPage({
           <div className="space-y-2 md:hidden">
             {filtered.map((item) => {
               const { date, time } = formatIstDateTime(item.submittedAt);
+              const isAccepted = item.status === 'Accepted';
               return (
                 <article
                   key={item.id}
@@ -418,11 +432,19 @@ export function PracticeHistoryPage({
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex min-w-0 items-start gap-2">
-                      <Check
-                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#22c55e]"
-                        strokeWidth={2.6}
-                        aria-hidden="true"
-                      />
+                      {isAccepted ? (
+                        <Check
+                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#22c55e]"
+                          strokeWidth={2.6}
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <X
+                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#ef4444]"
+                          strokeWidth={2.6}
+                          aria-hidden="true"
+                        />
+                      )}
                       <a
                         href={getSafeHref(item.url)}
                         target="_blank"
