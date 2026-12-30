@@ -123,7 +123,7 @@ function SplitRingGauge({
   const centerTotal = activeSeg ? activeSeg.total : grandTotal;
 
   return (
-    <div className="relative flex h-[104px] w-[104px] shrink-0 items-center justify-center md:h-[148px] md:w-[148px]">
+    <div className="relative flex h-[86px] w-[86px] shrink-0 items-center justify-center md:h-[148px] md:w-[148px]">
       <svg viewBox={`0 0 ${size} ${size}`} className="h-full w-full overflow-visible">
         {segments.map((seg) => {
           const isActive = hovered === seg.key;
@@ -166,13 +166,13 @@ function SplitRingGauge({
 
       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
         <div className="flex items-baseline font-mono-num leading-none">
-          <span className="text-lg font-bold text-white md:text-[1.85rem]">{centerSolved}</span>
-          <span className="ml-0.5 text-[9px] font-medium text-zinc-400 md:text-xs">
+          <span className="text-base font-bold text-white md:text-[1.85rem]">{centerSolved}</span>
+          <span className="ml-0.5 text-[8px] font-medium text-zinc-400 md:text-xs">
             /{centerTotal.toLocaleString()}
           </span>
         </div>
         <span
-          className={`mt-1 inline-flex items-center gap-0.5 text-[10px] font-medium md:mt-1.5 md:gap-1 md:text-xs ${
+          className={`mt-0.5 inline-flex items-center gap-0.5 text-[9px] font-medium md:mt-1.5 md:gap-1 md:text-xs ${
             activeSeg ? activeSeg.text : 'text-zinc-300'
           }`}
         >
@@ -183,7 +183,7 @@ function SplitRingGauge({
             </>
           ) : (
             <>
-              <Check className="h-3 w-3 text-[#22c55e] md:h-3.5 md:w-3.5" strokeWidth={2.7} aria-hidden="true" />
+              <Check className="h-2.5 w-2.5 text-[#22c55e] md:h-3.5 md:w-3.5" strokeWidth={2.7} aria-hidden="true" />
               Solved
             </>
           )}
@@ -352,14 +352,14 @@ export function PracticeHistoryPage({
   return (
     <section className="space-y-5">
       {/* Split Overview Card: Heatmap (left) | Full-circle Difficulty Ring (right) */}
-      <SectionCard className="!p-3.5 md:!p-5">
-        <div className="flex flex-row items-center gap-3 md:gap-6">
+      <SectionCard className="!p-3 md:!p-5">
+        <div className="flex flex-row items-center gap-2.5 md:gap-6">
           <div className="min-w-0 flex-1">
-            <p className="text-xs text-zinc-400 md:text-sm">
-              <span className="font-mono-num text-base font-bold text-white md:text-xl">{annualTotal}</span>{' '}
+            <p className="mb-2 text-[11px] text-zinc-400 md:mb-0 md:text-sm">
+              <span className="font-mono-num text-sm font-bold text-white md:text-xl">{annualTotal}</span>{' '}
               submissions in the past year
             </p>
-            <div className="mt-1 mb-2.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] text-zinc-400 md:mb-3.5 md:gap-x-3 md:text-[11px]">
+            <div className="mt-1 mb-3.5 hidden flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-zinc-400 md:flex">
               <span>
                 Total active days:{' '}
                 <strong className="font-mono-num font-semibold text-zinc-100">
@@ -375,13 +375,18 @@ export function PracticeHistoryPage({
               </span>
             </div>
 
-            <div ref={scrollRef} className="overflow-x-auto pb-1.5">
-              <div className="flex w-max items-start gap-4 md:gap-6">
-                {monthBlocks.map((block) => (
-                  <div key={block.key} className="flex flex-col items-center gap-2">
-                    <div className="flex gap-[3px]">
+            <div ref={scrollRef} className="overflow-x-auto pb-0.5 md:pb-1.5">
+              <div className="flex w-max items-start gap-2.5 md:gap-6">
+                {monthBlocks.map((block, mIdx) => (
+                  <div
+                    key={block.key}
+                    className={`${
+                      mIdx < monthBlocks.length - 6 ? 'hidden md:flex' : 'flex'
+                    } flex-col items-center gap-1 md:gap-2`}
+                  >
+                    <div className="flex gap-[2px] md:gap-[3px]">
                       {block.weeks.map((week, wIdx) => (
-                        <div key={wIdx} className="flex flex-col gap-[3px]">
+                        <div key={wIdx} className="flex flex-col gap-[2px] md:gap-[3px]">
                           {week.map((cell, dIdx) =>
                             cell ? (
                               <button
@@ -408,24 +413,24 @@ export function PracticeHistoryPage({
                                 }}
                                 onBlur={() => setHovered(null)}
                                 aria-label={`${formatReadableDate(cell.date)}: ${cell.total} submissions`}
-                                className="h-[11px] w-[11px] rounded-[2px] transition-transform hover:scale-125 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white"
+                                className="h-[8px] w-[8px] rounded-[1.5px] transition-transform hover:scale-125 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white md:h-[11px] md:w-[11px] md:rounded-[2px]"
                                 style={{ backgroundColor: HEATMAP_LEVEL_COLORS[cell.level] }}
                               />
                             ) : (
-                              <span key={dIdx} className="h-[11px] w-[11px]" />
+                              <span key={dIdx} className="h-[8px] w-[8px] md:h-[11px] md:w-[11px]" />
                             )
                           )}
                         </div>
                       ))}
                     </div>
-                    <span className="text-[11px] text-zinc-500">{block.label}</span>
+                    <span className="text-[9px] text-zinc-500 md:text-[11px]">{block.label}</span>
                   </div>
                 ))}
               </div>
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center justify-center border-l border-white/8 pl-3 md:pl-6">
+          <div className="flex shrink-0 items-center justify-center border-l border-white/8 pl-2.5 md:pl-6">
             <SplitRingGauge {...ringStats} />
           </div>
         </div>
