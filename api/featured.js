@@ -9,6 +9,7 @@ import {
 
 const FEATURED_KEY = 'portfolio_featured_v1';
 const MAX_SELECTED_CERTS = 200;
+const MAX_VENUE_OVERRIDES = 2000;
 const MAX_ID_LENGTH = 120;
 
 function sanitizeId(value) {
@@ -51,6 +52,23 @@ function sanitizeFeaturedPayload(body) {
       new Set(body.hiddenProjectIds.map(sanitizeId).filter((id) => typeof id === 'string'))
     );
     out.hiddenProjectIds = cleaned;
+  }
+
+  if ('venueOverrides' in body) {
+    if (!body.venueOverrides || typeof body.venueOverrides !== 'object' || Array.isArray(body.venueOverrides)) {
+      return null;
+    }
+    const entries = Object.entries(body.venueOverrides);
+    if (entries.length > MAX_VENUE_OVERRIDES) return null;
+    const cleaned = {};
+    for (const [rawKey, rawVal] of entries) {
+      const key = sanitizeId(rawKey);
+      if (!key) continue;
+      if (rawVal === 'home' || rawVal === 'college') {
+        cleaned[key] = rawVal;
+      }
+    }
+    out.venueOverrides = cleaned;
   }
 
   return out;

@@ -229,24 +229,46 @@ function SplitRingGauge({
   );
 }
 
+const VENUE_PILL_CUTOFF_MS = Date.parse('2026-12-30T19:09:00Z');
+const VENUE_PILL_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+function isWithinVenuePillWindow(submittedAt: string): boolean {
+  const ms = Date.parse(submittedAt);
+  if (Number.isNaN(ms)) return false;
+  return ms >= VENUE_PILL_CUTOFF_MS && Date.now() - ms <= VENUE_PILL_WINDOW_MS;
+}
+
 export function PracticeHistoryPage({
   items,
   streak,
   leetcode,
   gfg,
   codeforces,
+  isOwner = false,
+  venueOverrides,
+  onSetVenue,
 }: {
   items: PracticeHistoryItem[];
   streak: StreakEngineResult;
   leetcode?: LeetCodeStats;
   gfg?: GfgStats;
   codeforces?: CodeforcesStats;
+  isOwner?: boolean;
+  venueOverrides?: Record<string, 'home' | 'college'>;
+  onSetVenue?: (id: string, venue: 'home' | 'college') => void;
 }) {
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const filterRef = useRef<HTMLDivElement | null>(null);
+  const venueMenuRef = useRef<HTMLDivElement | null>(null);
   const [hovered, setHovered] = useState<{
     date: string;
     total: number;
+    x: number;
+    y: number;
+  } | null>(null);
+  const [venueMenu, setVenueMenu] = useState<{
+    id: string;
+    current: 'home' | 'college';
     x: number;
     y: number;
   } | null>(null);
@@ -358,6 +380,46 @@ export function PracticeHistoryPage({
   }, [monthBlocks.length]);
 
   useEffect(() => {
+    if (!venueMenu) return;
+    const close = () => setVenueMenu(null);
+    const onPointerDown = (e: MouseEvent | TouchEvent) => {
+      if (venueMenuRef.current && !venueMenuRef.current.contains(e.target as Node)) {
+        setVenueMenu(null);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setVenueMenu(null);
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('touchstart', onPointerDown, { passive: true });
+    document.addEventListener('keydown', onKeyDown);
+    window.addEventListener('scroll', close, { capture: true, passive: true });
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('touchstart', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('scroll', close, { capture: true });
+    };
+  }, [venueMenu]);
+
+  const resolveVenue = (item: PracticeHistoryItem): 'home' | 'college' =>
+    venueOverrides?.[item.id] ?? (item.venue === 'college' ? 'college' : 'home');
+
+  const openVenueContextMenu = (
+    e: React.MouseEvent,
+    item: PracticeHistoryItem,
+    current: 'home' | 'college'
+  ) => {
+    if (!isOwner || !onSetVenue) return;
+    e.preventDefault();
+    const menuW = 168;
+    const menuH = 44;
+    const x = Math.min(e.clientX, Math.max(8, window.innerWidth - menuW - 8));
+    const y = Math.min(e.clientY, Math.max(8, window.innerHeight - menuH - 8));
+    setVenueMenu({ id: item.id, current, x, y });
+  };
+
+  useEffect(() => {
     if (!hovered) return;
     const dismiss = () => setHovered(null);
     window.addEventListener('scroll', dismiss, { capture: true, passive: true });
@@ -404,7 +466,7 @@ export function PracticeHistoryPage({
       .filter((item) => (difficultyFilter === 'all' ? true : item.difficulty === difficultyFilter))
       .filter((item) => {
         if (venueFilter === 'all') return true;
-        const venue = item.venue === 'college' ? 'college' : 'home';
+        const venue = venueOverrides?.[item.id] ?? (item.venue === 'college' ? 'college' : 'home');
         return venue === venueFilter;
       })
       .filter((item) => {
@@ -428,7 +490,7 @@ export function PracticeHistoryPage({
         const diff = new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime();
         return sortDir === 'desc' ? diff : -diff;
       });
-  }, [items, categoryFilter, platformFilter, difficultyFilter, venueFilter, datePreset, dateFrom, dateTo, sortDir]);
+  }, [items, categoryFilter, platformFilter, difficultyFilter, venueFilter, venueOverrides, datePreset, dateFrom, dateTo, sortDir]);
 
   const sqlCount = useMemo(
     () => items.filter((item) => getItemCategory(item) === 'sql').length,
@@ -899,7 +961,7 @@ export function PracticeHistoryPage({
               <thead>
                 <tr className="border-b border-white/8 text-[11px] font-medium text-zinc-400">
                   <th className="px-4 py-3">Problem</th>
-                  <th className="w-[72px] px-3 py-3 text-center">Venue</th>
+                  <th className="w-[92px] px-3 py-3 text-center">Venue</th>
                   <th className="w-[155px] px-4 py-3">Platform</th>
                   <th className="w-[105px] px-4 py-3 text-center">Submissions</th>
                   <th className="w-[150px] px-4 py-3">
@@ -973,18 +1035,82 @@ export function PracticeHistoryPage({
                         </div>
                       </td>
                       <td className="px-3 py-3 text-center align-middle">
-                        <SimpleTooltip content={item.venue === 'college' ? 'College' : 'Home'}>
-                          <span
-                            aria-label={item.venue === 'college' ? 'Solved at college' : 'Solved at home'}
-                            className="inline-flex items-center justify-center"
-                          >
-                            {item.venue === 'college' ? (
-                              <GraduationCap className="h-3.5 w-3.5 text-[#22c55e]" aria-hidden="true" />
-                            ) : (
-                              <Home className="h-3.5 w-3.5 text-zinc-400" aria-hidden="true" />
-                            )}
-                          </span>
-                        </SimpleTooltip>
+                        {(() => {
+                          const venue = resolveVenue(item);
+                          const showPill = isOwner && Boolean(onSetVenue) && isWithinVenuePillWindow(item.submittedAt);
+                          if (showPill) {
+                            return (
+                              <div
+                                role="group"
+                                aria-label="Select venue"
+                                className="inline-flex items-center overflow-hidden rounded-full border border-white/12 bg-[#121212]"
+                              >
+                                <SimpleTooltip content="College">
+                                  <button
+                                    type="button"
+                                    onClick={() => onSetVenue?.(item.id, 'college')}
+                                    aria-label="Mark as College"
+                                    aria-pressed={venue === 'college'}
+                                    className={`inline-flex h-6 w-7 items-center justify-center transition-colors ${
+                                      venue === 'college'
+                                        ? 'bg-[#22c55e]/20 text-[#22c55e]'
+                                        : 'text-zinc-500 hover:bg-white/[0.06] hover:text-zinc-200'
+                                    }`}
+                                  >
+                                    <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
+                                  </button>
+                                </SimpleTooltip>
+                                <span className="h-3.5 w-px bg-white/10" aria-hidden="true" />
+                                <SimpleTooltip content="Home">
+                                  <button
+                                    type="button"
+                                    onClick={() => onSetVenue?.(item.id, 'home')}
+                                    aria-label="Mark as Home"
+                                    aria-pressed={venue === 'home'}
+                                    className={`inline-flex h-6 w-7 items-center justify-center transition-colors ${
+                                      venue === 'home'
+                                        ? 'bg-white/15 text-white'
+                                        : 'text-zinc-500 hover:bg-white/[0.06] hover:text-zinc-200'
+                                    }`}
+                                  >
+                                    <Home className="h-3.5 w-3.5" aria-hidden="true" />
+                                  </button>
+                                </SimpleTooltip>
+                              </div>
+                            );
+                          }
+                          return (
+                            <SimpleTooltip
+                              content={
+                                venue === 'college'
+                                  ? isOwner
+                                    ? 'College (right-click to change)'
+                                    : 'College'
+                                  : isOwner
+                                    ? 'Home (right-click to change)'
+                                    : 'Home'
+                              }
+                            >
+                              <span
+                                onContextMenu={
+                                  isOwner && onSetVenue
+                                    ? (e) => openVenueContextMenu(e, item, venue)
+                                    : undefined
+                                }
+                                aria-label={venue === 'college' ? 'Solved at college' : 'Solved at home'}
+                                className={`inline-flex items-center justify-center ${
+                                  isOwner && onSetVenue ? 'cursor-context-menu rounded p-1 hover:bg-white/[0.06]' : ''
+                                }`}
+                              >
+                                {venue === 'college' ? (
+                                  <GraduationCap className="h-3.5 w-3.5 text-[#22c55e]" aria-hidden="true" />
+                                ) : (
+                                  <Home className="h-3.5 w-3.5 text-zinc-400" aria-hidden="true" />
+                                )}
+                              </span>
+                            </SimpleTooltip>
+                          );
+                        })()}
                       </td>
                       <td className="px-4 py-3 align-middle">
                         <span className="inline-flex items-center gap-2 text-xs text-zinc-300">
@@ -1074,14 +1200,68 @@ export function PracticeHistoryPage({
                     <span className="inline-flex items-center gap-1.5 text-zinc-300">
                       <PlatformLogo platform={item.platform} className="h-3 w-3 shrink-0" />
                       {PLATFORM_LABELS[item.platform]}
-                      {item.venue === 'college' ? (
-                        <GraduationCap
-                          className="ml-0.5 h-3 w-3 shrink-0 text-[#22c55e]"
-                          aria-label="College"
-                        />
-                      ) : (
-                        <Home className="ml-0.5 h-3 w-3 shrink-0 text-zinc-400" aria-label="Home" />
-                      )}
+                      {(() => {
+                        const venue = resolveVenue(item);
+                        const showPill = isOwner && Boolean(onSetVenue) && isWithinVenuePillWindow(item.submittedAt);
+                        if (showPill) {
+                          return (
+                            <span
+                              role="group"
+                              aria-label="Select venue"
+                              className="ml-0.5 inline-flex items-center overflow-hidden rounded-full border border-white/12 bg-[#121212]"
+                            >
+                              <button
+                                type="button"
+                                onClick={() => onSetVenue?.(item.id, 'college')}
+                                aria-label="Mark as College"
+                                aria-pressed={venue === 'college'}
+                                className={`inline-flex h-5 w-6 items-center justify-center transition-colors ${
+                                  venue === 'college'
+                                    ? 'bg-[#22c55e]/20 text-[#22c55e]'
+                                    : 'text-zinc-500'
+                                }`}
+                              >
+                                <GraduationCap className="h-3 w-3" aria-hidden="true" />
+                              </button>
+                              <span className="h-3 w-px bg-white/10" aria-hidden="true" />
+                              <button
+                                type="button"
+                                onClick={() => onSetVenue?.(item.id, 'home')}
+                                aria-label="Mark as Home"
+                                aria-pressed={venue === 'home'}
+                                className={`inline-flex h-5 w-6 items-center justify-center transition-colors ${
+                                  venue === 'home'
+                                    ? 'bg-white/15 text-white'
+                                    : 'text-zinc-500'
+                                }`}
+                              >
+                                <Home className="h-3 w-3" aria-hidden="true" />
+                              </button>
+                            </span>
+                          );
+                        }
+                        return venue === 'college' ? (
+                          <GraduationCap
+                            onContextMenu={
+                              isOwner && onSetVenue
+                                ? (e) => openVenueContextMenu(e, item, venue)
+                                : undefined
+                            }
+                            className="ml-0.5 h-3 w-3 shrink-0 text-[#22c55e]"
+                            aria-label="College"
+                          />
+                        ) : (
+                          <Home
+                            onContextMenu={
+                              isOwner && onSetVenue
+                                ? (e) => openVenueContextMenu(e, item, venue)
+                                : undefined
+                            }
+                            className="ml-0.5 h-3 w-3 shrink-0 text-zinc-400"
+                            aria-label="Home"
+                          />
+                        );
+                      })()}
                     </span>
                     <span className="font-mono-num text-zinc-400">
                       {date} • {time} IST • {item.submissions ?? 1} sub
@@ -1092,6 +1272,39 @@ export function PracticeHistoryPage({
             })}
           </div>
         </>
+      )}
+
+      {isOwner && venueMenu && onSetVenue && (
+        <div
+          ref={venueMenuRef}
+          role="menu"
+          aria-label="Change venue"
+          style={{ left: venueMenu.x, top: venueMenu.y }}
+          className="fixed z-50 min-w-[164px] rounded-xl border border-white/15 bg-[#181818] p-1 shadow-2xl shadow-black/70"
+        >
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              const nextVenue = venueMenu.current === 'home' ? 'college' : 'home';
+              onSetVenue(venueMenu.id, nextVenue);
+              setVenueMenu(null);
+            }}
+            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-medium text-zinc-200 transition-colors hover:bg-white/[0.08] hover:text-white"
+          >
+            {venueMenu.current === 'home' ? (
+              <>
+                <GraduationCap className="h-3.5 w-3.5 text-[#22c55e]" aria-hidden="true" />
+                Change to College
+              </>
+            ) : (
+              <>
+                <Home className="h-3.5 w-3.5 text-zinc-300" aria-hidden="true" />
+                Change to Home
+              </>
+            )}
+          </button>
+        </div>
       )}
     </section>
   );

@@ -98,6 +98,7 @@ export default function App() {
     }
   });
   const [hiddenProjectIdsState, setHiddenProjectIdsState] = useState<string[]>([]);
+  const [venueOverrides, setVenueOverrides] = useState<Record<string, 'home' | 'college'>>({});
 
   // Always land at the Hero section (top of page) on fresh open or reload
   useEffect(() => {
@@ -402,6 +403,7 @@ export default function App() {
             featuredCertId?: string | null;
             featuredProjectId?: string | null;
             hiddenProjectIds?: string[];
+            venueOverrides?: Record<string, unknown>;
           } | null
         ) => {
           if (!active || !data) return;
@@ -416,6 +418,13 @@ export default function App() {
           }
           if (Array.isArray(data.hiddenProjectIds)) {
             setHiddenProjectIdsState(data.hiddenProjectIds);
+          }
+          if (data.venueOverrides && typeof data.venueOverrides === 'object' && !Array.isArray(data.venueOverrides)) {
+            const cleanVenues: Record<string, 'home' | 'college'> = {};
+            for (const [k, v] of Object.entries(data.venueOverrides)) {
+              if (v === 'home' || v === 'college') cleanVenues[k] = v;
+            }
+            setVenueOverrides(cleanVenues);
           }
         }
       )
@@ -432,6 +441,7 @@ export default function App() {
     featuredCertId?: string | null;
     featuredProjectId?: string | null;
     hiddenProjectIds?: string[];
+    venueOverrides?: Record<string, 'home' | 'college'>;
   }) => {
     try {
       const res = await fetch('/api/featured', {
@@ -489,6 +499,15 @@ export default function App() {
       : [...hiddenProjectIdsState, id];
     setHiddenProjectIdsState(next);
     void persistFeaturedPatch({ hiddenProjectIds: next });
+  };
+
+  const handleSetProblemVenue = (id: string, venue: 'home' | 'college') => {
+    if (!isOwner) return;
+    setVenueOverrides((prev) => {
+      const next = { ...prev, [id]: venue };
+      void persistFeaturedPatch({ venueOverrides: next });
+      return next;
+    });
   };
 
   // Single reliable scroll listener controlling both top navbar and sidebar visibility
@@ -1010,6 +1029,9 @@ export default function App() {
                 leetcode={leetcodeStats}
                 gfg={gfgStats}
                 codeforces={codeforcesStats}
+                isOwner={isOwner}
+                venueOverrides={venueOverrides}
+                onSetVenue={handleSetProblemVenue}
               />
             )}
 
