@@ -307,7 +307,6 @@ export function DsaTopicAnalysisCard({
   onViewAllTopics?: () => void;
   maxDesktopHeight?: number | null;
 }) {
-  const [expanded, setExpanded] = useState(false);
   const [localMobileOpen, setLocalMobileOpen] = useState(false);
   const mobileOpen = controlledMobileOpen ?? localMobileOpen;
   const toggleMobileOpen = onToggleMobileOpen ?? (() => setLocalMobileOpen((prev) => !prev));
@@ -316,20 +315,15 @@ export function DsaTopicAnalysisCard({
     [topics]
   );
   const maxCount = Math.max(1, ...sortedTopics.map((t) => t.count));
-  const initialCount = 10;
   const mobileCollapsedCount = 5;
   const mobileExpandedCount = 11;
-  // Dynamically fit top most-solved topics up to the right card's content height on desktop
-  // (each desktop bar row is 20px + 10px gap = 30px; header + bottom toggle overhead ≈ 70px)
-  const desktopExpandedMax = maxDesktopHeight
-    ? Math.max(initialCount, Math.floor((maxDesktopHeight - 70) / 30))
-    : sortedTopics.length;
-  const hasMore = sortedTopics.length > initialCount;
+  // Dynamically fill top most-solved topics to match the exact height of Question Distribution on desktop
+  const desktopMaxTopics = maxDesktopHeight
+    ? Math.max(12, Math.floor((maxDesktopHeight - 58) / 30))
+    : 13;
   const hasMoreMobile = sortedTopics.length > mobileExpandedCount;
-  const hasMoreDesktop = sortedTopics.length > desktopExpandedMax;
-  const visibleDesktopCount = expanded
-    ? Math.min(sortedTopics.length, desktopExpandedMax)
-    : Math.min(sortedTopics.length, initialCount);
+  const hasMoreDesktop = sortedTopics.length > desktopMaxTopics;
+  const visibleDesktopCount = Math.min(sortedTopics.length, desktopMaxTopics);
 
   return (
     <SectionCard className="relative flex h-full min-h-[184px] min-w-0 flex-col justify-between overflow-hidden !p-2.5 md:min-h-0 md:!p-4">
@@ -409,42 +403,17 @@ export function DsaTopicAnalysisCard({
         </div>
       )}
 
-      {/* Desktop-only toggle: More button (left of arrow when elongated & overflowing) + expand/shrink arrow */}
-      {hasMore && (
-        <div className="mt-3 hidden items-center justify-end gap-2 md:flex">
-          {expanded && hasMoreDesktop && onViewAllTopics && (
-            <button
-              type="button"
-              onClick={onViewAllTopics}
-              className="inline-flex h-7 items-center gap-0.5 rounded-lg border border-white/10 bg-[#181818] px-2.5 text-[11px] font-medium text-zinc-300 transition-colors hover:border-white/20 hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30"
-            >
-              More
-              <ChevronRight className="h-3.5 w-3.5" />
-            </button>
-          )}
-          <SimpleTooltip
-            content={
-              expanded
-                ? 'Show less'
-                : hasMoreDesktop
-                  ? `Show top ${desktopExpandedMax} topics`
-                  : `Show all ${sortedTopics.length} topics`
-            }
+      {/* Desktop-only More button in place of removed dropdown arrow */}
+      {hasMoreDesktop && onViewAllTopics && (
+        <div className="mt-3 hidden items-center justify-end md:flex">
+          <button
+            type="button"
+            onClick={onViewAllTopics}
+            className="inline-flex h-7 items-center gap-0.5 rounded-lg border border-white/10 bg-[#181818] px-2.5 text-[11px] font-medium text-zinc-300 transition-colors hover:border-white/20 hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30"
           >
-            <button
-              type="button"
-              onClick={() => setExpanded((prev) => !prev)}
-              aria-expanded={expanded}
-              aria-label={expanded ? 'Show fewer DSA topics' : 'Show more DSA topics'}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-white/10 bg-[#181818] text-zinc-400 transition-colors hover:border-white/20 hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30"
-            >
-              <ChevronDown
-                className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                  expanded ? 'rotate-180 text-zinc-200' : ''
-                }`}
-              />
-            </button>
-          </SimpleTooltip>
+            More
+            <ChevronRight className="h-3.5 w-3.5" />
+          </button>
         </div>
       )}
     </SectionCard>
