@@ -996,6 +996,9 @@ export default function App() {
               <PracticeHistoryPage
                 items={snapshot?.practiceHistory || []}
                 streak={streak}
+                leetcode={leetcodeStats}
+                gfg={gfgStats}
+                codeforces={codeforcesStats}
               />
             )}
 

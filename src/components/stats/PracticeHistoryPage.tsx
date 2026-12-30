@@ -542,13 +542,15 @@ export function PracticeHistoryPage({
         </SectionCard>
       ) : (
         <>
-          {/* Desktop Table View: Problem | Platform | Date & Time | Venue | Submissions | Result */}
+          {/* Desktop Table View: Problem | Venue | Platform | Submissions | Date & Time | Result */}
           <div className="hidden overflow-hidden rounded-2xl border border-white/10 bg-[#161616] md:block">
             <table className="w-full border-collapse text-left">
               <thead>
                 <tr className="border-b border-white/8 text-[11px] font-medium text-zinc-400">
                   <th className="px-4 py-3">Problem</th>
+                  <th className="w-[72px] px-3 py-3 text-center">Venue</th>
                   <th className="w-[155px] px-4 py-3">Platform</th>
+                  <th className="w-[105px] px-4 py-3 text-center">Submissions</th>
                   <th className="w-[150px] px-4 py-3">
                     <button
                       type="button"
@@ -559,8 +561,6 @@ export function PracticeHistoryPage({
                       <ArrowUpDown className="h-3 w-3" />
                     </button>
                   </th>
-                  <th className="w-[72px] px-3 py-3 text-center">Venue</th>
-                  <th className="w-[105px] px-4 py-3 text-center">Submissions</th>
                   <th className="w-[110px] px-4 py-3 text-right">Result</th>
                 </tr>
               </thead>
@@ -621,18 +621,6 @@ export function PracticeHistoryPage({
                           </div>
                         </div>
                       </td>
-                      <td className="px-4 py-3 align-middle">
-                        <span className="inline-flex items-center gap-2 text-xs text-zinc-300">
-                          <PlatformLogo platform={item.platform} className="h-3.5 w-3.5 shrink-0" />
-                          <span>{PLATFORM_LABELS[item.platform]}</span>
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 align-middle">
-                        <p className="font-mono-num text-xs text-zinc-200">{date}</p>
-                        <p className="mt-0.5 font-mono-num text-[10px] text-zinc-500">
-                          {time} IST
-                        </p>
-                      </td>
                       <td className="px-3 py-3 text-center align-middle">
                         <SimpleTooltip content={item.venue === 'college' ? 'College' : 'Home'}>
                           <span
@@ -647,8 +635,20 @@ export function PracticeHistoryPage({
                           </span>
                         </SimpleTooltip>
                       </td>
+                      <td className="px-4 py-3 align-middle">
+                        <span className="inline-flex items-center gap-2 text-xs text-zinc-300">
+                          <PlatformLogo platform={item.platform} className="h-3.5 w-3.5 shrink-0" />
+                          <span>{PLATFORM_LABELS[item.platform]}</span>
+                        </span>
+                      </td>
                       <td className="px-4 py-3 text-center align-middle font-mono-num text-xs text-zinc-300">
                         {item.submissions ?? 1}
+                      </td>
+                      <td className="px-4 py-3 align-middle">
+                        <p className="font-mono-num text-xs text-zinc-200">{date}</p>
+                        <p className="mt-0.5 font-mono-num text-[10px] text-zinc-500">
+                          {time} IST
+                        </p>
                       </td>
                       <td
                         className={`px-4 py-3 text-right align-middle text-xs font-medium ${
