@@ -501,9 +501,14 @@ async function fetchGeeksforGeeks() {
 
 async function fetchHackerRank() {
   const handle = PLATFORM_HANDLES.hackerrank;
-  const json = await fetchJson(`https://www.hackerrank.com/rest/hackers/${handle}/badges`, {
-    headers: { Accept: 'application/json' },
-  });
+  const [json, recentJson] = await Promise.all([
+    fetchJson(`https://www.hackerrank.com/rest/hackers/${handle}/badges`, {
+      headers: { Accept: 'application/json' },
+    }),
+    fetchJson(`https://www.hackerrank.com/rest/hackers/${handle}/recent_challenges?limit=30`, {
+      headers: { Accept: 'application/json' },
+    }).catch(() => ({ models: [] })),
+  ]);
 
   const models = Array.isArray(json?.models) ? json.models : [];
   let totalSolved = 0;
@@ -527,6 +532,25 @@ async function fetchHackerRank() {
     }
   }
 
+  const recentModels = Array.isArray(recentJson?.models) ? recentJson.models : [];
+  const practiceHistory = recentModels
+    .filter((item) => item?.name && item?.created_at)
+    .map((item, idx) => ({
+      id: `hr-ph-${item.ch_slug || idx}`,
+      platform: 'hackerrank',
+      title: String(item.name).trim(),
+      url: safeHttps(
+        item.url
+          ? item.url.startsWith('http')
+            ? item.url
+            : `https://www.hackerrank.com${item.url}`
+          : `https://www.hackerrank.com/profile/${handle}`
+      ),
+      submittedAt: new Date(item.created_at).toISOString(),
+      status: 'Accepted',
+      submissions: 1,
+    }));
+
   return {
     stats: {
       solved: totalSolved,
@@ -535,12 +559,36 @@ async function fetchHackerRank() {
       certificatesCount: 0,
     },
     badges,
+    practiceHistory,
   };
+}
+
+function parseCodeChefTimeToIso(raw) {
+  // e.g. "09:54 PM 23/12/26" (IST)
+  const m = String(raw || '').match(/(\d{1,2}):(\d{2})\s*(AM|PM)\s+(\d{1,2})\/(\d{1,2})\/(\d{2,4})/i);
+  if (!m) return null;
+  let hour = Number(m[1]);
+  const minute = Number(m[2]);
+  const ampm = m[3].toUpperCase();
+  const day = Number(m[4]);
+  const month = Number(m[5]);
+  const year = m[6].length === 2 ? 2000 + Number(m[6]) : Number(m[6]);
+  if (ampm === 'PM' && hour < 12) hour += 12;
+  if (ampm === 'AM' && hour === 12) hour = 0;
+  const pad = (n) => String(n).padStart(2, '0');
+  const iso = `${year}-${pad(month)}-${pad(day)}T${pad(hour)}:${pad(minute)}:00+05:30`;
+  const dt = new Date(iso);
+  return Number.isNaN(dt.getTime()) ? null : dt.toISOString();
 }
 
 async function fetchCodeChef() {
   const handle = PLATFORM_HANDLES.codechef;
-  const html = await fetchText(`https://www.codechef.com/users/${handle}`);
+  const [html, recentJson] = await Promise.all([
+    fetchText(`https://www.codechef.com/users/${handle}`),
+    fetchJson(`https://www.codechef.com/recent/user?page=0&user_handle=${encodeURIComponent(handle)}`, {
+      headers: { Accept: 'application/json' },
+    }).catch(() => null),
+  ]);
 
   const rating = Number(html.match(/class="rating-number">\s*(\d+)/)?.[1] || 0);
   const maxRating = Number(html.match(/Highest Rating\s*(\d+)/)?.[1] || rating);
@@ -549,6 +597,43 @@ async function fetchCodeChef() {
   const globalRank = Number(html.match(/ratings\/all">\s*<strong>\s*(\d+)\s*<\/strong>/i)?.[1] || 0);
   const problemsSolved = Number(html.match(/Total Problems Solved:\s*(\d+)/i)?.[1] || 0);
   const contestsAttended = Number(html.match(/Contests\s*\((\d+)\)/i)?.[1] || 0);
+
+  const practiceMap = new Map();
+  const contentHtml = typeof recentJson?.content === 'string' ? recentJson.content : '';
+  const rowMatches = contentHtml.match(/<tr[\s\S]*?<\/tr>/gi) || [];
+  for (const row of rowMatches) {
+    const timeRaw = row.match(/title='([^']+\d{2}\/\d{2}\/\d{2,4})'/i)?.[1] || '';
+    const probMatch = row.match(/href=['"]([^'"]*\/problems\/([^'"?]+))['"][^>]*>([^<]+)<\/a>/i);
+    if (!probMatch || !timeRaw) continue;
+    const submittedAt = parseCodeChefTimeToIso(timeRaw);
+    if (!submittedAt) continue;
+    const url = safeHttps(
+      probMatch[1].startsWith('http') ? probMatch[1] : `https://www.codechef.com${probMatch[1]}`
+    );
+    const code = probMatch[2].trim();
+    const title = probMatch[3].trim();
+    const isAccepted = /title='accepted'/i.test(row) || /tick-icon/i.test(row) || /100/.test(row);
+    const status = isAccepted ? 'Accepted' : 'Attempted';
+    const existing = practiceMap.get(code);
+    if (existing) {
+      existing.submissions += 1;
+      if (isAccepted) existing.status = 'Accepted';
+      if (new Date(submittedAt) > new Date(existing.submittedAt)) {
+        existing.submittedAt = submittedAt;
+      }
+    } else {
+      practiceMap.set(code, {
+        id: `cc-ph-${code}`,
+        platform: 'codechef',
+        title,
+        url,
+        submittedAt,
+        status,
+        submissions: 1,
+      });
+    }
+  }
+  const practiceHistory = Array.from(practiceMap.values());
 
   return {
     stats: {
@@ -566,6 +651,7 @@ async function fetchCodeChef() {
       },
       ratingHistory: rating > 0 ? [{ label: 'Now', rating, date: 'Current' }] : [],
     },
+    practiceHistory,
   };
 }
 
@@ -813,11 +899,14 @@ export async function fetchAllLivePortfolioData() {
   // Merge DSA topic tags from LeetCode + GeeksforGeeks + Codeforces
   const topics = mergeTopics(lc?.topics, gfg?.topics, cf?.topics);
 
-  // Merge per-problem Practice History across LeetCode, GeeksforGeeks, and Codeforces (newest first)
+  // Merge per-problem Practice History across all 5 coding platforms (newest first)
+  // NOTE: `activities` / box chart / streaks stay strictly LeetCode + GFG + Codeforces!
   const practiceHistory = [
     ...(lc?.practiceHistory || []),
     ...(gfg?.practiceHistory || []),
     ...(cf?.practiceHistory || []),
+    ...(hr?.practiceHistory || []),
+    ...(cc?.practiceHistory || []),
   ].sort((a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime());
 
   return {

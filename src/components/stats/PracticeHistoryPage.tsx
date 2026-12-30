@@ -7,16 +7,18 @@ import { PlatformLogo } from '../ui/PlatformLogos';
 import { SectionCard } from '../ui/Primitives';
 import type { PracticeHistoryItem, StreakEngineResult } from '../../core/types';
 
-type PlatformFilter = 'all' | 'leetcode' | 'geeksforgeeks' | 'codeforces';
+type PlatformFilter = 'all' | 'leetcode' | 'geeksforgeeks' | 'codeforces' | 'hackerrank' | 'codechef';
 type DifficultyFilter = 'all' | 'Basic' | 'Easy' | 'Medium' | 'Hard';
 
 const PLATFORM_LABELS: Record<PracticeHistoryItem['platform'], string> = {
   leetcode: 'LeetCode',
   geeksforgeeks: 'GeeksforGeeks',
   codeforces: 'Codeforces',
+  hackerrank: 'HackerRank',
+  codechef: 'CodeChef',
 };
 
-const DIFFICULTY_STYLES: Record<PracticeHistoryItem['difficulty'], string> = {
+const DIFFICULTY_STYLES: Record<NonNullable<PracticeHistoryItem['difficulty']>, string> = {
   Basic: 'text-zinc-400',
   Easy: 'text-[#2dd4bf]',
   Medium: 'text-[#f5b301]',
@@ -265,7 +267,7 @@ export function PracticeHistoryPage({
             Practice History
           </h3>
           <p className="text-xs text-zinc-500">
-            Showing {filtered.length} accepted {filtered.length === 1 ? 'problem' : 'problems'} across LeetCode (recent 20), GeeksforGeeks, and Codeforces.
+            Showing {filtered.length} {filtered.length === 1 ? 'problem' : 'problems'} across LeetCode, GeeksforGeeks, Codeforces, HackerRank, and CodeChef.
           </p>
         </div>
 
@@ -290,7 +292,7 @@ export function PracticeHistoryPage({
             <span className="mr-1 text-[10px] font-medium uppercase tracking-wider text-zinc-500">
               Platform:
             </span>
-            {(['all', 'leetcode', 'geeksforgeeks', 'codeforces'] as PlatformFilter[]).map((p) => (
+            {(['all', 'leetcode', 'geeksforgeeks', 'codeforces', 'hackerrank', 'codechef'] as PlatformFilter[]).map((p) => (
               <button
                 key={p}
                 type="button"
@@ -406,11 +408,13 @@ export function PracticeHistoryPage({
                                 );
                               })()}
                             </a>
-                            <p
-                              className={`mt-0.5 text-[11px] font-medium ${DIFFICULTY_STYLES[item.difficulty]}`}
-                            >
-                              {item.difficulty}
-                            </p>
+                            {item.difficulty && (
+                              <p
+                                className={`mt-0.5 text-[11px] font-medium ${DIFFICULTY_STYLES[item.difficulty]}`}
+                              >
+                                {item.difficulty}
+                              </p>
+                            )}
                           </div>
                         </div>
                       </td>
@@ -489,11 +493,13 @@ export function PracticeHistoryPage({
                         })()}
                       </a>
                     </div>
-                    <span
-                      className={`shrink-0 text-[10px] font-semibold ${DIFFICULTY_STYLES[item.difficulty]}`}
-                    >
-                      {item.difficulty}
-                    </span>
+                    {item.difficulty && (
+                      <span
+                        className={`shrink-0 text-[10px] font-semibold ${DIFFICULTY_STYLES[item.difficulty]}`}
+                      >
+                        {item.difficulty}
+                      </span>
+                    )}
                   </div>
 
                   <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-2 text-[10px]">

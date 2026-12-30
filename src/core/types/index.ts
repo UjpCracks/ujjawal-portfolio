@@ -172,10 +172,10 @@ export interface DsaTopicStat {
 
 export interface PracticeHistoryItem {
   id: string;
-  platform: 'leetcode' | 'geeksforgeeks' | 'codeforces';
+  platform: 'leetcode' | 'geeksforgeeks' | 'codeforces' | 'hackerrank' | 'codechef';
   title: string;
   url: string;
-  difficulty: 'Basic' | 'Easy' | 'Medium' | 'Hard';
+  difficulty?: 'Basic' | 'Easy' | 'Medium' | 'Hard';
   /** ISO-8601 timestamp including date and time */
   submittedAt: string;
   status: string;

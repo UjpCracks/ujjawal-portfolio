@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-30T16:53:37.294Z",
+  "fetchedAt": "2026-12-30T17:41:40.765Z",
   "sources": {
     "github": true,
     "leetcode": true,
@@ -202,20 +202,24 @@
     {
       "topic": "Prime Number",
       "count": 1
+    },
+    {
+      "topic": "Dynamic Programming",
+      "count": 1
     }
   ],
   "geeksforgeeks": {
-    "solved": 37,
-    "codingScore": 54,
+    "solved": 38,
+    "codingScore": 58,
     "basic": 22,
     "easy": 14,
-    "medium": 1,
+    "medium": 2,
     "hard": 0,
     "basicTotal": 466,
     "easyTotal": 1042,
     "mediumTotal": 1173,
     "hardTotal": 240,
-    "instituteRank": 465,
+    "instituteRank": 455,
     "badgesCount": 0
   },
   "hackerrank": {
@@ -233,12 +237,12 @@
     "maxRating": 771,
     "stars": 1,
     "contestsAttended": 1,
-    "globalRank": 186025,
+    "globalRank": 186040,
     "problemsSolved": 11,
     "latestContest": {
       "name": "Latest Rated Contest",
       "date": "",
-      "rank": 186025,
+      "rank": 186040,
       "rating": 771
     },
     "ratingHistory": [
@@ -1182,9 +1186,26 @@
       "occurredAt": "2026-12-26",
       "solvedCount": 1,
       "accepted": true
+    },
+    {
+      "id": "gfg-Medium-937452",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-30",
+      "solvedCount": 1,
+      "accepted": true
     }
   ],
   "practiceHistory": [
+    {
+      "id": "gfg-ph-Medium-937452",
+      "platform": "geeksforgeeks",
+      "title": "Bridge and Torch",
+      "url": "https://www.geeksforgeeks.org/problems/bridge-and-torch-problem/1",
+      "difficulty": "Medium",
+      "submittedAt": "2026-12-30T17:13:55.000Z",
+      "status": "Accepted",
+      "submissions": 1
+    },
     {
       "id": "gfg-ph-Basic-703865",
       "platform": "geeksforgeeks",
@@ -1192,7 +1213,8 @@
       "url": "https://www.geeksforgeeks.org/problems/mean0021/1",
       "difficulty": "Basic",
       "submittedAt": "2026-12-29T12:23:41.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "gfg-ph-Basic-704382",
@@ -1201,7 +1223,8 @@
       "url": "https://www.geeksforgeeks.org/problems/middle-of-three2926/1",
       "difficulty": "Basic",
       "submittedAt": "2026-12-29T12:12:55.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "lc-ph-monotonic-array",
@@ -1210,7 +1233,8 @@
       "url": "https://leetcode.com/problems/monotonic-array/",
       "difficulty": "Easy",
       "submittedAt": "2026-12-29T12:05:28.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "lc-ph-replace-all-digits-with-characters",
@@ -1219,7 +1243,8 @@
       "url": "https://leetcode.com/problems/replace-all-digits-with-characters/",
       "difficulty": "Easy",
       "submittedAt": "2026-12-29T11:50:05.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "lc-ph-traffic-signal-color",
@@ -1228,7 +1253,8 @@
       "url": "https://leetcode.com/problems/traffic-signal-color/",
       "difficulty": "Easy",
       "submittedAt": "2026-12-28T12:06:18.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "gfg-ph-Basic-703917",
@@ -1237,7 +1263,8 @@
       "url": "https://www.geeksforgeeks.org/problems/sum-of-odd-and-even-elements3033/1",
       "difficulty": "Basic",
       "submittedAt": "2026-12-27T19:51:57.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "gfg-ph-Basic-703868",
@@ -1246,7 +1273,8 @@
       "url": "https://www.geeksforgeeks.org/problems/cube-root-of-a-number0915/1",
       "difficulty": "Basic",
       "submittedAt": "2026-12-27T19:45:03.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "lc-ph-merge-sorted-array",
@@ -1255,7 +1283,8 @@
       "url": "https://leetcode.com/problems/merge-sorted-array/",
       "difficulty": "Easy",
       "submittedAt": "2026-12-27T19:23:36.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "gfg-ph-Easy-703954",
@@ -1264,7 +1293,8 @@
       "url": "https://www.geeksforgeeks.org/problems/prime-number2314/1",
       "difficulty": "Easy",
       "submittedAt": "2026-12-27T05:56:34.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "lc-ph-apply-operations-to-an-array",
@@ -1273,7 +1303,8 @@
       "url": "https://leetcode.com/problems/apply-operations-to-an-array/",
       "difficulty": "Easy",
       "submittedAt": "2026-12-27T05:51:07.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "gfg-ph-Medium-702382",
@@ -1282,7 +1313,8 @@
       "url": "https://www.geeksforgeeks.org/problems/sort-an-array-of-0s-1s-and-2s4231/1",
       "difficulty": "Medium",
       "submittedAt": "2026-12-26T16:30:46.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "gfg-ph-Easy-704477",
@@ -1291,7 +1323,8 @@
       "url": "https://www.geeksforgeeks.org/problems/perfect-numbers3207/1",
       "difficulty": "Easy",
       "submittedAt": "2026-12-26T16:29:13.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "lc-ph-largest-odd-number-in-string",
@@ -1300,7 +1333,8 @@
       "url": "https://leetcode.com/problems/largest-odd-number-in-string/",
       "difficulty": "Easy",
       "submittedAt": "2026-12-26T03:15:59.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 2
     },
     {
       "id": "lc-ph-sum-of-unique-elements",
@@ -1309,7 +1343,8 @@
       "url": "https://leetcode.com/problems/sum-of-unique-elements/",
       "difficulty": "Easy",
       "submittedAt": "2026-12-25T19:45:53.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "gfg-ph-Basic-704184",
@@ -1318,7 +1353,8 @@
       "url": "https://www.geeksforgeeks.org/problems/count-squares3649/1",
       "difficulty": "Basic",
       "submittedAt": "2026-12-25T17:59:39.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "gfg-ph-Basic-878750",
@@ -1327,7 +1363,8 @@
       "url": "https://www.geeksforgeeks.org/problems/ap-term--150919/1",
       "difficulty": "Basic",
       "submittedAt": "2026-12-25T17:43:38.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "gfg-ph-Basic-704025",
@@ -1336,7 +1373,8 @@
       "url": "https://www.geeksforgeeks.org/problems/sum-of-first-n-terms5843/1",
       "difficulty": "Basic",
       "submittedAt": "2026-12-25T17:39:37.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "lc-ph-move-zeroes",
@@ -1345,7 +1383,8 @@
       "url": "https://leetcode.com/problems/move-zeroes/",
       "difficulty": "Easy",
       "submittedAt": "2026-12-24T18:24:38.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "lc-ph-rotate-array",
@@ -1354,7 +1393,8 @@
       "url": "https://leetcode.com/problems/rotate-array/",
       "difficulty": "Medium",
       "submittedAt": "2026-12-24T17:46:48.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "gfg-ph-Easy-700889",
@@ -1363,7 +1403,8 @@
       "url": "https://www.geeksforgeeks.org/problems/reverse-an-array/1",
       "difficulty": "Easy",
       "submittedAt": "2026-12-24T17:00:10.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "gfg-ph-Easy-701210",
@@ -1372,7 +1413,8 @@
       "url": "https://www.geeksforgeeks.org/problems/leaders-in-an-array-1587115620/1",
       "difficulty": "Easy",
       "submittedAt": "2026-12-24T16:49:03.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "gfg-ph-Basic-703457",
@@ -1381,7 +1423,8 @@
       "url": "https://www.geeksforgeeks.org/problems/find-minimum-and-maximum-element-in-an-array4428/1",
       "difficulty": "Basic",
       "submittedAt": "2026-12-24T16:01:26.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "lc-ph-shuffle-the-array",
@@ -1390,7 +1433,26 @@
       "url": "https://leetcode.com/problems/shuffle-the-array/",
       "difficulty": "Easy",
       "submittedAt": "2026-12-23T18:46:40.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
+    },
+    {
+      "id": "cc-ph-SHOOTSTREAK",
+      "platform": "codechef",
+      "title": "SHOOTSTREAK",
+      "url": "https://www.codechef.com/START270D/problems/SHOOTSTREAK",
+      "submittedAt": "2026-12-23T16:24:00.000Z",
+      "status": "Accepted",
+      "submissions": 4
+    },
+    {
+      "id": "cc-ph-TWOCOUPONS",
+      "platform": "codechef",
+      "title": "TWOCOUPONS",
+      "url": "https://www.codechef.com/START270D/problems/TWOCOUPONS",
+      "submittedAt": "2026-12-23T15:35:00.000Z",
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "lc-ph-max-consecutive-ones",
@@ -1399,7 +1461,8 @@
       "url": "https://leetcode.com/problems/max-consecutive-ones/",
       "difficulty": "Easy",
       "submittedAt": "2026-12-23T09:39:59.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "lc-ph-maximum-product-of-three-numbers",
@@ -1408,7 +1471,8 @@
       "url": "https://leetcode.com/problems/maximum-product-of-three-numbers/",
       "difficulty": "Easy",
       "submittedAt": "2026-12-23T09:22:42.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "gfg-ph-Basic-700712",
@@ -1417,7 +1481,8 @@
       "url": "https://www.geeksforgeeks.org/problems/print-alternate-elements-of-an-array/1",
       "difficulty": "Basic",
       "submittedAt": "2026-12-23T08:36:34.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "lc-ph-concatenation-of-array",
@@ -1426,7 +1491,8 @@
       "url": "https://leetcode.com/problems/concatenation-of-array/",
       "difficulty": "Easy",
       "submittedAt": "2026-12-23T08:24:23.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "lc-ph-minimum-moves-to-reach-target-score",
@@ -1435,7 +1501,8 @@
       "url": "https://leetcode.com/problems/minimum-moves-to-reach-target-score/",
       "difficulty": "Medium",
       "submittedAt": "2026-12-22T21:41:26.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "lc-ph-count-operations-to-obtain-zero",
@@ -1444,7 +1511,8 @@
       "url": "https://leetcode.com/problems/count-operations-to-obtain-zero/",
       "difficulty": "Easy",
       "submittedAt": "2026-12-22T21:03:47.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "lc-ph-maximum-69-number",
@@ -1453,7 +1521,8 @@
       "url": "https://leetcode.com/problems/maximum-69-number/",
       "difficulty": "Easy",
       "submittedAt": "2026-12-22T20:41:36.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "lc-ph-power-of-four",
@@ -1462,7 +1531,8 @@
       "url": "https://leetcode.com/problems/power-of-four/",
       "difficulty": "Easy",
       "submittedAt": "2026-12-22T20:25:36.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "lc-ph-find-all-numbers-disappeared-in-an-array",
@@ -1471,7 +1541,8 @@
       "url": "https://leetcode.com/problems/find-all-numbers-disappeared-in-an-array/",
       "difficulty": "Easy",
       "submittedAt": "2026-12-22T18:21:48.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "gfg-ph-Basic-701018",
@@ -1480,7 +1551,8 @@
       "url": "https://www.geeksforgeeks.org/problems/array-insert-at-index/1",
       "difficulty": "Basic",
       "submittedAt": "2026-12-22T17:51:30.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "gfg-ph-Basic-701019",
@@ -1489,7 +1561,35 @@
       "url": "https://www.geeksforgeeks.org/problems/array-insert-at-end/1",
       "difficulty": "Basic",
       "submittedAt": "2026-12-22T17:45:42.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
+    },
+    {
+      "id": "hr-ph-c-tutorial-basic-data-types",
+      "platform": "hackerrank",
+      "title": "Basic Data Types",
+      "url": "https://www.hackerrank.com/challenges/c-tutorial-basic-data-types",
+      "submittedAt": "2026-12-21T20:33:45.000Z",
+      "status": "Accepted",
+      "submissions": 1
+    },
+    {
+      "id": "hr-ph-cpp-input-and-output",
+      "platform": "hackerrank",
+      "title": "Input and Output",
+      "url": "https://www.hackerrank.com/challenges/cpp-input-and-output",
+      "submittedAt": "2026-12-21T20:29:29.000Z",
+      "status": "Accepted",
+      "submissions": 1
+    },
+    {
+      "id": "hr-ph-cpp-hello-world",
+      "platform": "hackerrank",
+      "title": "Say \"Hello, World!\" With C++",
+      "url": "https://www.hackerrank.com/challenges/cpp-hello-world",
+      "submittedAt": "2026-12-21T20:25:08.000Z",
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "gfg-ph-Basic-703926",
@@ -1498,7 +1598,8 @@
       "url": "https://www.geeksforgeeks.org/problems/greatest-of-three-numbers2520/1",
       "difficulty": "Basic",
       "submittedAt": "2026-12-21T20:09:10.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "gfg-ph-Basic-703903",
@@ -1507,7 +1608,8 @@
       "url": "https://www.geeksforgeeks.org/problems/find-the-median0527/1",
       "difficulty": "Basic",
       "submittedAt": "2026-12-21T20:02:49.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "gfg-ph-Basic-704983",
@@ -1516,7 +1618,8 @@
       "url": "https://www.geeksforgeeks.org/problems/reverse-coding2452/1",
       "difficulty": "Basic",
       "submittedAt": "2026-12-21T19:53:15.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "lc-ph-add-digits",
@@ -1525,7 +1628,8 @@
       "url": "https://leetcode.com/problems/add-digits/",
       "difficulty": "Easy",
       "submittedAt": "2026-12-21T19:49:14.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "gfg-ph-Easy-700714",
@@ -1534,7 +1638,8 @@
       "url": "https://www.geeksforgeeks.org/problems/product-of-array-element/1",
       "difficulty": "Easy",
       "submittedAt": "2026-12-21T08:47:45.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "gfg-ph-Basic-705382",
@@ -1543,7 +1648,8 @@
       "url": "https://www.geeksforgeeks.org/problems/sum-all-array-elements/1",
       "difficulty": "Basic",
       "submittedAt": "2026-12-20T17:34:47.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "gfg-ph-Basic-703913",
@@ -1552,7 +1658,8 @@
       "url": "https://www.geeksforgeeks.org/problems/factorial5739/1",
       "difficulty": "Basic",
       "submittedAt": "2026-12-20T17:33:39.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "gfg-ph-Basic-700269",
@@ -1561,7 +1668,8 @@
       "url": "https://www.geeksforgeeks.org/problems/replace-all-0s-with-5/1",
       "difficulty": "Basic",
       "submittedAt": "2026-12-18T22:03:21.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "gfg-ph-Easy-703190",
@@ -1570,7 +1678,8 @@
       "url": "https://www.geeksforgeeks.org/problems/check-if-an-array-is-sorted0701/1",
       "difficulty": "Easy",
       "submittedAt": "2026-12-17T18:46:26.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "gfg-ph-Easy-702922",
@@ -1579,7 +1688,8 @@
       "url": "https://www.geeksforgeeks.org/problems/array-of-alternate-ve-and-ve-nos1401/1",
       "difficulty": "Easy",
       "submittedAt": "2026-12-17T18:29:09.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "gfg-ph-Easy-703089",
@@ -1588,7 +1698,8 @@
       "url": "https://www.geeksforgeeks.org/problems/second-largest3735/1",
       "difficulty": "Easy",
       "submittedAt": "2026-12-16T09:16:56.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "gfg-ph-Basic-703297",
@@ -1597,7 +1708,8 @@
       "url": "https://www.geeksforgeeks.org/problems/largest-element-in-array4009/1",
       "difficulty": "Basic",
       "submittedAt": "2026-12-16T09:02:07.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "gfg-ph-Basic-701217",
@@ -1606,7 +1718,8 @@
       "url": "https://www.geeksforgeeks.org/problems/search-an-element-in-an-array-1587115621/1",
       "difficulty": "Basic",
       "submittedAt": "2026-12-16T08:47:31.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "gfg-ph-Easy-703783",
@@ -1615,7 +1728,8 @@
       "url": "https://www.geeksforgeeks.org/problems/armstrong-numbers2727/1",
       "difficulty": "Easy",
       "submittedAt": "2026-12-15T10:44:15.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "gfg-ph-Basic-923479",
@@ -1624,7 +1738,8 @@
       "url": "https://www.geeksforgeeks.org/problems/hollow-rectangle-or-square/1",
       "difficulty": "Basic",
       "submittedAt": "2026-12-15T10:19:27.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "gfg-ph-Easy-705338",
@@ -1633,7 +1748,8 @@
       "url": "https://www.geeksforgeeks.org/problems/sequence-fun5018/1",
       "difficulty": "Easy",
       "submittedAt": "2026-12-15T10:10:38.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "gfg-ph-Easy-705563",
@@ -1642,7 +1758,8 @@
       "url": "https://www.geeksforgeeks.org/problems/inverted-triangle-of-stars0110/1",
       "difficulty": "Easy",
       "submittedAt": "2026-12-15T10:01:08.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "gfg-ph-Basic-705359",
@@ -1651,7 +1768,8 @@
       "url": "https://www.geeksforgeeks.org/problems/print-square-wall-1605682270/1",
       "difficulty": "Basic",
       "submittedAt": "2026-12-15T05:19:20.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "gfg-ph-Basic-923431",
@@ -1660,7 +1778,8 @@
       "url": "https://www.geeksforgeeks.org/problems/pyramid-patterns/1",
       "difficulty": "Basic",
       "submittedAt": "2026-12-15T05:17:31.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "gfg-ph-Easy-703915",
@@ -1669,7 +1788,8 @@
       "url": "https://www.geeksforgeeks.org/problems/palindrome0746/1",
       "difficulty": "Easy",
       "submittedAt": "2026-12-14T09:41:05.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "gfg-ph-Easy-703932",
@@ -1678,7 +1798,8 @@
       "url": "https://www.geeksforgeeks.org/problems/reverse-digit0316/1",
       "difficulty": "Easy",
       "submittedAt": "2026-12-14T08:36:51.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "gfg-ph-Easy-703905",
@@ -1687,7 +1808,134 @@
       "url": "https://www.geeksforgeeks.org/problems/sum-of-digits1742/1",
       "difficulty": "Easy",
       "submittedAt": "2026-12-14T08:23:48.000Z",
-      "status": "Accepted"
+      "status": "Accepted",
+      "submissions": 1
+    },
+    {
+      "id": "hr-ph-python-print",
+      "platform": "hackerrank",
+      "title": "Print Function",
+      "url": "https://www.hackerrank.com/challenges/python-print",
+      "submittedAt": "2026-03-25T17:25:50.000Z",
+      "status": "Accepted",
+      "submissions": 1
+    },
+    {
+      "id": "hr-ph-python-loops",
+      "platform": "hackerrank",
+      "title": "Loops",
+      "url": "https://www.hackerrank.com/challenges/python-loops",
+      "submittedAt": "2025-09-19T18:00:20.000Z",
+      "status": "Accepted",
+      "submissions": 1
+    },
+    {
+      "id": "hr-ph-python-division",
+      "platform": "hackerrank",
+      "title": "Python: Division",
+      "url": "https://www.hackerrank.com/challenges/python-division",
+      "submittedAt": "2025-09-19T17:50:12.000Z",
+      "status": "Accepted",
+      "submissions": 1
+    },
+    {
+      "id": "hr-ph-python-arithmetic-operators",
+      "platform": "hackerrank",
+      "title": "Arithmetic Operators",
+      "url": "https://www.hackerrank.com/challenges/python-arithmetic-operators",
+      "submittedAt": "2025-09-19T17:41:41.000Z",
+      "status": "Accepted",
+      "submissions": 1
+    },
+    {
+      "id": "hr-ph-py-if-else",
+      "platform": "hackerrank",
+      "title": "Python If-Else",
+      "url": "https://www.hackerrank.com/challenges/py-if-else",
+      "submittedAt": "2025-09-19T17:37:53.000Z",
+      "status": "Accepted",
+      "submissions": 1
+    },
+    {
+      "id": "hr-ph-py-hello-world",
+      "platform": "hackerrank",
+      "title": "Say \"Hello, World!\" With Python",
+      "url": "https://www.hackerrank.com/challenges/py-hello-world",
+      "submittedAt": "2025-09-19T17:17:50.000Z",
+      "status": "Accepted",
+      "submissions": 1
+    },
+    {
+      "id": "hr-ph-weather-observation-station-4",
+      "platform": "hackerrank",
+      "title": "Weather Observation Station 4",
+      "url": "https://www.hackerrank.com/challenges/weather-observation-station-4",
+      "submittedAt": "2025-08-06T02:25:45.000Z",
+      "status": "Accepted",
+      "submissions": 1
+    },
+    {
+      "id": "hr-ph-weather-observation-station-3",
+      "platform": "hackerrank",
+      "title": "Weather Observation Station 3",
+      "url": "https://www.hackerrank.com/challenges/weather-observation-station-3",
+      "submittedAt": "2025-08-06T02:21:13.000Z",
+      "status": "Accepted",
+      "submissions": 1
+    },
+    {
+      "id": "hr-ph-weather-observation-station-1",
+      "platform": "hackerrank",
+      "title": "Weather Observation Station 1",
+      "url": "https://www.hackerrank.com/challenges/weather-observation-station-1",
+      "submittedAt": "2025-08-06T02:13:54.000Z",
+      "status": "Accepted",
+      "submissions": 1
+    },
+    {
+      "id": "hr-ph-japanese-cities-name",
+      "platform": "hackerrank",
+      "title": "Japanese Cities' Names",
+      "url": "https://www.hackerrank.com/challenges/japanese-cities-name",
+      "submittedAt": "2025-08-06T02:12:55.000Z",
+      "status": "Accepted",
+      "submissions": 1
+    },
+    {
+      "id": "hr-ph-japanese-cities-attributes",
+      "platform": "hackerrank",
+      "title": "Japanese Cities' Attributes",
+      "url": "https://www.hackerrank.com/challenges/japanese-cities-attributes",
+      "submittedAt": "2025-08-06T02:11:23.000Z",
+      "status": "Accepted",
+      "submissions": 1
+    },
+    {
+      "id": "hr-ph-select-by-id",
+      "platform": "hackerrank",
+      "title": "Select By ID",
+      "url": "https://www.hackerrank.com/challenges/select-by-id",
+      "submittedAt": "2025-08-06T02:09:15.000Z",
+      "status": "Accepted",
+      "submissions": 1
+    },
+    {
+      "id": "hr-ph-select-all-sql",
+      "platform": "hackerrank",
+      "title": "Select All",
+      "url": "https://www.hackerrank.com/challenges/select-all-sql",
+      "submittedAt": "2025-08-06T02:08:24.000Z",
+      "status": "Accepted",
+      "submissions": 1
+    },
+    {
+      "id": "hr-ph-revising-the-select-query",
+      "platform": "hackerrank",
+      "title": "Revising the Select Query I",
+      "url": "https://www.hackerrank.com/challenges/revising-the-select-query",
+      "submittedAt": "2025-08-06T02:07:30.000Z",
+      "status": "Accepted",
+      "submissions": 1
     }
   ]
 }
