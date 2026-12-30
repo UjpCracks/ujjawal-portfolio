@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-30T04:53:23.856Z",
+  "fetchedAt": "2026-12-30T13:39:34.168Z",
   "sources": {
     "github": true,
     "leetcode": true,
@@ -126,7 +126,7 @@
     "contestRating": 0,
     "contestsAttended": 0,
     "contestSolved": 0,
-    "globalRanking": 3383305,
+    "globalRanking": 3287978,
     "badgesCount": 0,
     "annualSubmissions": 82
   },
@@ -229,22 +229,22 @@
     "certificatesCount": 0
   },
   "codechef": {
-    "rating": 763,
-    "maxRating": 763,
+    "rating": 771,
+    "maxRating": 771,
     "stars": 1,
     "contestsAttended": 1,
-    "globalRank": 189141,
+    "globalRank": 186025,
     "problemsSolved": 11,
     "latestContest": {
       "name": "Latest Rated Contest",
       "date": "",
-      "rank": 189141,
-      "rating": 763
+      "rank": 186025,
+      "rating": 771
     },
     "ratingHistory": [
       {
         "label": "Now",
-        "rating": 763,
+        "rating": 771,
         "date": "Current"
       }
     ]
