@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeft } from 'lucide-react';
 import {
   DEMO_ACTIVITY_EVENTS,
   DEMO_CODECHEF_STATS,
@@ -946,14 +945,28 @@ export default function App() {
             } lg:pr-12`}
           >
             <div className="flex items-center justify-between border-b border-white/8 pb-4">
-              <button
-                type="button"
-                onClick={() => handleSelectSection('portfolio')}
-                className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-[#181818] px-3 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:border-white/25 hover:text-white"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" />
-                Back to Portfolio
-              </button>
+              <div className="flex items-center gap-4">
+                <button
+                  type="button"
+                  onClick={handleGoHome}
+                  aria-label="Go to home"
+                  className="hidden items-baseline text-[17px] font-bold tracking-tight text-white transition-opacity hover:opacity-85 md:inline-flex"
+                >
+                  <span>Ujjawal</span>
+                  <span
+                    aria-hidden="true"
+                    className="ml-0.5 inline-block h-1.5 w-1.5 rounded-full bg-[#22c55e]"
+                  />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleSelectSection('portfolio')}
+                  className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-[#181818] px-3 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:border-white/25 hover:text-white"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  Back to Portfolio
+                </button>
+              </div>
               <span className="font-mono-num text-[11px] uppercase tracking-wider text-zinc-500">
                 {activeView === 'topics' ? 'statistics' : activeView}
               </span>
