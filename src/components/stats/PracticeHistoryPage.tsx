@@ -361,6 +361,7 @@ export function PracticeHistoryPage({
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
   const [difficultyFilter, setDifficultyFilter] = useState<DifficultyFilter>('all');
   const [venueFilter, setVenueFilter] = useState<VenueFilter>('all');
+  const [topicFilter, setTopicFilter] = useState<string>('all');
   const [datePreset, setDatePreset] = useState<DatePreset>('all');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
@@ -371,6 +372,7 @@ export function PracticeHistoryPage({
     setCategoryFilter('all');
     setDifficultyFilter('all');
     setVenueFilter('all');
+    setTopicFilter('all');
     setDatePreset('all');
     setDateFrom('');
     setDateTo('');
@@ -554,6 +556,10 @@ export function PracticeHistoryPage({
         return venue === venueFilter;
       })
       .filter((item) => {
+        if (topicFilter === 'all') return true;
+        return Array.isArray(item.topics) && item.topics.some((t) => t.trim() === topicFilter);
+      })
+      .filter((item) => {
         const itemDate = toIstDateKey(item.submittedAt);
         if (!itemDate) return datePreset === 'all' && !hasFrom && !hasTo;
         if (datePreset === 'custom') {
@@ -574,7 +580,22 @@ export function PracticeHistoryPage({
         const diff = new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime();
         return sortDir === 'desc' ? diff : -diff;
       });
-  }, [items, categoryFilter, platformFilter, difficultyFilter, venueFilter, venueOverrides, datePreset, dateFrom, dateTo, sortDir]);
+  }, [items, categoryFilter, platformFilter, difficultyFilter, venueFilter, topicFilter, venueOverrides, datePreset, dateFrom, dateTo, sortDir]);
+
+  const availableTopics = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const item of items) {
+      if (!Array.isArray(item.topics)) continue;
+      for (const raw of item.topics) {
+        const t = raw.trim();
+        if (!t) continue;
+        counts.set(t, (counts.get(t) || 0) + 1);
+      }
+    }
+    return Array.from(counts.entries())
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .map(([name, count]) => ({ name, count }));
+  }, [items]);
 
   const sqlCount = useMemo(
     () => items.filter((item) => getItemCategory(item) === 'sql').length,
@@ -586,6 +607,7 @@ export function PracticeHistoryPage({
     (categoryFilter !== 'all' ? 1 : 0) +
     (difficultyFilter !== 'all' ? 1 : 0) +
     (venueFilter !== 'all' ? 1 : 0) +
+    (topicFilter !== 'all' ? 1 : 0) +
     (datePreset !== 'all' && (datePreset !== 'custom' || dateFrom || dateTo) ? 1 : 0);
 
   const ringStats = useMemo(() => {
@@ -901,6 +923,28 @@ export function PracticeHistoryPage({
                       );
                     })}
                   </div>
+                </div>
+
+                {/* Row 2b: Topic dropdown */}
+                <div className="flex items-center gap-3 border-t border-white/[0.06] pt-2.5">
+                  <span className="shrink-0 text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+                    Topic
+                  </span>
+                  <select
+                    value={topicFilter}
+                    onChange={(e) => setTopicFilter(e.target.value)}
+                    aria-label="Filter by topic"
+                    className="w-full min-w-0 rounded-lg border border-white/[0.09] bg-[#1b1b1b] px-2.5 py-1.5 text-[11px] text-zinc-200 [color-scheme:dark] focus:border-[#22c55e]/50 focus:outline-none"
+                  >
+                    <option value="all">
+                      All topics{availableTopics.length > 0 ? ` (${availableTopics.length})` : ''}
+                    </option>
+                    {availableTopics.map((t) => (
+                      <option key={t.name} value={t.name}>
+                        {t.name} ({t.count})
+                      </option>
+                    ))}
+                  </select>
                 </div>
 
                 {/* Row 3: Difficulty | Date */}
