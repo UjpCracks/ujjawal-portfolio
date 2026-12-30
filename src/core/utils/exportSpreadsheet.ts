@@ -9,7 +9,6 @@ export interface SheetRow {
   venue: 'Home' | 'College';
   platform: PracticeHistoryItem['platform'];
   platformLabel: string;
-  submissions: number;
   dateTimeIst: string;
   result: string;
   url: string;
@@ -26,31 +25,21 @@ export const PLATFORM_SHEET_COLORS: Record<
   codechef: { bg: '#F4EAE0', badgeBg: '#E7D1BC', text: '#1F2937' },
 };
 
-// Note: Excel SpreadsheetML ss:Width is measured in points (tighter than CSS pixels).
+// Compact widths in Excel character units
 export const SHEET_COLUMNS: Array<{ key: keyof SheetRow; label: string; width: number }> = [
-  { key: 'index', label: '#', width: 28 },
-  { key: 'title', label: 'Problem', width: 170 },
-  { key: 'category', label: 'Category', width: 64 },
-  { key: 'difficulty', label: 'Difficulty', width: 58 },
-  { key: 'topics', label: 'Topics', width: 140 },
-  { key: 'venue', label: 'Venue', width: 52 },
-  { key: 'platformLabel', label: 'Platform', width: 82 },
-  { key: 'submissions', label: 'Subs', width: 44 },
-  { key: 'dateTimeIst', label: 'Date & Time (IST)', width: 118 },
-  { key: 'result', label: 'Result', width: 58 },
-  { key: 'url', label: 'Link', width: 70 },
+  { key: 'index', label: '#', width: 5 },
+  { key: 'title', label: 'Problem', width: 32 },
+  { key: 'category', label: 'Category', width: 12 },
+  { key: 'difficulty', label: 'Difficulty', width: 10 },
+  { key: 'topics', label: 'Topics', width: 28 },
+  { key: 'venue', label: 'Venue', width: 9 },
+  { key: 'platformLabel', label: 'Platform', width: 14 },
+  { key: 'dateTimeIst', label: 'Date & Time (IST)', width: 22 },
+  { key: 'result', label: 'Result', width: 10 },
+  { key: 'url', label: 'Link', width: 9 },
 ];
 
-export const SHEET_FILENAME = 'DSA_SolvedProblems_sheet.xml';
-
-function escapeXml(value: string | number): string {
-  return String(value)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&apos;');
-}
+export const SHEET_FILENAME = 'DSA_SolvedProblems_sheet.xlsx';
 
 function safeSpreadsheetUrl(url: string): string {
   try {
@@ -61,107 +50,93 @@ function safeSpreadsheetUrl(url: string): string {
   }
 }
 
-export function buildSpreadsheetXml(rows: SheetRow[]): string {
-  const platforms: PracticeHistoryItem['platform'][] = [
-    'leetcode',
-    'geeksforgeeks',
-    'codeforces',
-    'hackerrank',
-    'codechef',
-  ];
-
-  const platformStyles = platforms
-    .map((p) => {
-      const c = PLATFORM_SHEET_COLORS[p];
-      return `
-  <Style ss:ID="row_${p}">
-    <Alignment ss:Vertical="Center" ss:WrapText="1"/>
-    <Borders>
-      <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#D1D5DB"/>
-      <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#E5E7EB"/>
-    </Borders>
-    <Font ss:FontName="Calibri" ss:Size="10" ss:Color="${c.text}"/>
-    <Interior ss:Color="${c.bg}" ss:Pattern="Solid"/>
-  </Style>
-  <Style ss:ID="row_${p}_center" ss:Parent="row_${p}">
-    <Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1"/>
-  </Style>
-  <Style ss:ID="row_${p}_link" ss:Parent="row_${p}_center">
-    <Font ss:FontName="Calibri" ss:Size="10" ss:Color="#1D4ED8" ss:Underline="Single"/>
-  </Style>`;
-    })
-    .join('');
-
-  const columnXml = SHEET_COLUMNS.map((col) => `      <Column ss:Width="${col.width}"/>`).join('\n');
-
-  const headerCells = SHEET_COLUMNS.map(
-    (col) => `        <Cell ss:StyleID="hdr"><Data ss:Type="String">${escapeXml(col.label)}</Data></Cell>`
-  ).join('\n');
-
-  const bodyRows = rows
-    .map((r) => {
-      const s = `row_${r.platform}`;
-      const sc = `row_${r.platform}_center`;
-      const sl = `row_${r.platform}_link`;
-      const href = safeSpreadsheetUrl(r.url);
-      const linkAttr = href ? ` ss:HRef="${escapeXml(href)}"` : '';
-      return `      <Row ss:AutoFitHeight="1" ss:Height="20">
-        <Cell ss:StyleID="${sc}"><Data ss:Type="Number">${r.index}</Data></Cell>
-        <Cell ss:StyleID="${s}"><Data ss:Type="String">${escapeXml(r.title)}</Data></Cell>
-        <Cell ss:StyleID="${sc}"><Data ss:Type="String">${escapeXml(r.category)}</Data></Cell>
-        <Cell ss:StyleID="${sc}"><Data ss:Type="String">${escapeXml(r.difficulty)}</Data></Cell>
-        <Cell ss:StyleID="${s}"><Data ss:Type="String">${escapeXml(r.topics)}</Data></Cell>
-        <Cell ss:StyleID="${sc}"><Data ss:Type="String">${escapeXml(r.venue)}</Data></Cell>
-        <Cell ss:StyleID="${sc}"><Data ss:Type="String">${escapeXml(r.platformLabel)}</Data></Cell>
-        <Cell ss:StyleID="${sc}"><Data ss:Type="Number">${r.submissions}</Data></Cell>
-        <Cell ss:StyleID="${s}"><Data ss:Type="String">${escapeXml(r.dateTimeIst)}</Data></Cell>
-        <Cell ss:StyleID="${sc}"><Data ss:Type="String">${escapeXml(r.result)}</Data></Cell>
-        <Cell ss:StyleID="${sl}"${linkAttr}><Data ss:Type="String">${href ? 'Open' : '-'}</Data></Cell>
-      </Row>`;
-    })
-    .join('\n');
-
-  return `<?xml version="1.0" encoding="UTF-8"?>
-<?mso-application progid="Excel.Sheet"?>
-<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
- xmlns:o="urn:schemas-microsoft-com:office:office"
- xmlns:x="urn:schemas-microsoft-com:office:excel"
- xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"
- xmlns:html="http://www.w3.org/TR/REC-html40">
- <Styles>
-  <Style ss:ID="hdr">
-    <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
-    <Borders>
-      <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="2" ss:Color="#111827"/>
-      <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#374151"/>
-    </Borders>
-    <Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#FFFFFF"/>
-    <Interior ss:Color="#18181B" ss:Pattern="Solid"/>
-  </Style>${platformStyles}
- </Styles>
- <Worksheet ss:Name="Solved Problems">
-  <Table ss:ExpandedColumnCount="${SHEET_COLUMNS.length}" ss:ExpandedRowCount="${rows.length + 1}" x:FullColumns="1" x:FullRows="1">
-${columnXml}
-      <Row ss:Height="24">
-${headerCells}
-      </Row>
-${bodyRows}
-  </Table>
-  <WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel">
-   <FreezePanes/>
-   <FrozenNoSplit/>
-   <SplitHorizontal>1</SplitHorizontal>
-   <TopRowBottomPane>1</TopRowBottomPane>
-   <ActivePane>2</ActivePane>
-  </WorksheetOptions>
- </Worksheet>
-</Workbook>`;
+function toArgb(hex: string): string {
+  return `FF${hex.replace('#', '').toUpperCase()}`;
 }
 
-export function downloadSolvedProblemsXls(rows: SheetRow[]): void {
-  const xml = buildSpreadsheetXml(rows);
-  const blob = new Blob([xml], {
-    type: 'application/xml;charset=utf-8;',
+export async function downloadSolvedProblemsXls(rows: SheetRow[]): Promise<void> {
+  const ExcelJS = await import('exceljs');
+  const workbook = new ExcelJS.Workbook();
+  workbook.creator = 'Ujjawal Patel';
+  workbook.created = new Date();
+
+  const sheet = workbook.addWorksheet('Solved Problems', {
+    views: [{ state: 'frozen', ySplit: 1 }],
+  });
+
+  sheet.columns = SHEET_COLUMNS.map((col) => ({
+    header: col.label,
+    key: col.key,
+    width: col.width,
+  }));
+
+  // Header row styling
+  const headerRow = sheet.getRow(1);
+  headerRow.height = 24;
+  headerRow.eachCell((cell) => {
+    cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF18181B' } };
+    cell.alignment = { horizontal: 'center', vertical: 'middle' };
+    cell.border = {
+      bottom: { style: 'medium', color: { argb: 'FF111827' } },
+      right: { style: 'thin', color: { argb: 'FF374151' } },
+    };
+  });
+
+  const centeredCols = new Set([1, 3, 4, 6, 7, 9, 10]);
+
+  rows.forEach((r) => {
+    const href = safeSpreadsheetUrl(r.url);
+    const colors = PLATFORM_SHEET_COLORS[r.platform];
+    const row = sheet.addRow({
+      index: r.index,
+      title: r.title,
+      category: r.category,
+      difficulty: r.difficulty,
+      topics: r.topics,
+      venue: r.venue,
+      platformLabel: r.platformLabel,
+      dateTimeIst: r.dateTimeIst,
+      result: r.result,
+      url: href ? { text: 'Open', hyperlink: href } : '-',
+    });
+    row.height = 20;
+
+    row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+      cell.fill = {
+        type: 'pattern',
+        pattern: 'solid',
+        fgColor: { argb: toArgb(colors.bg) },
+      };
+      cell.border = {
+        bottom: { style: 'thin', color: { argb: 'FFD1D5DB' } },
+        right: { style: 'thin', color: { argb: 'FFE5E7EB' } },
+      };
+      cell.alignment = {
+        horizontal: centeredCols.has(colNumber) ? 'center' : 'left',
+        vertical: 'middle',
+        wrapText: true,
+      };
+      if (colNumber === 10 && href) {
+        cell.font = {
+          name: 'Calibri',
+          size: 10,
+          color: { argb: 'FF1D4ED8' },
+          underline: true,
+        };
+      } else {
+        cell.font = {
+          name: 'Calibri',
+          size: 10,
+          color: { argb: toArgb(colors.text) },
+        };
+      }
+    });
+  });
+
+  const buffer = await workbook.xlsx.writeBuffer();
+  const blob = new Blob([buffer], {
+    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
