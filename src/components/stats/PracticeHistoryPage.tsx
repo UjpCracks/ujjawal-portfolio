@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpDown, Check, ExternalLink, Filter, X } from 'lucide-react';
+import { ArrowUpDown, Check, Filter, X } from 'lucide-react';
 import { getHeatmapIntensityLevel, HEATMAP_LEVEL_COLORS } from '../../core/config';
 import { formatReadableDate, shiftDateKey } from '../../core/activity/normalize';
 import { getSafeHref } from '../../core/utils/security';
@@ -22,6 +22,14 @@ const DIFFICULTY_STYLES: Record<PracticeHistoryItem['difficulty'], string> = {
   Medium: 'text-[#f5b301]',
   Hard: 'text-[#ef4444]',
 };
+
+function formatProblemTitle(raw: string): { name: string; code: string | null } {
+  const match = raw.trim().match(/^([A-Za-z0-9]+)\.\s+(.+)$/);
+  if (match) {
+    return { code: match[1], name: match[2].trim() };
+  }
+  return { code: null, name: raw.trim() };
+}
 
 function formatIstDateTime(iso: string): { date: string; time: string } {
   const dt = new Date(iso);
@@ -382,10 +390,21 @@ export function PracticeHistoryPage({
                               href={getSafeHref(item.url)}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-100 transition-colors hover:text-[#22c55e]"
+                              className="inline-flex items-baseline gap-1.5 text-sm font-medium text-zinc-100 transition-colors hover:text-[#22c55e]"
                             >
-                              <span className="truncate">{item.title}</span>
-                              <ExternalLink className="h-3 w-3 shrink-0 opacity-40" />
+                              {(() => {
+                                const { name, code } = formatProblemTitle(item.title);
+                                return (
+                                  <>
+                                    <span className="truncate">{name}</span>
+                                    {code && (
+                                      <span className="shrink-0 font-mono-num text-[11px] font-normal text-zinc-500">
+                                        ({code})
+                                      </span>
+                                    )}
+                                  </>
+                                );
+                              })()}
                             </a>
                             <p
                               className={`mt-0.5 text-[11px] font-medium ${DIFFICULTY_STYLES[item.difficulty]}`}
@@ -455,7 +474,19 @@ export function PracticeHistoryPage({
                         rel="noopener noreferrer"
                         className="min-w-0 text-xs font-semibold leading-snug text-zinc-100 hover:text-[#22c55e]"
                       >
-                        {item.title}
+                        {(() => {
+                          const { name, code } = formatProblemTitle(item.title);
+                          return (
+                            <>
+                              {name}
+                              {code && (
+                                <span className="ml-1 font-mono-num text-[10px] font-normal text-zinc-500">
+                                  ({code})
+                                </span>
+                              )}
+                            </>
+                          );
+                        })()}
                       </a>
                     </div>
                     <span
