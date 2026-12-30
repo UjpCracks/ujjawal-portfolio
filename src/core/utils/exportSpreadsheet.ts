@@ -28,14 +28,15 @@ export const PLATFORM_SHEET_COLORS: Record<
 // Compact widths in Excel character units
 export const SHEET_COLUMNS: Array<{ key: keyof SheetRow; label: string; width: number }> = [
   { key: 'index', label: '#', width: 5 },
-  { key: 'title', label: 'Problem', width: 34 },
-  { key: 'category', label: 'Category', width: 12 },
-  { key: 'difficulty', label: 'Difficulty', width: 10 },
-  { key: 'topics', label: 'Topics', width: 28 },
-  { key: 'venue', label: 'Venue', width: 9 },
+  { key: 'title', label: 'Problem', width: 32 },
   { key: 'platformLabel', label: 'Platform', width: 14 },
+  { key: 'topics', label: 'Topics', width: 28 },
+  { key: 'difficulty', label: 'Difficulty', width: 10 },
+  { key: 'category', label: 'Category', width: 12 },
+  { key: 'venue', label: 'Venue', width: 9 },
   { key: 'dateTimeIst', label: 'Date & Time (IST)', width: 22 },
   { key: 'result', label: 'Result', width: 10 },
+  { key: 'url', label: 'Full Link', width: 42 },
 ];
 
 export const SHEET_FILENAME = 'DSA_SolvedProblems_sheet.xlsx';
@@ -82,7 +83,7 @@ export async function downloadSolvedProblemsXls(rows: SheetRow[]): Promise<void>
     };
   });
 
-  const centeredCols = new Set([1, 3, 4, 6, 7, 9]);
+  const centeredCols = new Set([1, 3, 5, 6, 7, 9]);
 
   rows.forEach((r) => {
     const href = safeSpreadsheetUrl(r.url);
@@ -90,13 +91,14 @@ export async function downloadSolvedProblemsXls(rows: SheetRow[]): Promise<void>
     const row = sheet.addRow({
       index: r.index,
       title: href ? { text: `${r.title} ↗`, hyperlink: href } : r.title,
-      category: r.category,
-      difficulty: r.difficulty,
-      topics: r.topics,
-      venue: r.venue,
       platformLabel: r.platformLabel,
+      topics: r.topics,
+      difficulty: r.difficulty,
+      category: r.category,
+      venue: r.venue,
       dateTimeIst: r.dateTimeIst,
       result: r.result,
+      url: href ? { text: href, hyperlink: href } : '-',
     });
     row.height = 20;
 
@@ -115,11 +117,20 @@ export async function downloadSolvedProblemsXls(rows: SheetRow[]): Promise<void>
         vertical: 'middle',
         wrapText: true,
       };
-      cell.font = {
-        name: 'Calibri',
-        size: 10,
-        color: { argb: toArgb(colors.text) },
-      };
+      if (colNumber === 10 && href) {
+        cell.font = {
+          name: 'Calibri',
+          size: 10,
+          color: { argb: 'FF1D4ED8' },
+          underline: true,
+        };
+      } else {
+        cell.font = {
+          name: 'Calibri',
+          size: 10,
+          color: { argb: toArgb(colors.text) },
+        };
+      }
     });
   });
 

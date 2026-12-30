@@ -1733,26 +1733,40 @@ export function PracticeHistoryPage({
                             row.title
                           )}
                         </td>
-                        <td className="border-b border-r border-[#E5E7EB] px-2 py-1 text-center">
-                          {row.category}
-                        </td>
-                        <td className="border-b border-r border-[#E5E7EB] px-2 py-1 text-center">
-                          {row.difficulty}
+                        <td className="whitespace-nowrap border-b border-r border-[#E5E7EB] px-2.5 py-1 text-center font-medium">
+                          {row.platformLabel}
                         </td>
                         <td className="max-w-[170px] truncate border-b border-r border-[#E5E7EB] px-2 py-1">
                           {row.topics}
                         </td>
                         <td className="border-b border-r border-[#E5E7EB] px-2 py-1 text-center">
-                          {row.venue}
+                          {row.difficulty}
                         </td>
-                        <td className="whitespace-nowrap border-b border-r border-[#E5E7EB] px-2.5 py-1 text-center font-medium">
-                          {row.platformLabel}
+                        <td className="border-b border-r border-[#E5E7EB] px-2 py-1 text-center">
+                          {row.category}
+                        </td>
+                        <td className="border-b border-r border-[#E5E7EB] px-2 py-1 text-center">
+                          {row.venue}
                         </td>
                         <td className="whitespace-nowrap border-b border-r border-[#E5E7EB] px-2.5 py-1 font-mono-num">
                           {row.dateTimeIst}
                         </td>
                         <td className="border-b border-r border-[#E5E7EB] px-2 py-1 text-center">
                           {row.result}
+                        </td>
+                        <td className="max-w-[260px] truncate border-b border-r border-[#E5E7EB] px-2 py-1">
+                          {row.url && row.url !== '#' ? (
+                            <a
+                              href={row.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-[#1D4ED8] underline"
+                            >
+                              {row.url}
+                            </a>
+                          ) : (
+                            '-'
+                          )}
                         </td>
                       </tr>
                     );
