@@ -1245,7 +1245,7 @@ export function PracticeHistoryPage({
                 <tr className="border-b border-white/8 text-[11px] font-medium text-zinc-400">
                   <th className="px-4 py-3">Problem</th>
                   <th className="w-[92px] px-3 py-3 text-center">Venue</th>
-                  <th className="w-[88px] px-3 py-3 text-center">Platform</th>
+                  <th className="w-[155px] px-4 py-3">Platform</th>
                   <th className="w-[105px] px-4 py-3 text-center">Submissions</th>
                   <th className="w-[150px] px-4 py-3">
                     <button
@@ -1406,15 +1406,11 @@ export function PracticeHistoryPage({
                           );
                         })()}
                       </td>
-                      <td className="px-3 py-3 text-center align-middle">
-                        <SimpleTooltip content={PLATFORM_LABELS[item.platform]}>
-                          <span
-                            aria-label={PLATFORM_LABELS[item.platform]}
-                            className="inline-flex items-center justify-center"
-                          >
-                            <PlatformLogo platform={item.platform} className="h-4 w-4 shrink-0" />
-                          </span>
-                        </SimpleTooltip>
+                      <td className="px-4 py-3 align-middle">
+                        <span className="inline-flex items-center gap-2 text-xs text-zinc-300">
+                          <PlatformLogo platform={item.platform} className="h-3.5 w-3.5 shrink-0" />
+                          <span>{PLATFORM_LABELS[item.platform]}</span>
+                        </span>
                       </td>
                       <td className="px-4 py-3 text-center align-middle font-mono-num text-xs text-zinc-300">
                         {item.submissions ?? 1}
@@ -1502,11 +1498,8 @@ export function PracticeHistoryPage({
 
                   <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-2 text-[10px]">
                     <span className="inline-flex items-center gap-1.5 text-zinc-300">
-                      <PlatformLogo
-                        platform={item.platform}
-                        className="h-3.5 w-3.5 shrink-0"
-                        aria-label={PLATFORM_LABELS[item.platform]}
-                      />
+                      <PlatformLogo platform={item.platform} className="h-3 w-3 shrink-0" />
+                      {PLATFORM_LABELS[item.platform]}
                       {(() => {
                         const venue = resolveVenue(item);
                         const showPill = isOwner && Boolean(onSetVenue) && isWithinVenuePillWindow(item.submittedAt);
