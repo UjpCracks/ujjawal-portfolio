@@ -1523,20 +1523,11 @@ export function PracticeHistoryPage({
                         <Calendar className="h-3 w-3 shrink-0 text-zinc-500" aria-hidden="true" />
                         {date}
                       </span>
-                      {time && (
-                        <>
-                          <span className="text-white/15" aria-hidden="true">|</span>
-                          <span className="inline-flex items-center gap-1 font-mono-num text-zinc-400">
-                            <Clock className="h-3 w-3 shrink-0 text-zinc-500" aria-hidden="true" />
-                            {time}
-                          </span>
-                        </>
-                      )}
                       {showPill ? (
                         <span
                           role="group"
                           aria-label="Select venue"
-                          className="ml-0.5 inline-flex items-center overflow-hidden rounded-full border border-white/12 bg-[#121212]"
+                          className="inline-flex items-center overflow-hidden rounded-full border border-white/12 bg-[#121212]"
                         >
                           <button
                             type="button"
@@ -1566,13 +1557,32 @@ export function PracticeHistoryPage({
                             <Home className="h-3 w-3" aria-hidden="true" />
                           </button>
                         </span>
-                      ) : isOwner && venue === 'college' ? (
-                        <GraduationCap
-                          onContextMenu={(e) => openVenueContextMenu(e, item, venue)}
-                          className="h-3 w-3 shrink-0 text-[#22c55e]"
-                          aria-label="College"
-                        />
-                      ) : null}
+                      ) : (
+                        <span
+                          onContextMenu={
+                            isOwner && onSetVenue
+                              ? (e) => openVenueContextMenu(e, item, venue)
+                              : undefined
+                          }
+                          aria-label={venue === 'college' ? 'Solved at college' : 'Solved at home'}
+                          className={`inline-flex items-center ${isOwner && onSetVenue ? 'cursor-context-menu' : ''}`}
+                        >
+                          {venue === 'college' ? (
+                            <GraduationCap className="h-3.5 w-3.5 shrink-0 text-[#22c55e]" aria-hidden="true" />
+                          ) : (
+                            <Home className="h-3.5 w-3.5 shrink-0 text-zinc-400" aria-hidden="true" />
+                          )}
+                        </span>
+                      )}
+                      {time && (
+                        <>
+                          <span className="text-white/15" aria-hidden="true">|</span>
+                          <span className="inline-flex items-center gap-1 font-mono-num text-zinc-400">
+                            <Clock className="h-3 w-3 shrink-0 text-zinc-500" aria-hidden="true" />
+                            {time}
+                          </span>
+                        </>
+                      )}
                     </div>
 
                     <a
