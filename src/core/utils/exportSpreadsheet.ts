@@ -3,7 +3,6 @@ import type { PracticeHistoryItem } from '../types';
 export interface SheetRow {
   index: number;
   title: string;
-  code: string;
   category: string;
   difficulty: string;
   topics: string;
@@ -27,22 +26,22 @@ export const PLATFORM_SHEET_COLORS: Record<
   codechef: { bg: '#F4EAE0', badgeBg: '#E7D1BC', text: '#1F2937' },
 };
 
+// Note: Excel SpreadsheetML ss:Width is measured in points (tighter than CSS pixels).
 export const SHEET_COLUMNS: Array<{ key: keyof SheetRow; label: string; width: number }> = [
-  { key: 'index', label: '#', width: 42 },
-  { key: 'title', label: 'Problem', width: 280 },
-  { key: 'code', label: 'Code', width: 68 },
-  { key: 'category', label: 'Category', width: 92 },
-  { key: 'difficulty', label: 'Difficulty', width: 82 },
-  { key: 'topics', label: 'Topics', width: 220 },
-  { key: 'venue', label: 'Venue', width: 78 },
-  { key: 'platformLabel', label: 'Platform', width: 118 },
-  { key: 'submissions', label: 'Submissions', width: 88 },
-  { key: 'dateTimeIst', label: 'Date & Time (IST)', width: 162 },
-  { key: 'result', label: 'Result', width: 88 },
-  { key: 'url', label: 'Link', width: 240 },
+  { key: 'index', label: '#', width: 28 },
+  { key: 'title', label: 'Problem', width: 170 },
+  { key: 'category', label: 'Category', width: 64 },
+  { key: 'difficulty', label: 'Difficulty', width: 58 },
+  { key: 'topics', label: 'Topics', width: 140 },
+  { key: 'venue', label: 'Venue', width: 52 },
+  { key: 'platformLabel', label: 'Platform', width: 82 },
+  { key: 'submissions', label: 'Subs', width: 44 },
+  { key: 'dateTimeIst', label: 'Date & Time (IST)', width: 118 },
+  { key: 'result', label: 'Result', width: 58 },
+  { key: 'url', label: 'Link', width: 70 },
 ];
 
-export const SHEET_FILENAME = 'DSA_SolvedProblems_sheet.xls';
+export const SHEET_FILENAME = 'DSA_SolvedProblems_sheet.xml';
 
 function escapeXml(value: string | number): string {
   return String(value)
@@ -87,7 +86,7 @@ export function buildSpreadsheetXml(rows: SheetRow[]): string {
   <Style ss:ID="row_${p}_center" ss:Parent="row_${p}">
     <Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1"/>
   </Style>
-  <Style ss:ID="row_${p}_link" ss:Parent="row_${p}">
+  <Style ss:ID="row_${p}_link" ss:Parent="row_${p}_center">
     <Font ss:FontName="Calibri" ss:Size="10" ss:Color="#1D4ED8" ss:Underline="Single"/>
   </Style>`;
     })
@@ -109,7 +108,6 @@ export function buildSpreadsheetXml(rows: SheetRow[]): string {
       return `      <Row ss:AutoFitHeight="1" ss:Height="20">
         <Cell ss:StyleID="${sc}"><Data ss:Type="Number">${r.index}</Data></Cell>
         <Cell ss:StyleID="${s}"><Data ss:Type="String">${escapeXml(r.title)}</Data></Cell>
-        <Cell ss:StyleID="${sc}"><Data ss:Type="String">${escapeXml(r.code)}</Data></Cell>
         <Cell ss:StyleID="${sc}"><Data ss:Type="String">${escapeXml(r.category)}</Data></Cell>
         <Cell ss:StyleID="${sc}"><Data ss:Type="String">${escapeXml(r.difficulty)}</Data></Cell>
         <Cell ss:StyleID="${s}"><Data ss:Type="String">${escapeXml(r.topics)}</Data></Cell>
@@ -118,7 +116,7 @@ export function buildSpreadsheetXml(rows: SheetRow[]): string {
         <Cell ss:StyleID="${sc}"><Data ss:Type="Number">${r.submissions}</Data></Cell>
         <Cell ss:StyleID="${s}"><Data ss:Type="String">${escapeXml(r.dateTimeIst)}</Data></Cell>
         <Cell ss:StyleID="${sc}"><Data ss:Type="String">${escapeXml(r.result)}</Data></Cell>
-        <Cell ss:StyleID="${sl}"${linkAttr}><Data ss:Type="String">${escapeXml(href || '-')}</Data></Cell>
+        <Cell ss:StyleID="${sl}"${linkAttr}><Data ss:Type="String">${href ? 'Open' : '-'}</Data></Cell>
       </Row>`;
     })
     .join('\n');
@@ -163,7 +161,7 @@ ${bodyRows}
 export function downloadSolvedProblemsXls(rows: SheetRow[]): void {
   const xml = buildSpreadsheetXml(rows);
   const blob = new Blob([xml], {
-    type: 'application/vnd.ms-excel;charset=utf-8;',
+    type: 'application/xml;charset=utf-8;',
   });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');

@@ -624,14 +624,13 @@ export function PracticeHistoryPage({
   const sheetRows = useMemo<SheetRow[]>(
     () =>
       filtered.map((item, idx) => {
-        const { name, code } = formatProblemTitle(item.title);
+        const { name } = formatProblemTitle(item.title);
         const { date, time } = formatIstDateTime(item.submittedAt);
         const venue = venueOverrides?.[item.id] ?? (item.venue === 'college' ? 'college' : 'home');
         const cat = getItemCategory(item);
         return {
           index: idx + 1,
           title: name,
-          code: code ?? '-',
           category: CATEGORY_LABELS[cat],
           difficulty: item.difficulty ?? '-',
           topics: item.topics && item.topics.length > 0 ? item.topics.join(', ') : '-',
@@ -1583,7 +1582,7 @@ export function PracticeHistoryPage({
                   className="inline-flex items-center gap-1.5 rounded-lg bg-[#22c55e] px-3 py-1.5 text-xs font-semibold text-black transition-opacity hover:opacity-90"
                 >
                   <Download className="h-3.5 w-3.5" />
-                  Download .xls
+                  Download Sheet
                 </button>
                 <button
                   type="button"
@@ -1651,11 +1650,8 @@ export function PracticeHistoryPage({
                         <td className="border-b border-r border-[#E5E7EB] px-2 py-1 text-center font-mono-num">
                           {row.index}
                         </td>
-                        <td className="max-w-[260px] truncate border-b border-r border-[#E5E7EB] px-2.5 py-1 font-medium">
+                        <td className="max-w-[200px] truncate border-b border-r border-[#E5E7EB] px-2 py-1 font-medium">
                           {row.title}
-                        </td>
-                        <td className="border-b border-r border-[#E5E7EB] px-2 py-1 text-center font-mono-num">
-                          {row.code}
                         </td>
                         <td className="border-b border-r border-[#E5E7EB] px-2 py-1 text-center">
                           {row.category}
@@ -1663,7 +1659,7 @@ export function PracticeHistoryPage({
                         <td className="border-b border-r border-[#E5E7EB] px-2 py-1 text-center">
                           {row.difficulty}
                         </td>
-                        <td className="max-w-[220px] truncate border-b border-r border-[#E5E7EB] px-2.5 py-1">
+                        <td className="max-w-[170px] truncate border-b border-r border-[#E5E7EB] px-2 py-1">
                           {row.topics}
                         </td>
                         <td className="border-b border-r border-[#E5E7EB] px-2 py-1 text-center">
