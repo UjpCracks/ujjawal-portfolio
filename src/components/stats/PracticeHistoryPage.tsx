@@ -1,9 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpDown, Check, ExternalLink, Filter } from 'lucide-react';
+import { getHeatmapIntensityLevel, HEATMAP_LEVEL_COLORS } from '../../core/config';
+import { formatReadableDate, shiftDateKey } from '../../core/activity/normalize';
 import { getSafeHref } from '../../core/utils/security';
 import { PlatformLogo } from '../ui/PlatformLogos';
 import { SectionCard } from '../ui/Primitives';
-import type { PracticeHistoryItem } from '../../core/types';
+import type { PracticeHistoryItem, StreakEngineResult } from '../../core/types';
 
 type PlatformFilter = 'all' | 'leetcode' | 'geeksforgeeks' | 'codeforces';
 type DifficultyFilter = 'all' | 'Basic' | 'Easy' | 'Medium' | 'Hard';
@@ -39,11 +41,102 @@ function formatIstDateTime(iso: string): { date: string; time: string } {
   return { date, time };
 }
 
-export function PracticeHistoryPage({ items }: { items: PracticeHistoryItem[] }) {
+export function PracticeHistoryPage({
+  items,
+  streak,
+}: {
+  items: PracticeHistoryItem[];
+  streak: StreakEngineResult;
+}) {
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const [hovered, setHovered] = useState<{
+    date: string;
+    total: number;
+    x: number;
+    y: number;
+  } | null>(null);
   const [filterOpen, setFilterOpen] = useState(false);
   const [platformFilter, setPlatformFilter] = useState<PlatformFilter>('all');
   const [difficultyFilter, setDifficultyFilter] = useState<DifficultyFilter>('all');
   const [sortDir, setSortDir] = useState<'desc' | 'asc'>('desc');
+
+  const monthBlocks = useMemo(() => {
+    const endKey = streak.referenceDate;
+    const startKey = shiftDateKey(endKey, -364);
+    const blocks: Array<{
+      key: string;
+      label: string;
+      weeks: Array<Array<{ date: string; total: number; level: ReturnType<typeof getHeatmapIntensityLevel> } | null>>;
+    }> = [];
+    let cursor = startKey;
+    let currentMonthKey = '';
+    let currentLabel = '';
+    let currentWeeks: Array<Array<{ date: string; total: number; level: ReturnType<typeof getHeatmapIntensityLevel> } | null>> = [];
+    let currentCol: Array<{ date: string; total: number; level: ReturnType<typeof getHeatmapIntensityLevel> } | null> =
+      Array(7).fill(null);
+
+    while (cursor <= endKey) {
+      const mKey = cursor.slice(0, 7);
+      const dt = new Date(`${cursor}T00:00:00Z`);
+      const dow = dt.getUTCDay();
+
+      if (mKey !== currentMonthKey) {
+        if (currentMonthKey) {
+          if (currentCol.some(Boolean)) currentWeeks.push(currentCol);
+          blocks.push({ key: currentMonthKey, label: currentLabel, weeks: currentWeeks });
+        }
+        currentMonthKey = mKey;
+        currentLabel = new Intl.DateTimeFormat('en-US', {
+          timeZone: 'UTC',
+          month: 'short',
+        }).format(dt);
+        currentWeeks = [];
+        currentCol = Array(7).fill(null);
+      }
+
+      const total = streak.dailyActivity[cursor]?.totalQualifyingSolves ?? 0;
+      currentCol[dow] = {
+        date: cursor,
+        total,
+        level: getHeatmapIntensityLevel(total),
+      };
+
+      if (dow === 6) {
+        currentWeeks.push(currentCol);
+        currentCol = Array(7).fill(null);
+      }
+      cursor = shiftDateKey(cursor, 1);
+    }
+
+    if (currentCol.some(Boolean)) currentWeeks.push(currentCol);
+    if (currentMonthKey) blocks.push({ key: currentMonthKey, label: currentLabel, weeks: currentWeeks });
+    return blocks;
+  }, [streak]);
+
+  const annualTotal = useMemo(
+    () =>
+      Object.values(streak.dailyActivity).reduce(
+        (sum, rec) => sum + (rec?.totalQualifyingSolves ?? 0),
+        0
+      ),
+    [streak.dailyActivity]
+  );
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (el) el.scrollLeft = el.scrollWidth;
+  }, [monthBlocks.length]);
+
+  useEffect(() => {
+    if (!hovered) return;
+    const dismiss = () => setHovered(null);
+    window.addEventListener('scroll', dismiss, { capture: true, passive: true });
+    window.addEventListener('touchmove', dismiss, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', dismiss, { capture: true });
+      window.removeEventListener('touchmove', dismiss);
+    };
+  }, [hovered]);
 
   const filtered = useMemo(() => {
     return items
@@ -59,7 +152,105 @@ export function PracticeHistoryPage({ items }: { items: PracticeHistoryItem[] })
     (platformFilter !== 'all' ? 1 : 0) + (difficultyFilter !== 'all' ? 1 : 0);
 
   return (
-    <section className="space-y-4">
+    <section className="space-y-5">
+      {/* Full-year contribution box graph matching the reference layout */}
+      <SectionCard className="!p-4 md:!p-5">
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+          <p className="text-sm text-zinc-400">
+            <span className="font-mono-num text-lg font-bold text-white">{annualTotal}</span>{' '}
+            submissions in the past year
+          </p>
+          <div className="flex flex-wrap items-center gap-4 text-[11px] text-zinc-400">
+            <span>
+              Total active days:{' '}
+              <strong className="font-mono-num font-semibold text-zinc-100">
+                {streak.totalActiveDays}
+              </strong>
+            </span>
+            <span>
+              All-time max streak:{' '}
+              <strong className="font-mono-num font-semibold text-zinc-100">
+                {streak.longestStreakDays}
+              </strong>
+            </span>
+          </div>
+        </div>
+
+        <div ref={scrollRef} className="overflow-x-auto pb-1.5">
+          <div className="flex w-max items-start gap-5 md:gap-6">
+            {monthBlocks.map((block) => (
+              <div key={block.key} className="flex flex-col items-center gap-2">
+                <div className="flex gap-[3px]">
+                  {block.weeks.map((week, wIdx) => (
+                    <div key={wIdx} className="flex flex-col gap-[3px]">
+                      {week.map((cell, dIdx) =>
+                        cell ? (
+                          <button
+                            key={cell.date}
+                            type="button"
+                            onMouseEnter={(e) => {
+                              const rect = e.currentTarget.getBoundingClientRect();
+                              setHovered({
+                                date: cell.date,
+                                total: cell.total,
+                                x: rect.left + rect.width / 2,
+                                y: rect.top,
+                              });
+                            }}
+                            onMouseLeave={() => setHovered(null)}
+                            onFocus={(e) => {
+                              const rect = e.currentTarget.getBoundingClientRect();
+                              setHovered({
+                                date: cell.date,
+                                total: cell.total,
+                                x: rect.left + rect.width / 2,
+                                y: rect.top,
+                              });
+                            }}
+                            onBlur={() => setHovered(null)}
+                            aria-label={`${formatReadableDate(cell.date)}: ${cell.total} submissions`}
+                            className="h-[11px] w-[11px] rounded-[2px] transition-transform hover:scale-125 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white"
+                            style={{ backgroundColor: HEATMAP_LEVEL_COLORS[cell.level] }}
+                          />
+                        ) : (
+                          <span key={dIdx} className="h-[11px] w-[11px]" />
+                        )
+                      )}
+                    </div>
+                  ))}
+                </div>
+                <span className="text-[11px] text-zinc-500">{block.label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {hovered && (() => {
+          const halfW = 104;
+          const clampedX = Math.min(
+            Math.max(halfW + 12, hovered.x),
+            (typeof window !== 'undefined' ? window.innerWidth : 1280) - halfW - 12
+          );
+          const showBelow = hovered.y < 68;
+          return (
+            <div
+              role="tooltip"
+              style={{
+                left: clampedX,
+                top: showBelow ? hovered.y + 20 : hovered.y - 10,
+                transform: showBelow ? 'translate(-50%, 0%)' : 'translate(-50%, -100%)',
+              }}
+              className="pointer-events-none fixed z-50 whitespace-nowrap rounded-md border border-white/10 bg-[#181818] px-2.5 py-1.5 text-[10px]"
+            >
+              <p className="font-mono-num font-semibold text-zinc-100">
+                {hovered.total} {hovered.total === 1 ? 'submission' : 'submissions'} •{' '}
+                {formatReadableDate(hovered.date)}
+              </p>
+            </div>
+          );
+        })()}
+      </SectionCard>
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="text-lg font-semibold tracking-tight text-white">

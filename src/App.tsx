@@ -993,7 +993,10 @@ export default function App() {
             )}
 
             {activeView === 'topics' && (
-              <PracticeHistoryPage items={snapshot?.practiceHistory || []} />
+              <PracticeHistoryPage
+                items={snapshot?.practiceHistory || []}
+                streak={streak}
+              />
             )}
 
             {activeView === 'help' && <HelpSection />}
