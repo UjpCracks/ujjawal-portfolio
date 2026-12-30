@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { BarChart3, ChevronDown, ChevronRight, Info, Star } from 'lucide-react';
 import { CardHeader, SectionCard } from '../ui/Primitives';
 import { BadgeGlyph } from '../ui/PlatformLogos';
@@ -78,6 +78,7 @@ export function QuestionDistributionCard({
   codeforces,
   mobileOpen: controlledMobileOpen,
   onToggleMobileOpen,
+  onContentHeightChange,
 }: {
   leetcode: LeetCodeStats;
   gfg: GfgStats;
@@ -86,11 +87,27 @@ export function QuestionDistributionCard({
   codeforces?: CodeforcesStats;
   mobileOpen?: boolean;
   onToggleMobileOpen?: () => void;
+  onContentHeightChange?: (height: number) => void;
 }) {
+  const contentRef = useRef<HTMLDivElement | null>(null);
   const [localMobileOpen, setLocalMobileOpen] = useState(false);
   const mobileOpen = controlledMobileOpen ?? localMobileOpen;
   const toggleMobileOpen = onToggleMobileOpen ?? (() => setLocalMobileOpen((prev) => !prev));
   const [cpExpanded, setCpExpanded] = useState(false);
+
+  useEffect(() => {
+    if (!onContentHeightChange) return;
+    const el = contentRef.current;
+    if (!el) return;
+    const report = () => {
+      onContentHeightChange(el.getBoundingClientRect().height);
+    };
+    report();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(report);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [onContentHeightChange, cpExpanded]);
   const fundTotal = gfg.basic + hackerrank.solved;
   const gfgBasicPct = (gfg.basic / Math.max(1, fundTotal)) * 100;
 
@@ -122,7 +139,7 @@ export function QuestionDistributionCard({
 
   return (
     <SectionCard className="flex h-full min-h-[184px] min-w-0 flex-col justify-between overflow-hidden !p-2.5 md:min-h-0 md:!p-4">
-      <div>
+      <div ref={contentRef}>
         <div className="mb-2 text-center md:mb-2.5">
           <h3 className="truncate text-[10px] font-semibold text-zinc-100 md:text-xs">
             Question Distribution
@@ -312,23 +329,37 @@ export function DsaTopicAnalysisCard({
   mobileOpen: controlledMobileOpen,
   onToggleMobileOpen,
   onViewAllTopics,
+  maxDesktopHeight,
 }: {
   topics: DsaTopicStat[];
   mobileOpen?: boolean;
   onToggleMobileOpen?: () => void;
   onViewAllTopics?: () => void;
+  maxDesktopHeight?: number | null;
 }) {
   const [expanded, setExpanded] = useState(false);
   const [localMobileOpen, setLocalMobileOpen] = useState(false);
   const mobileOpen = controlledMobileOpen ?? localMobileOpen;
   const toggleMobileOpen = onToggleMobileOpen ?? (() => setLocalMobileOpen((prev) => !prev));
-  const maxCount = Math.max(1, ...topics.map((t) => t.count));
+  const sortedTopics = useMemo(
+    () => [...topics].sort((a, b) => b.count - a.count),
+    [topics]
+  );
+  const maxCount = Math.max(1, ...sortedTopics.map((t) => t.count));
   const initialCount = 10;
   const mobileCollapsedCount = 5;
   const mobileExpandedCount = 11;
-  const hasMore = topics.length > initialCount;
-  const hasMoreMobile = topics.length > mobileExpandedCount;
-  const visibleTopics = expanded || !hasMore ? topics : topics.slice(0, initialCount);
+  // Dynamically fit top most-solved topics up to the right card's content height on desktop
+  // (each desktop bar row is 20px + 10px gap = 30px; header + bottom toggle overhead ≈ 70px)
+  const desktopExpandedMax = maxDesktopHeight
+    ? Math.max(initialCount, Math.floor((maxDesktopHeight - 70) / 30))
+    : sortedTopics.length;
+  const hasMore = sortedTopics.length > initialCount;
+  const hasMoreMobile = sortedTopics.length > mobileExpandedCount;
+  const hasMoreDesktop = sortedTopics.length > desktopExpandedMax;
+  const visibleDesktopCount = expanded
+    ? Math.min(sortedTopics.length, desktopExpandedMax)
+    : Math.min(sortedTopics.length, initialCount);
 
   return (
     <SectionCard className="relative flex h-full min-h-[184px] min-w-0 flex-col justify-between overflow-hidden !p-2.5 md:min-h-0 md:!p-4">
@@ -347,11 +378,11 @@ export function DsaTopicAnalysisCard({
         </div>
 
         <div className="space-y-1.5 md:space-y-2.5">
-          {topics.map((t, idx) => {
+          {sortedTopics.map((t, idx) => {
             const showMobile = mobileOpen
               ? idx < mobileExpandedCount
               : idx < mobileCollapsedCount;
-            const showDesktop = idx < visibleTopics.length;
+            const showDesktop = idx < visibleDesktopCount;
             if (!showMobile && !showDesktop) return null;
             return (
               <div
@@ -408,10 +439,28 @@ export function DsaTopicAnalysisCard({
         </div>
       )}
 
-      {/* Desktop-only toggle (unchanged) */}
+      {/* Desktop-only toggle: More button (left of arrow when elongated & overflowing) + expand/shrink arrow */}
       {hasMore && (
-        <div className="mt-3 hidden justify-end md:flex">
-          <SimpleTooltip content={expanded ? 'Show less' : `Show all ${topics.length} topics`}>
+        <div className="mt-3 hidden items-center justify-end gap-2 md:flex">
+          {expanded && hasMoreDesktop && onViewAllTopics && (
+            <button
+              type="button"
+              onClick={onViewAllTopics}
+              className="inline-flex h-7 items-center gap-0.5 rounded-lg border border-white/10 bg-[#181818] px-2.5 text-[11px] font-medium text-zinc-300 transition-colors hover:border-white/20 hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/30"
+            >
+              More
+              <ChevronRight className="h-3.5 w-3.5" />
+            </button>
+          )}
+          <SimpleTooltip
+            content={
+              expanded
+                ? 'Show less'
+                : hasMoreDesktop
+                  ? `Show top ${desktopExpandedMax} topics`
+                  : `Show all ${sortedTopics.length} topics`
+            }
+          >
             <button
               type="button"
               onClick={() => setExpanded((prev) => !prev)}

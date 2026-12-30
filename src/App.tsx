@@ -66,6 +66,7 @@ export default function App() {
   const [streakHistoryOpen, setStreakHistoryOpen] = useState(false);
   const [mobileStreakOpen, setMobileStreakOpen] = useState(false);
   const [mobileAnalyticsOpen, setMobileAnalyticsOpen] = useState(false);
+  const [rightCardHeight, setRightCardHeight] = useState<number | null>(null);
   const [snapshot, setSnapshot] = useState<LiveSnapshot | null>(() => readCachedSnapshot());
   const [isSyncing, setIsSyncing] = useState(false);
   const [syncError, setSyncError] = useState<string | null>(null);
@@ -750,6 +751,7 @@ export default function App() {
                             mobileOpen={mobileAnalyticsOpen}
                             onToggleMobileOpen={() => setMobileAnalyticsOpen((prev) => !prev)}
                             onViewAllTopics={() => handleSelectSection('topics')}
+                            maxDesktopHeight={rightCardHeight}
                           />
                         </ErrorBoundary>
                       </div>
@@ -764,6 +766,7 @@ export default function App() {
                             codeforces={codeforcesStats}
                             mobileOpen={mobileAnalyticsOpen}
                             onToggleMobileOpen={() => setMobileAnalyticsOpen((prev) => !prev)}
+                            onContentHeightChange={setRightCardHeight}
                           />
                         </ErrorBoundary>
                       </div>
