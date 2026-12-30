@@ -300,9 +300,12 @@ async function fetchLeetCode() {
     ? json.data.recentAcSubmissionList
     : [];
   const seenSlugs = new Set();
+  const lcSubCounts = {};
   const uniqueRecent = [];
   for (const item of recentRaw) {
-    if (!item?.titleSlug || seenSlugs.has(item.titleSlug)) continue;
+    if (!item?.titleSlug) continue;
+    lcSubCounts[item.titleSlug] = (lcSubCounts[item.titleSlug] || 0) + 1;
+    if (seenSlugs.has(item.titleSlug)) continue;
     seenSlugs.add(item.titleSlug);
     uniqueRecent.push(item);
   }
@@ -349,6 +352,7 @@ async function fetchLeetCode() {
         difficulty: diff,
         submittedAt: new Date(ts * 1000).toISOString(),
         status: 'Accepted',
+        submissions: lcSubCounts[item.titleSlug] || 1,
       };
     })
     .filter(Boolean);
@@ -439,6 +443,7 @@ async function fetchGeeksforGeeks() {
             difficulty,
             submittedAt: Number.isNaN(dt.getTime()) ? `${dateOnly}T00:00:00.000Z` : dt.toISOString(),
             status: 'Accepted',
+            submissions: 1,
           });
         }
       }
@@ -626,10 +631,18 @@ async function fetchCodeforces(catalogTotals) {
   let cfHard = 0;
   const solvedSet = new Set();
   const contestSolvedSet = new Set();
+  const cfSubCounts = {};
   const cfTopicMap = {};
   const activities = [];
   const practiceHistory = [];
-  for (const sub of Array.isArray(statusJson?.result) ? statusJson.result : []) {
+  const cfSubs = Array.isArray(statusJson?.result) ? statusJson.result : [];
+  for (const sub of cfSubs) {
+    if (sub?.problem?.name) {
+      const k = `${sub.problem.contestId ?? ''}-${sub.problem.index ?? ''}-${sub.problem.name}`;
+      cfSubCounts[k] = (cfSubCounts[k] || 0) + 1;
+    }
+  }
+  for (const sub of cfSubs) {
     if (sub?.verdict === 'OK' && sub?.problem?.name) {
       const key = `${sub.problem.contestId ?? ''}-${sub.problem.index ?? ''}-${sub.problem.name}`;
       if (!solvedSet.has(key)) {
@@ -668,6 +681,7 @@ async function fetchCodeforces(catalogTotals) {
             difficulty: bucket === 'hard' ? 'Hard' : bucket === 'medium' ? 'Medium' : 'Easy',
             submittedAt: iso,
             status: 'Accepted',
+            submissions: cfSubCounts[key] || 1,
           });
         }
       }

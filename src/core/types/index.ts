@@ -179,6 +179,8 @@ export interface PracticeHistoryItem {
   /** ISO-8601 timestamp including date and time */
   submittedAt: string;
   status: string;
+  /** Number of submissions recorded for this problem */
+  submissions?: number;
 }
 
 export interface PlatformBadge {

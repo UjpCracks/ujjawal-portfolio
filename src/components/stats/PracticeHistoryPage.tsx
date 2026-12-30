@@ -330,14 +330,14 @@ export function PracticeHistoryPage({
         </SectionCard>
       ) : (
         <>
-          {/* Desktop Table View: Problem | Platform | Date & Time | Result */}
+          {/* Desktop Table View: Problem | Platform | Date & Time | Submissions | Result */}
           <div className="hidden overflow-hidden rounded-2xl border border-white/10 bg-[#161616] md:block">
             <table className="w-full border-collapse text-left">
               <thead>
                 <tr className="border-b border-white/8 text-[11px] font-medium text-zinc-400">
                   <th className="px-4 py-3">Problem</th>
-                  <th className="w-[170px] px-4 py-3">Platform</th>
-                  <th className="w-[165px] px-4 py-3">
+                  <th className="w-[160px] px-4 py-3">Platform</th>
+                  <th className="w-[155px] px-4 py-3">
                     <button
                       type="button"
                       onClick={() => setSortDir((prev) => (prev === 'desc' ? 'asc' : 'desc'))}
@@ -347,7 +347,8 @@ export function PracticeHistoryPage({
                       <ArrowUpDown className="h-3 w-3" />
                     </button>
                   </th>
-                  <th className="w-[130px] px-4 py-3 text-right">Result</th>
+                  <th className="w-[110px] px-4 py-3 text-center">Submissions</th>
+                  <th className="w-[120px] px-4 py-3 text-right">Result</th>
                 </tr>
               </thead>
               <tbody>
@@ -405,6 +406,9 @@ export function PracticeHistoryPage({
                         <p className="mt-0.5 font-mono-num text-[10px] text-zinc-500">
                           {time} IST
                         </p>
+                      </td>
+                      <td className="px-4 py-3 text-center align-middle font-mono-num text-xs text-zinc-300">
+                        {item.submissions ?? 1}
                       </td>
                       <td
                         className={`px-4 py-3 text-right align-middle text-xs font-medium ${
@@ -467,7 +471,7 @@ export function PracticeHistoryPage({
                       {PLATFORM_LABELS[item.platform]}
                     </span>
                     <span className="font-mono-num text-zinc-400">
-                      {date} • {time} IST
+                      {date} • {time} IST • {item.submissions ?? 1} sub
                     </span>
                   </div>
                 </article>
