@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ExternalLink, FolderGit2, Github, Star } from 'lucide-react';
+import { ExternalLink, Eye, EyeOff, FolderGit2, Github, Star } from 'lucide-react';
 import { getSafeHref } from '../../core/utils/security';
 import { DemoDataPill } from '../ui/Primitives';
 import type { ProjectItem } from '../../core/types';
@@ -33,11 +33,15 @@ export function ProjectsSection({
   projects,
   featuredProjectId,
   onFeatureProject,
+  hiddenProjectIds = new Set(),
+  onToggleHideProject,
   isOwner = false,
 }: {
   projects: ProjectItem[];
   featuredProjectId: string | null;
   onFeatureProject: (id: string) => void;
+  hiddenProjectIds?: Set<string>;
+  onToggleHideProject?: (id: string) => void;
   isOwner?: boolean;
 }) {
   return (
@@ -56,8 +60,15 @@ export function ProjectsSection({
       </div>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        {projects.map((project) => (
-          <article key={project.id} className="dashboard-card flex flex-col justify-between overflow-hidden">
+        {projects.map((project) => {
+          const isHidden = hiddenProjectIds.has(project.id);
+          return (
+          <article
+            key={project.id}
+            className={`dashboard-card flex flex-col justify-between overflow-hidden transition-opacity ${
+              isOwner && isHidden ? 'opacity-50' : ''
+            }`}
+          >
             <div>
               {/* Repo dashboards_clips preview image, or monochromatic fallback label */}
               <ProjectCardPreview project={project} />
@@ -109,44 +120,67 @@ export function ProjectsSection({
                   </a>
                 )}
               </div>
-              <button
-                type="button"
-                disabled={!isOwner}
-                onClick={() => {
-                  if (isOwner) onFeatureProject(project.id);
-                }}
-                aria-label={
-                  featuredProjectId === project.id
-                    ? `Featured project: ${project.name}`
-                    : isOwner
-                      ? `Feature ${project.name} on dashboard`
-                      : `${project.name}`
-                }
-                aria-pressed={featuredProjectId === project.id}
-                title={
-                  isOwner
-                    ? featuredProjectId === project.id
-                      ? 'Featured on dashboard'
-                      : 'Show in Featured Project'
-                    : undefined
-                }
-                className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-colors ${
-                  isOwner ? 'cursor-pointer hover:bg-white/5' : 'cursor-default'
-                }`}
-              >
-                <Star
-                  className={`h-3.5 w-3.5 transition-all duration-200 ${
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={!isOwner}
+                  onClick={() => {
+                    if (isOwner) onFeatureProject(project.id);
+                  }}
+                  aria-label={
                     featuredProjectId === project.id
-                      ? 'fill-white text-white'
+                      ? `Featured project: ${project.name}`
                       : isOwner
-                        ? 'text-white/25 hover:text-white/70'
-                        : 'text-white/20'
+                        ? `Feature ${project.name} on dashboard`
+                        : `${project.name}`
+                  }
+                  aria-pressed={featuredProjectId === project.id}
+                  title={
+                    isOwner
+                      ? featuredProjectId === project.id
+                        ? 'Featured on dashboard'
+                        : 'Show in Featured Project'
+                      : undefined
+                  }
+                  className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-colors ${
+                    isOwner ? 'cursor-pointer hover:bg-white/5' : 'cursor-default'
                   }`}
-                />
-              </button>
+                >
+                  <Star
+                    className={`h-3.5 w-3.5 transition-all duration-200 ${
+                      featuredProjectId === project.id
+                        ? 'fill-white text-white'
+                        : isOwner
+                          ? 'text-white/25 hover:text-white/70'
+                          : 'text-white/20'
+                    }`}
+                  />
+                </button>
+                {isOwner && onToggleHideProject && (
+                  <button
+                    type="button"
+                    onClick={() => onToggleHideProject(project.id)}
+                    aria-label={
+                      isHidden
+                        ? `Show ${project.name} to visitors`
+                        : `Hide ${project.name} from visitors`
+                    }
+                    aria-pressed={isHidden}
+                    title={isHidden ? 'Hidden from visitors (click to show)' : 'Hide from visitors'}
+                    className="inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-white/5"
+                  >
+                    {isHidden ? (
+                      <EyeOff className="h-3.5 w-3.5 text-zinc-400 hover:text-white" />
+                    ) : (
+                      <Eye className="h-3.5 w-3.5 text-white/35 hover:text-white" />
+                    )}
+                  </button>
+                )}
+              </div>
             </div>
           </article>
-        ))}
+          );
+        })}
       </div>
     </section>
   );

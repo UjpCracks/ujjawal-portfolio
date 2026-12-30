@@ -43,6 +43,16 @@ function sanitizeFeaturedPayload(body) {
     out.featuredProjectId = sanitizeId(body.featuredProjectId);
   }
 
+  if ('hiddenProjectIds' in body) {
+    if (!Array.isArray(body.hiddenProjectIds) || body.hiddenProjectIds.length > MAX_SELECTED_CERTS) {
+      return null;
+    }
+    const cleaned = Array.from(
+      new Set(body.hiddenProjectIds.map(sanitizeId).filter((id) => typeof id === 'string'))
+    );
+    out.hiddenProjectIds = cleaned;
+  }
+
   return out;
 }
 

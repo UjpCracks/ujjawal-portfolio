@@ -97,6 +97,7 @@ export default function App() {
       return null;
     }
   });
+  const [hiddenProjectIdsState, setHiddenProjectIdsState] = useState<string[]>([]);
 
   // Always land at the Hero section (top of page) on fresh open or reload
   useEffect(() => {
@@ -400,6 +401,7 @@ export default function App() {
             selectedCertIds?: string[];
             featuredCertId?: string | null;
             featuredProjectId?: string | null;
+            hiddenProjectIds?: string[];
           } | null
         ) => {
           if (!active || !data) return;
@@ -411,6 +413,9 @@ export default function App() {
           }
           if (typeof data.featuredProjectId === 'string' || data.featuredProjectId === null) {
             setFeaturedProjectId(data.featuredProjectId);
+          }
+          if (Array.isArray(data.hiddenProjectIds)) {
+            setHiddenProjectIdsState(data.hiddenProjectIds);
           }
         }
       )
@@ -426,6 +431,7 @@ export default function App() {
     selectedCertIds?: string[];
     featuredCertId?: string | null;
     featuredProjectId?: string | null;
+    hiddenProjectIds?: string[];
   }) => {
     try {
       const res = await fetch('/api/featured', {
@@ -468,6 +474,21 @@ export default function App() {
     if (!isOwner) return;
     setFeaturedProjectId(id);
     void persistFeaturedPatch({ featuredProjectId: id });
+  };
+
+  const hiddenProjectIds = useMemo(() => new Set(hiddenProjectIdsState), [hiddenProjectIdsState]);
+  const visibleProjects = useMemo(
+    () => projects.filter((p) => !hiddenProjectIds.has(p.id)),
+    [projects, hiddenProjectIds]
+  );
+
+  const handleToggleHideProject = (id: string) => {
+    if (!isOwner) return;
+    const next = hiddenProjectIdsState.includes(id)
+      ? hiddenProjectIdsState.filter((x) => x !== id)
+      : [...hiddenProjectIdsState, id];
+    setHiddenProjectIdsState(next);
+    void persistFeaturedPatch({ hiddenProjectIds: next });
   };
 
   // Single reliable scroll listener controlling both top navbar and sidebar visibility
@@ -827,7 +848,7 @@ export default function App() {
                     <ErrorBoundary sectionName="Featured row">
                       <FeaturedRow
                         certificates={credlyCredentials}
-                        projects={projects}
+                        projects={visibleProjects}
                         featuredCertId={featuredCertId}
                         featuredProjectId={featuredProjectId}
                         onViewAllCertificates={() => handleSelectSection('certifications')}
@@ -962,9 +983,11 @@ export default function App() {
 
             {activeView === 'projects' && (
               <ProjectsSection
-                projects={projects}
+                projects={isOwner ? projects : visibleProjects}
                 featuredProjectId={featuredProjectId}
                 onFeatureProject={handleFeatureProject}
+                hiddenProjectIds={hiddenProjectIds}
+                onToggleHideProject={handleToggleHideProject}
                 isOwner={isOwner}
               />
             )}
