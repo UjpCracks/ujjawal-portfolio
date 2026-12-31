@@ -1504,7 +1504,8 @@
       "submissions": 1,
       "topics": [
         "Arrays"
-      ]
+      ],
+      "venue": "college"
     },
     {
       "id": "gfg-ph-Easy-701210",
@@ -1530,7 +1531,8 @@
       "submissions": 1,
       "topics": [
         "Arrays"
-      ]
+      ],
+      "venue": "college"
     },
     {
       "id": "lc-ph-shuffle-the-array",
@@ -1543,7 +1545,8 @@
       "submissions": 1,
       "topics": [
         "Array"
-      ]
+      ],
+      "venue": "college"
     },
     {
       "id": "cc-ph-SHOOTSTREAK",
@@ -1574,7 +1577,8 @@
       "submissions": 1,
       "topics": [
         "Array"
-      ]
+      ],
+      "venue": "college"
     },
     {
       "id": "lc-ph-maximum-product-of-three-numbers",
@@ -1589,7 +1593,8 @@
         "Array",
         "Math",
         "Sorting"
-      ]
+      ],
+      "venue": "college"
     },
     {
       "id": "gfg-ph-Basic-700712",
@@ -1602,7 +1607,8 @@
       "submissions": 1,
       "topics": [
         "Arrays"
-      ]
+      ],
+      "venue": "college"
     },
     {
       "id": "lc-ph-concatenation-of-array",
@@ -1616,7 +1622,8 @@
       "topics": [
         "Array",
         "Simulation"
-      ]
+      ],
+      "venue": "college"
     },
     {
       "id": "lc-ph-number-of-steps-to-reduce-a-number-in-binary-representation-to-one",
@@ -1859,7 +1866,8 @@
       "submissions": 1,
       "topics": [
         "Arrays"
-      ]
+      ],
+      "venue": "college"
     },
     {
       "id": "lc-ph-count-of-smaller-numbers-after-self",
@@ -1881,7 +1889,8 @@
       "submittedAt": "2026-12-21T06:30:00.000Z",
       "status": "Accepted",
       "submissions": 2,
-      "timeUnknown": true
+      "timeUnknown": true,
+      "venue": "college"
     },
     {
       "id": "lc-ph-fizz-buzz",
@@ -1892,7 +1901,8 @@
       "submittedAt": "2026-12-21T06:30:00.000Z",
       "status": "Accepted",
       "submissions": 1,
-      "timeUnknown": true
+      "timeUnknown": true,
+      "venue": "college"
     },
     {
       "id": "gfg-ph-Basic-705382",
@@ -1905,7 +1915,8 @@
       "submissions": 1,
       "topics": [
         "Arrays"
-      ]
+      ],
+      "venue": "college"
     },
     {
       "id": "gfg-ph-Basic-703913",
@@ -1940,7 +1951,8 @@
       "submittedAt": "2026-12-20T06:30:00.000Z",
       "status": "Accepted",
       "submissions": 2,
-      "timeUnknown": true
+      "timeUnknown": true,
+      "venue": "college"
     },
     {
       "id": "lc-ph-third-maximum-number",
@@ -1962,7 +1974,8 @@
       "submittedAt": "2026-12-20T06:30:00.000Z",
       "status": "Accepted",
       "submissions": 2,
-      "timeUnknown": true
+      "timeUnknown": true,
+      "venue": "college"
     },
     {
       "id": "lc-ph-running-sum-of-1d-array",
@@ -2061,7 +2074,8 @@
       "topics": [
         "Arrays",
         "Searching"
-      ]
+      ],
+      "venue": "college"
     },
     {
       "id": "gfg-ph-Basic-703297",
@@ -2074,7 +2088,8 @@
       "submissions": 1,
       "topics": [
         "Arrays"
-      ]
+      ],
+      "venue": "college"
     },
     {
       "id": "gfg-ph-Basic-701217",
@@ -2088,7 +2103,8 @@
       "topics": [
         "Arrays",
         "Searching"
-      ]
+      ],
+      "venue": "college"
     },
     {
       "id": "lc-ph-missing-number",
@@ -2099,7 +2115,8 @@
       "submittedAt": "2026-12-16T06:30:00.000Z",
       "status": "Accepted",
       "submissions": 2,
-      "timeUnknown": true
+      "timeUnknown": true,
+      "venue": "college"
     },
     {
       "id": "lc-ph-number-of-steps-to-reduce-a-number-to-zero",
@@ -2110,7 +2127,8 @@
       "submittedAt": "2026-12-16T06:30:00.000Z",
       "status": "Accepted",
       "submissions": 1,
-      "timeUnknown": true
+      "timeUnknown": true,
+      "venue": "college"
     },
     {
       "id": "gfg-ph-Easy-703783",
@@ -2212,7 +2230,8 @@
       "submissions": 1,
       "topics": [
         "palindrome"
-      ]
+      ],
+      "venue": "college"
     },
     {
       "id": "gfg-ph-Easy-703932",
@@ -2225,7 +2244,8 @@
       "submissions": 1,
       "topics": [
         "Mathematics"
-      ]
+      ],
+      "venue": "college"
     },
     {
       "id": "gfg-ph-Easy-703905",
@@ -2238,7 +2258,8 @@
       "submissions": 1,
       "topics": [
         "Number Theory"
-      ]
+      ],
+      "venue": "college"
     },
     {
       "id": "lc-ph-check-divisibility-by-digit-sum-and-product",
@@ -2249,7 +2270,8 @@
       "submittedAt": "2026-12-14T06:30:00.000Z",
       "status": "Accepted",
       "submissions": 2,
-      "timeUnknown": true
+      "timeUnknown": true,
+      "venue": "college"
     },
     {
       "id": "lc-ph-sum-multiples",
@@ -2260,7 +2282,8 @@
       "submittedAt": "2026-12-14T06:30:00.000Z",
       "status": "Accepted",
       "submissions": 1,
-      "timeUnknown": true
+      "timeUnknown": true,
+      "venue": "college"
     },
     {
       "id": "lc-ph-count-the-digits-that-divide-a-number",
@@ -2271,7 +2294,8 @@
       "submittedAt": "2026-12-14T06:30:00.000Z",
       "status": "Accepted",
       "submissions": 1,
-      "timeUnknown": true
+      "timeUnknown": true,
+      "venue": "college"
     },
     {
       "id": "lc-ph-palindrome-number",
