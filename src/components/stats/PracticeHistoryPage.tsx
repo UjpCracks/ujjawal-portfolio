@@ -669,18 +669,39 @@ export function PracticeHistoryPage({
     [filtered, venueOverrides]
   );
 
-  const handleCopyForSheets = async () => {
+  const copyTextReliable = async (text: string): Promise<boolean> => {
     try {
-      await navigator.clipboard.writeText(buildSpreadsheetTsv(sheetRows));
-      setCopiedSheet(true);
-      setTimeout(() => setCopiedSheet(false), 1800);
+      await navigator.clipboard.writeText(text);
+      return true;
     } catch {
-      // Clipboard API may be blocked in restricted contexts
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch {
+        return false;
+      }
     }
   };
 
-  const handleOpenInGoogleSheets = () => {
-    void handleCopyForSheets();
+  const handleCopyForSheets = async () => {
+    const ok = await copyTextReliable(buildSpreadsheetTsv(sheetRows));
+    if (ok) {
+      setCopiedSheet(true);
+      setTimeout(() => setCopiedSheet(false), 2600);
+    }
+  };
+
+  const handleOpenInGoogleSheets = async () => {
+    // Copy BEFORE opening the new tab so browser focus stays on this page during clipboard write
+    await handleCopyForSheets();
     window.open('https://sheets.new', '_blank', 'noopener,noreferrer');
   };
 
@@ -1755,14 +1776,30 @@ export function PracticeHistoryPage({
                     </>
                   )}
                 </button>
-                <button
-                  type="button"
-                  onClick={handleOpenInGoogleSheets}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#22c55e]/40 bg-[#22c55e]/10 px-3 py-1.5 text-xs font-medium text-[#22c55e] transition-colors hover:bg-[#22c55e]/20"
-                >
-                  <ExternalLink className="h-3.5 w-3.5" />
-                  Open in Sheets
-                </button>
+                <SimpleTooltip content="Copy rows & open Google Sheets (press Ctrl+V)">
+                  <button
+                    type="button"
+                    onClick={() => void handleOpenInGoogleSheets()}
+                    aria-label="Open in Google Sheets"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/12 bg-white/[0.06] transition-colors hover:border-[#0F9D58]/50 hover:bg-[#0F9D58]/15"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      className="h-4.5 w-4.5"
+                      aria-hidden="true"
+                    >
+                      <path
+                        fill="#0F9D58"
+                        d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Z"
+                      />
+                      <path fill="#87CEAC" d="M14 2v6h6l-6-6Z" />
+                      <path
+                        fill="#FFFFFF"
+                        d="M7.5 11.5h9v7h-9v-7Zm1 1v2h3v-2h-3Zm4 0v2h3v-2h-3Zm-4 3v2h3v-2h-3Zm4 0v2h3v-2h-3Z"
+                      />
+                    </svg>
+                  </button>
+                </SimpleTooltip>
                 <button
                   type="button"
                   onClick={() => downloadSolvedProblemsXls(sheetRows)}
