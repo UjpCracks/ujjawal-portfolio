@@ -1447,7 +1447,7 @@ export function PracticeHistoryPage({
           </div>
 
           {/* Mobile List View — single container with inset horizontal dividers */}
-          <div className="rounded-2xl border border-white/[0.07] bg-[#141414] md:hidden">
+          <div className="rounded-2xl border border-white/[0.08] bg-[#1a1a1a] md:hidden">
             {filtered.map((item, idx) => {
               const { date, time } = formatIstDateTime(item.submittedAt);
               const shortDate = date.replace(/\s+\d{4}$/, '');
