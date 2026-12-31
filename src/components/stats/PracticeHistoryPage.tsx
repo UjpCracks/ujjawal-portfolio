@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUp, Calendar, Check, ChevronDown, ChevronRight, Copy, D
 import { getHeatmapIntensityLevel, HEATMAP_LEVEL_COLORS } from '../../core/config';
 import { dateKeyToDayNumber, formatReadableDate, shiftDateKey, toTimezoneDateKey } from '../../core/activity/normalize';
 import {
+  buildSpreadsheetHtml,
   buildSpreadsheetTsv,
   downloadSolvedProblemsXls,
   PLATFORM_SHEET_COLORS,
@@ -366,6 +367,7 @@ export function PracticeHistoryPage({
   } | null>(null);
   const [filterOpen, setFilterOpen] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [sheetsGuideOpen, setSheetsGuideOpen] = useState(false);
   const [copiedSheet, setCopiedSheet] = useState(false);
   const [platformFilters, setPlatformFilters] = useState<Array<Exclude<PlatformFilter, 'all'>>>([]);
   const [categoryFilters, setCategoryFilters] = useState<Array<Exclude<CategoryFilter, 'all'>>>([]);
@@ -669,14 +671,30 @@ export function PracticeHistoryPage({
     [filtered, venueOverrides]
   );
 
-  const copyTextReliable = async (text: string): Promise<boolean> => {
+  const copyRichTableForSheets = async (): Promise<boolean> => {
+    const html = buildSpreadsheetHtml(sheetRows);
+    const tsv = buildSpreadsheetTsv(sheetRows);
+    // Prefer ClipboardItem with text/html so Google Sheets pastes colors, header, alignment & links
+    if (typeof ClipboardItem !== 'undefined' && navigator.clipboard?.write) {
+      try {
+        await navigator.clipboard.write([
+          new ClipboardItem({
+            'text/html': new Blob([html], { type: 'text/html' }),
+            'text/plain': new Blob([tsv], { type: 'text/plain' }),
+          }),
+        ]);
+        return true;
+      } catch {
+        // Fall back to plain text below if rich write is blocked
+      }
+    }
     try {
-      await navigator.clipboard.writeText(text);
+      await navigator.clipboard.writeText(tsv);
       return true;
     } catch {
       try {
         const ta = document.createElement('textarea');
-        ta.value = text;
+        ta.value = tsv;
         ta.setAttribute('readonly', '');
         ta.style.position = 'fixed';
         ta.style.opacity = '0';
@@ -692,16 +710,18 @@ export function PracticeHistoryPage({
   };
 
   const handleCopyForSheets = async () => {
-    const ok = await copyTextReliable(buildSpreadsheetTsv(sheetRows));
+    const ok = await copyRichTableForSheets();
     if (ok) {
       setCopiedSheet(true);
       setTimeout(() => setCopiedSheet(false), 2600);
     }
   };
 
-  const handleOpenInGoogleSheets = async () => {
-    // Copy BEFORE opening the new tab so browser focus stays on this page during clipboard write
-    await handleCopyForSheets();
+  const handleConfirmOpenSheets = async () => {
+    await copyRichTableForSheets();
+    setCopiedSheet(true);
+    setTimeout(() => setCopiedSheet(false), 2600);
+    setSheetsGuideOpen(false);
     window.open('https://sheets.new', '_blank', 'noopener,noreferrer');
   };
 
@@ -1776,31 +1796,29 @@ export function PracticeHistoryPage({
                     </>
                   )}
                 </button>
-                <SimpleTooltip content="Copy rows & open Google Sheets (press Ctrl+V)">
-                  <button
-                    type="button"
-                    onClick={() => void handleOpenInGoogleSheets()}
-                    aria-label="Open in Google Sheets"
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:border-[#0F9D58]/50 hover:bg-[#0F9D58]/15 hover:text-white"
+                <button
+                  type="button"
+                  onClick={() => setSheetsGuideOpen(true)}
+                  aria-label="Open in Google Sheets"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:border-[#0F9D58]/50 hover:bg-[#0F9D58]/15 hover:text-white"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="h-4 w-4 shrink-0"
+                    aria-hidden="true"
                   >
-                    <svg
-                      viewBox="0 0 24 24"
-                      className="h-4 w-4 shrink-0"
-                      aria-hidden="true"
-                    >
-                      <path
-                        fill="#0F9D58"
-                        d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Z"
-                      />
-                      <path fill="#87CEAC" d="M14 2v6h6l-6-6Z" />
-                      <path
-                        fill="#FFFFFF"
-                        d="M7.5 11.5h9v7h-9v-7Zm1 1v2h3v-2h-3Zm4 0v2h3v-2h-3Zm-4 3v2h3v-2h-3Zm4 0v2h3v-2h-3Z"
-                      />
-                    </svg>
-                    <span>Sheets</span>
-                  </button>
-                </SimpleTooltip>
+                    <path
+                      fill="#0F9D58"
+                      d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Z"
+                    />
+                    <path fill="#87CEAC" d="M14 2v6h6l-6-6Z" />
+                    <path
+                      fill="#FFFFFF"
+                      d="M7.5 11.5h9v7h-9v-7Zm1 1v2h3v-2h-3Zm4 0v2h3v-2h-3Zm-4 3v2h3v-2h-3Zm4 0v2h3v-2h-3Z"
+                    />
+                  </svg>
+                  <span>Sheets</span>
+                </button>
                 <button
                   type="button"
                   onClick={() => downloadSolvedProblemsXls(sheetRows)}
@@ -1932,6 +1950,64 @@ export function PracticeHistoryPage({
               </table>
             </div>
           </div>
+
+          {sheetsGuideOpen && (
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Open in Google Sheets instructions"
+              className="fixed inset-0 z-[90] flex items-center justify-center bg-black/65 p-4 backdrop-blur-xs"
+              onClick={() => setSheetsGuideOpen(false)}
+            >
+              <div
+                className="w-full max-w-sm rounded-2xl border border-white/15 bg-[#161616] p-5 text-left shadow-2xl shadow-black/80"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex items-center gap-2.5">
+                  <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" aria-hidden="true">
+                    <path
+                      fill="#0F9D58"
+                      d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Z"
+                    />
+                    <path fill="#87CEAC" d="M14 2v6h6l-6-6Z" />
+                    <path
+                      fill="#FFFFFF"
+                      d="M7.5 11.5h9v7h-9v-7Zm1 1v2h3v-2h-3Zm4 0v2h3v-2h-3Zm-4 3v2h3v-2h-3Zm4 0v2h3v-2h-3Z"
+                    />
+                  </svg>
+                  <h4 className="text-sm font-semibold text-white">Open in Google Sheets</h4>
+                </div>
+                <p className="mt-2.5 text-xs leading-relaxed text-zinc-300">
+                  Clicking <strong className="text-white">Done</strong> will copy all{' '}
+                  <strong className="text-white">{sheetRows.length}</strong> rows with colors,
+                  formatting, and links, then open a new Google Sheet.
+                </p>
+                <p className="mt-2 rounded-lg border border-white/[0.08] bg-white/[0.04] px-3 py-2 text-xs text-zinc-200">
+                  Once Google Sheets opens, press{' '}
+                  <kbd className="rounded border border-white/20 bg-black/50 px-1.5 py-0.5 font-mono-num text-[11px] font-semibold text-white">
+                    Ctrl + V
+                  </kbd>{' '}
+                  in cell <strong className="font-mono-num text-white">A1</strong> to paste everything.
+                </p>
+                <div className="mt-4 flex items-center justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setSheetsGuideOpen(false)}
+                    className="rounded-lg border border-white/12 px-3 py-1.5 text-xs font-medium text-zinc-300 transition-colors hover:border-white/25 hover:text-white"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleConfirmOpenSheets()}
+                    className="rounded-lg bg-[#22c55e] px-4 py-1.5 text-xs font-semibold text-black transition-opacity hover:opacity-90"
+                  >
+                    Done
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </section>

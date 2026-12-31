@@ -172,3 +172,54 @@ export function buildSpreadsheetTsv(rows: SheetRow[]): string {
   );
   return [header, ...body].join('\n');
 }
+
+function escapeHtml(value: string | number): string {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+/**
+ * Generates an inline-styled HTML table for rich clipboard paste (text/html).
+ * Google Sheets and Excel preserve background colors, header styling, alignment,
+ * borders, and clickable hyperlinks when pasted from text/html.
+ */
+export function buildSpreadsheetHtml(rows: SheetRow[]): string {
+  const headerCells = SHEET_COLUMNS.map(
+    (col) =>
+      `<th style="background-color:${SHEET_HEADER_COLORS.bg};color:${SHEET_HEADER_COLORS.text};font-family:Calibri,Arial,sans-serif;font-size:10pt;font-weight:bold;text-align:center;vertical-align:middle;padding:6px 8px;border:1px solid ${SHEET_HEADER_COLORS.borderRight};border-bottom:2px solid ${SHEET_HEADER_COLORS.borderBottom};white-space:nowrap;">${escapeHtml(col.label)}</th>`
+  ).join('');
+
+  const bodyRows = rows
+    .map((r) => {
+      const c = PLATFORM_SHEET_COLORS[r.platform];
+      const href = safeSpreadsheetUrl(r.url);
+      const td = (content: string, align: 'left' | 'center' = 'left') =>
+        `<td style="background-color:${c.bg};color:${c.text};font-family:Calibri,Arial,sans-serif;font-size:10pt;text-align:${align};vertical-align:middle;padding:4px 8px;border:1px solid #D1D5DB;">${content}</td>`;
+
+      const problemCell = href
+        ? `<a href="${escapeHtml(href)}" style="color:${c.text};text-decoration:none;">${escapeHtml(r.title)} ↗</a>`
+        : escapeHtml(r.title);
+      const fullLinkCell = href
+        ? `<a href="${escapeHtml(href)}" style="color:#1D4ED8;text-decoration:underline;">${escapeHtml(href)}</a>`
+        : '-';
+
+      return `<tr>${[
+        td(String(r.index), 'center'),
+        td(problemCell, 'left'),
+        td(escapeHtml(r.platformLabel), 'left'),
+        td(escapeHtml(r.topics), 'left'),
+        td(escapeHtml(r.difficulty), 'left'),
+        td(escapeHtml(r.category), 'center'),
+        td(escapeHtml(r.venue), 'center'),
+        td(escapeHtml(r.dateTimeIst), 'left'),
+        td(escapeHtml(r.result), 'center'),
+        td(fullLinkCell, 'left'),
+      ].join('')}</tr>`;
+    })
+    .join('');
+
+  return `<table style="border-collapse:collapse;"><thead><tr>${headerCells}</tr></thead><tbody>${bodyRows}</tbody></table>`;
+}
