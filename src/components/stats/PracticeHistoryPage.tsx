@@ -670,24 +670,39 @@ export function PracticeHistoryPage({
       filtered
         .filter((item) => item.status === 'Accepted')
         .map((item, idx) => {
-        const { name, code } = formatProblemTitle(item.title);
-        const { date, time } = formatIstDateTime(item.submittedAt);
-        const venue = venueOverrides?.[item.id] ?? (item.venue === 'college' ? 'college' : 'home');
-        const cat = getItemCategory(item);
-        return {
-          index: idx + 1,
-          title: code ? `${name} (${code})` : name,
-          category: CATEGORY_LABELS[cat],
-          difficulty: item.difficulty ?? '-',
-          topics: item.topics && item.topics.length > 0 ? item.topics.join(', ') : '-',
-          venue: venue === 'college' ? 'College' : 'Home',
-          platform: item.platform,
-          platformLabel: PLATFORM_LABELS[item.platform],
-          dateTimeIst: !item.timeUnknown && time ? `${date}, ${time} IST` : date,
-          result: item.status,
-          url: getSafeHref(item.url),
-        };
-      }),
+          const { name, code } = formatProblemTitle(item.title);
+          const { date, time } = formatIstDateTime(item.submittedAt);
+          const venue = venueOverrides?.[item.id] ?? (item.venue === 'college' ? 'college' : 'home');
+          const cat = getItemCategory(item);
+
+          // For College problems in the spreadsheet ONLY: map Tuesday -> Monday, Thursday -> Wednesday, date only.
+          let sheetDateTime = !item.timeUnknown && time ? `${date}, ${time} IST` : date;
+          if (venue === 'college') {
+            const istKey = toIstDateKey(item.submittedAt);
+            if (istKey) {
+              const [y, m, d] = istKey.split('-').map(Number);
+              const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+              const adjustedKey = dow === 2 || dow === 4 ? shiftDateKey(istKey, -1) : istKey;
+              sheetDateTime = formatReadableDate(adjustedKey);
+            } else {
+              sheetDateTime = date;
+            }
+          }
+
+          return {
+            index: idx + 1,
+            title: code ? `${name} (${code})` : name,
+            category: CATEGORY_LABELS[cat],
+            difficulty: item.difficulty ?? '-',
+            topics: item.topics && item.topics.length > 0 ? item.topics.join(', ') : '-',
+            venue: venue === 'college' ? 'College' : 'Home',
+            platform: item.platform,
+            platformLabel: PLATFORM_LABELS[item.platform],
+            dateTimeIst: sheetDateTime,
+            result: item.status,
+            url: getSafeHref(item.url),
+          };
+        }),
     [filtered, venueOverrides]
   );
 
