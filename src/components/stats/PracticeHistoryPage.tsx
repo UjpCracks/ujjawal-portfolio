@@ -911,11 +911,17 @@ export function PracticeHistoryPage({
           </button>
 
           {filterOpen && (
-            <div
-              role="dialog"
-              aria-label="Practice history filters"
-              className="absolute right-0 top-full z-40 mt-2 w-[min(360px,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-white/12 bg-[#141414] shadow-2xl shadow-black/70 sm:w-[580px] lg:w-[640px]"
-            >
+            <>
+              <div
+                aria-hidden="true"
+                onClick={() => setFilterOpen(false)}
+                className="fixed inset-0 z-40 bg-black/55 sm:hidden"
+              />
+              <div
+                role="dialog"
+                aria-label="Practice history filters"
+                className="fixed inset-x-3 top-20 z-50 mx-auto flex max-h-[82vh] w-auto max-w-[420px] flex-col overflow-hidden rounded-2xl border border-white/12 bg-[#141414] shadow-2xl shadow-black/70 sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:z-40 sm:mx-0 sm:mt-2 sm:block sm:max-h-none sm:w-[580px] sm:max-w-none lg:w-[640px]"
+              >
               {/* Header */}
               <div className="flex items-center justify-between border-b border-white/[0.07] px-4 py-2.5">
                 <span className="text-xs font-semibold text-white">Filter Problems</span>
@@ -934,7 +940,7 @@ export function PracticeHistoryPage({
                 </button>
               </div>
 
-              <div className="space-y-3 px-4 py-3">
+              <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3 sm:overflow-visible">
                 {/* Row 1: Category | Venue */}
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1.4fr_0.9fr]">
                   <div>
@@ -1220,7 +1226,8 @@ export function PracticeHistoryPage({
                   Done
                 </button>
               </div>
-            </div>
+              </div>
+            </>
           )}
           </div>
         </div>
