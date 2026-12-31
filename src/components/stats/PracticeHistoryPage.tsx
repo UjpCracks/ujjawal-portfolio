@@ -679,6 +679,11 @@ export function PracticeHistoryPage({
     }
   };
 
+  const handleOpenInGoogleSheets = () => {
+    void handleCopyForSheets();
+    window.open('https://sheets.new', '_blank', 'noopener,noreferrer');
+  };
+
   const activeFiltersCount =
     platformFilters.length +
     categoryFilters.length +
@@ -1732,7 +1737,7 @@ export function PracticeHistoryPage({
                   {sheetRows.length} {sheetRows.length === 1 ? 'row' : 'rows'} matching current filter • pastel color-coded by platform
                 </p>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={() => void handleCopyForSheets()}
@@ -1741,7 +1746,7 @@ export function PracticeHistoryPage({
                   {copiedSheet ? (
                     <>
                       <Check className="h-3.5 w-3.5 text-[#22c55e]" />
-                      Copied for Sheets
+                      Copied — press Ctrl+V
                     </>
                   ) : (
                     <>
@@ -1749,6 +1754,14 @@ export function PracticeHistoryPage({
                       Copy for Sheets
                     </>
                   )}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleOpenInGoogleSheets}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#22c55e]/40 bg-[#22c55e]/10 px-3 py-1.5 text-xs font-medium text-[#22c55e] transition-colors hover:bg-[#22c55e]/20"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" />
+                  Open in Sheets
                 </button>
                 <button
                   type="button"
