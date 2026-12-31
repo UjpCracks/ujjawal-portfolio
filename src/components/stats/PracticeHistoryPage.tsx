@@ -1839,13 +1839,13 @@ export function PracticeHistoryPage({
                             row.title
                           )}
                         </td>
-                        <td className="whitespace-nowrap border-b border-r border-[#E5E7EB] px-2.5 py-1 text-center font-medium">
+                        <td className="whitespace-nowrap border-b border-r border-[#E5E7EB] px-2.5 py-1 text-left font-medium">
                           {row.platformLabel}
                         </td>
                         <td className="max-w-[170px] truncate border-b border-r border-[#E5E7EB] px-2 py-1">
                           {row.topics}
                         </td>
-                        <td className="border-b border-r border-[#E5E7EB] px-2 py-1 text-center">
+                        <td className="border-b border-r border-[#E5E7EB] px-2 py-1 text-left">
                           {row.difficulty}
                         </td>
                         <td className="border-b border-r border-[#E5E7EB] px-2 py-1 text-center">

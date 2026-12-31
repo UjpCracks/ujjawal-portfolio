@@ -99,7 +99,7 @@ export async function downloadSolvedProblemsXls(rows: SheetRow[]): Promise<void>
     };
   });
 
-  const centeredCols = new Set([1, 3, 5, 6, 7, 9]);
+  const centeredCols = new Set([1, 6, 7, 9]);
 
   rows.forEach((r) => {
     const href = safeSpreadsheetUrl(r.url);
