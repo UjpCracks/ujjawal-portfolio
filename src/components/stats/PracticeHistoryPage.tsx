@@ -863,7 +863,7 @@ export function PracticeHistoryPage({
         </div>
 
         <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
-          <div className="relative flex w-full items-center sm:w-[210px] md:w-[240px]">
+          <div className="relative order-2 flex w-full items-center sm:order-1 sm:w-[210px] md:w-[240px]">
             <Search
               className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-zinc-500"
               aria-hidden="true"
@@ -891,7 +891,7 @@ export function PracticeHistoryPage({
           <div
             role="group"
             aria-label="Spreadsheet actions"
-            className="inline-flex items-center overflow-hidden rounded-full border border-white/12 bg-[#181818]"
+            className="order-1 inline-flex items-center overflow-hidden rounded-full border border-white/12 bg-[#181818] sm:order-2"
           >
             <SimpleTooltip content={`Download ${SHEET_FILENAME} (${filtered.length})`}>
               <button
@@ -919,7 +919,7 @@ export function PracticeHistoryPage({
             </SimpleTooltip>
           </div>
 
-          <div ref={filterRef} className="relative">
+          <div ref={filterRef} className="relative order-1 sm:order-3">
           <button
             type="button"
             onClick={() => setFilterOpen((prev) => !prev)}
