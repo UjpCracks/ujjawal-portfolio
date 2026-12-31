@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, Calendar, Check, ChevronDown, ChevronRight, Copy, Database, Download, ExternalLink, Eye, Filter, GraduationCap, Home, Info, RotateCcw, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Calendar, Check, ChevronDown, ChevronRight, Copy, Database, Download, ExternalLink, Eye, Filter, GraduationCap, Home, Info, RotateCcw, Search, X } from 'lucide-react';
 import { getHeatmapIntensityLevel, HEATMAP_LEVEL_COLORS } from '../../core/config';
 import { dateKeyToDayNumber, formatReadableDate, shiftDateKey, toTimezoneDateKey } from '../../core/activity/normalize';
 import {
@@ -372,6 +372,7 @@ export function PracticeHistoryPage({
   const [difficultyFilters, setDifficultyFilters] = useState<Array<Exclude<DifficultyFilter, 'all'>>>([]);
   const [venueFilters, setVenueFilters] = useState<Array<Exclude<VenueFilter, 'all'>>>([]);
   const [topicFilters, setTopicFilters] = useState<string[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
   const [datePreset, setDatePreset] = useState<DatePreset>('all');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
@@ -386,6 +387,7 @@ export function PracticeHistoryPage({
     setDifficultyFilters([]);
     setVenueFilters([]);
     setTopicFilters([]);
+    setSearchQuery('');
     setDatePreset('all');
     setDateFrom('');
     setDateTo('');
@@ -582,6 +584,16 @@ export function PracticeHistoryPage({
         );
       })
       .filter((item) => {
+        const q = searchQuery.trim().toLowerCase();
+        if (!q) return true;
+        const inTitle = item.title.toLowerCase().includes(q);
+        const inPlatform = PLATFORM_LABELS[item.platform].toLowerCase().includes(q);
+        const inTopics =
+          Array.isArray(item.topics) &&
+          item.topics.some((t) => t.toLowerCase().includes(q));
+        return inTitle || inPlatform || inTopics;
+      })
+      .filter((item) => {
         const itemDate = toIstDateKey(item.submittedAt);
         if (!itemDate) return datePreset === 'all' && !hasFrom && !hasTo;
         if (datePreset === 'custom') {
@@ -602,7 +614,7 @@ export function PracticeHistoryPage({
         const diff = new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime();
         return sortDir === 'desc' ? diff : -diff;
       });
-  }, [items, categoryFilters, platformFilters, difficultyFilters, venueFilters, topicFilters, venueOverrides, datePreset, dateFrom, dateTo, sortDir]);
+  }, [items, categoryFilters, platformFilters, difficultyFilters, venueFilters, topicFilters, searchQuery, venueOverrides, datePreset, dateFrom, dateTo, sortDir]);
 
   const availableTopics = useMemo(() => {
     const counts = new Map<string, number>();
@@ -673,6 +685,7 @@ export function PracticeHistoryPage({
     difficultyFilters.length +
     venueFilters.length +
     topicFilters.length +
+    (searchQuery.trim() ? 1 : 0) +
     (datePreset !== 'all' && (datePreset !== 'custom' || dateFrom || dateTo) ? 1 : 0);
 
   const ringStats = useMemo(() => {
@@ -934,6 +947,29 @@ export function PracticeHistoryPage({
               </div>
 
               <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3 sm:overflow-visible">
+                {/* Search input */}
+                <div className="relative flex items-center">
+                  <Search className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-zinc-500" aria-hidden="true" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search problem, code, or topic..."
+                    aria-label="Search problems"
+                    className="w-full rounded-lg border border-white/[0.09] bg-[#1b1b1b] py-1.5 pl-8 pr-8 text-[11.5px] text-zinc-100 placeholder:text-zinc-500 focus:border-[#22c55e]/50 focus:outline-none"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery('')}
+                      aria-label="Clear search"
+                      className="absolute right-2 inline-flex h-4 w-4 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-white/10 hover:text-zinc-200"
+                    >
+                      <X className="h-3 w-3" aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+
                 {/* Row 1: Category | Venue */}
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1.4fr_0.9fr]">
                   <div>
