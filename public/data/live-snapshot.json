@@ -1,7 +1,7 @@
 {
-  "fetchedAt": "2026-12-31T04:56:59.736Z",
+  "fetchedAt": "2026-12-31T13:52:51.367Z",
   "sources": {
-    "github": true,
+    "github": false,
     "leetcode": true,
     "geeksforgeeks": true,
     "hackerrank": true,
@@ -9,146 +9,50 @@
     "credly": true,
     "codeforces": true
   },
-  "github": {
-    "publicRepos": 6,
-    "followers": 2,
-    "stars": 2,
-    "publicContributions": 0,
-    "topLanguages": [
-      {
-        "name": "HTML",
-        "share": 60
-      },
-      {
-        "name": "TypeScript",
-        "share": 20
-      },
-      {
-        "name": "Jupyter Notebook",
-        "share": 20
-      }
-    ],
-    "recentActivity": [
-      {
-        "repo": "ujjawal-portfolio",
-        "summary": "Personal developer portfolio & live coding analytics dashboard built with React, TypeScript, Vite & Tailwind CSS — auto-syncing LeetCode, GFG, CodeChef, Codeforces, HackerRank, GitHub & Credly stats.",
-        "date": "Dec 2026"
-      },
-      {
-        "repo": "Fake_news_detection",
-        "summary": "The project is inspired by the increasing spread of misinformation online and the need for automated systems that can help users quickly assess the credibility of news content.",
-        "date": "Sept 2026"
-      },
-      {
-        "repo": "Regenre",
-        "summary": "Re:Genre is an AI-powered movie recommendation system that suggests films based on similarity using content-based filtering. It provides a clean, modern UI and dynamically fetches movie posters using OMDb",
-        "date": "Sept 2026"
-      }
-    ]
-  },
-  "projects": [
-    {
-      "id": "gh-1512218424",
-      "name": "ujjawal-portfolio",
-      "description": "Personal developer portfolio & live coding analytics dashboard built with React, TypeScript, Vite & Tailwind CSS — auto-syncing LeetCode, GFG, CodeChef, Codeforces, HackerRank, GitHub & Credly stats.",
-      "technologies": [
-        "TypeScript"
-      ],
-      "status": "Active",
-      "repoUrl": "https://github.com/UjpCracks/ujjawal-portfolio",
-      "liveUrl": "https://ujjawal-portfolio-chi.vercel.app/",
-      "screenshotLabel": "UJJAWAL-PORTFOLIO • GITHUB",
-      "previewImageUrl": "https://raw.githubusercontent.com/UjpCracks/ujjawal-portfolio/main/dashboards_clips/Screenshot%202026-12-26%20171309.jpg",
-      "stars": 0
-    },
-    {
-      "id": "gh-1220912198",
-      "name": "Fake_news_detection",
-      "description": "The project is inspired by the increasing spread of misinformation online and the need for automated systems that can help users quickly assess the credibility of news content.",
-      "technologies": [
-        "Jupyter Notebook"
-      ],
-      "status": "Active",
-      "repoUrl": "https://github.com/UjpCracks/Fake_news_detection",
-      "screenshotLabel": "FAKE_NEWS_DETECTION • GITHUB",
-      "stars": 1
-    },
-    {
-      "id": "gh-1203466072",
-      "name": "Regenre",
-      "description": "Re:Genre is an AI-powered movie recommendation system that suggests films based on similarity using content-based filtering. It provides a clean, modern UI and dynamically fetches movie posters using OMDb",
-      "technologies": [
-        "HTML"
-      ],
-      "status": "Active",
-      "repoUrl": "https://github.com/UjpCracks/Regenre",
-      "liveUrl": "https://regenre.vercel.app/",
-      "screenshotLabel": "REGENRE • GITHUB",
-      "previewImageUrl": "https://raw.githubusercontent.com/UjpCracks/Regenre/main/dashboards_clips/Screenshot%202026-12-27%20110919.jpg",
-      "stars": 1
-    },
-    {
-      "id": "gh-1351887216",
-      "name": "ner_landslide",
-      "description": "Public repository by @UjpCracks.",
-      "technologies": [
-        "HTML"
-      ],
-      "status": "Active",
-      "repoUrl": "https://github.com/UjpCracks/ner_landslide",
-      "liveUrl": "https://ner-landslide-rust.vercel.app/",
-      "screenshotLabel": "NER_LANDSLIDE • GITHUB",
-      "stars": 0
-    },
-    {
-      "id": "gh-1335352376",
-      "name": "Kashi_a-quiet-listening-room",
-      "description": "Kashi — A Quiet Listening Room  Kashi is a minimalist, immersive music player inspired by the timeless atmosphere of Varanasi. Instead of streaming music from a server, it lets users select a local music folder and listen to their own collection directly in the browser.",
-      "technologies": [
-        "HTML"
-      ],
-      "status": "Active",
-      "repoUrl": "https://github.com/UjpCracks/Kashi_a-quiet-listening-room",
-      "liveUrl": "https://kashi-a-quiet-listening-room.vercel.app/",
-      "screenshotLabel": "KASHI_A-QUIET-LISTEN • GITHUB",
-      "previewImageUrl": "https://raw.githubusercontent.com/UjpCracks/Kashi_a-quiet-listening-room/main/dashboards_clips/Screenshot%202026-12-26%20172204.jpg",
-      "stars": 0
-    }
-  ],
+  "github": null,
+  "projects": [],
   "leetcode": {
-    "solved": 41,
-    "easy": 38,
+    "solved": 47,
+    "easy": 43,
     "easyTotal": 983,
-    "medium": 3,
+    "medium": 4,
     "mediumTotal": 2168,
     "hard": 0,
     "hardTotal": 1006,
     "contestRating": 0,
     "contestsAttended": 0,
     "contestSolved": 0,
-    "globalRanking": 3287978,
+    "globalRanking": 3242321,
     "badgesCount": 0,
-    "annualSubmissions": 83
+    "annualSubmissions": 95
   },
   "topics": [
     {
       "topic": "Math",
-      "count": 40
+      "count": 45
     },
     {
       "topic": "Array",
-      "count": 36
+      "count": 38
+    },
+    {
+      "topic": "Hash Table",
+      "count": 9
     },
     {
       "topic": "Sorting",
       "count": 9
     },
     {
+      "topic": "String",
+      "count": 6
+    },
+    {
       "topic": "Simulation",
       "count": 6
     },
     {
-      "topic": "Hash Table",
+      "topic": "Bit Manipulation",
       "count": 6
     },
     {
@@ -156,15 +60,7 @@
       "count": 5
     },
     {
-      "topic": "String",
-      "count": 4
-    },
-    {
       "topic": "Two Pointers",
-      "count": 4
-    },
-    {
-      "topic": "Bit Manipulation",
       "count": 4
     },
     {
@@ -172,11 +68,15 @@
       "count": 3
     },
     {
+      "topic": "Recursion",
+      "count": 3
+    },
+    {
       "topic": "Binary Search",
       "count": 2
     },
     {
-      "topic": "Recursion",
+      "topic": "Dynamic Programming",
       "count": 2
     },
     {
@@ -202,16 +102,12 @@
     {
       "topic": "Prime Number",
       "count": 1
-    },
-    {
-      "topic": "Dynamic Programming",
-      "count": 1
     }
   ],
   "geeksforgeeks": {
-    "solved": 38,
-    "codingScore": 58,
-    "basic": 22,
+    "solved": 39,
+    "codingScore": 59,
+    "basic": 23,
     "easy": 14,
     "medium": 2,
     "hard": 0,
@@ -219,7 +115,7 @@
     "easyTotal": 1042,
     "mediumTotal": 1173,
     "hardTotal": 240,
-    "instituteRank": 455,
+    "instituteRank": 452,
     "badgesCount": 0
   },
   "hackerrank": {
@@ -233,25 +129,19 @@
     "certificatesCount": 0
   },
   "codechef": {
-    "rating": 771,
-    "maxRating": 771,
-    "stars": 1,
-    "contestsAttended": 1,
-    "globalRank": 186062,
+    "rating": 0,
+    "maxRating": 0,
+    "stars": 0,
+    "contestsAttended": 0,
+    "globalRank": 0,
     "problemsSolved": 11,
     "latestContest": {
-      "name": "Latest Rated Contest",
+      "name": "No contests yet",
       "date": "",
-      "rank": 186062,
-      "rating": 771
+      "rank": 0,
+      "rating": 0
     },
-    "ratingHistory": [
-      {
-        "label": "Now",
-        "rating": 771,
-        "date": "Current"
-      }
-    ]
+    "ratingHistory": []
   },
   "codeforces": {
     "rating": 0,
@@ -936,6 +826,13 @@
       "accepted": true
     },
     {
+      "id": "lc-1798675200",
+      "platform": "leetcode",
+      "occurredAt": "2026-12-31T00:00:00.000Z",
+      "solvedCount": 12,
+      "accepted": true
+    },
+    {
       "id": "gfg-Basic-700269",
       "platform": "geeksforgeeks",
       "occurredAt": "2026-12-19",
@@ -981,6 +878,13 @@
       "id": "gfg-Basic-703457",
       "platform": "geeksforgeeks",
       "occurredAt": "2026-12-24",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
+      "id": "gfg-Basic-703672",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-31",
       "solvedCount": 1,
       "accepted": true
     },
@@ -1203,6 +1107,107 @@
     }
   ],
   "practiceHistory": [
+    {
+      "id": "gfg-ph-Basic-703672",
+      "platform": "geeksforgeeks",
+      "title": "GCD of Two",
+      "url": "https://www.geeksforgeeks.org/problems/gcd-of-two-numbers3459/1",
+      "difficulty": "Basic",
+      "submittedAt": "2026-12-31T13:41:36.000Z",
+      "status": "Accepted",
+      "submissions": 1,
+      "topics": [
+        "Mathematics"
+      ]
+    },
+    {
+      "id": "lc-ph-distribute-candies",
+      "platform": "leetcode",
+      "title": "575. Distribute Candies",
+      "url": "https://leetcode.com/problems/distribute-candies/",
+      "difficulty": "Easy",
+      "submittedAt": "2026-12-31T13:36:18.000Z",
+      "status": "Accepted",
+      "submissions": 1,
+      "topics": [
+        "Array",
+        "Hash Table"
+      ]
+    },
+    {
+      "id": "lc-ph-xor-operation-in-an-array",
+      "platform": "leetcode",
+      "title": "1486. XOR Operation in an Array",
+      "url": "https://leetcode.com/problems/xor-operation-in-an-array/",
+      "difficulty": "Easy",
+      "submittedAt": "2026-12-31T13:20:30.000Z",
+      "status": "Accepted",
+      "submissions": 1,
+      "topics": [
+        "Math",
+        "Bit Manipulation"
+      ]
+    },
+    {
+      "id": "lc-ph-fibonacci-number",
+      "platform": "leetcode",
+      "title": "509. Fibonacci Number",
+      "url": "https://leetcode.com/problems/fibonacci-number/",
+      "difficulty": "Easy",
+      "submittedAt": "2026-12-31T13:12:58.000Z",
+      "status": "Accepted",
+      "submissions": 1,
+      "topics": [
+        "Math",
+        "Dynamic Programming",
+        "Recursion",
+        "Memoization"
+      ]
+    },
+    {
+      "id": "lc-ph-integer-to-roman",
+      "platform": "leetcode",
+      "title": "12. Integer to Roman",
+      "url": "https://leetcode.com/problems/integer-to-roman/",
+      "difficulty": "Medium",
+      "submittedAt": "2026-12-31T12:44:58.000Z",
+      "status": "Accepted",
+      "submissions": 1,
+      "topics": [
+        "Hash Table",
+        "Math",
+        "String"
+      ]
+    },
+    {
+      "id": "lc-ph-roman-to-integer",
+      "platform": "leetcode",
+      "title": "13. Roman to Integer",
+      "url": "https://leetcode.com/problems/roman-to-integer/",
+      "difficulty": "Easy",
+      "submittedAt": "2026-12-31T12:33:35.000Z",
+      "status": "Accepted",
+      "submissions": 1,
+      "topics": [
+        "Hash Table",
+        "Math",
+        "String"
+      ]
+    },
+    {
+      "id": "lc-ph-single-number",
+      "platform": "leetcode",
+      "title": "136. Single Number",
+      "url": "https://leetcode.com/problems/single-number/",
+      "difficulty": "Easy",
+      "submittedAt": "2026-12-31T12:20:05.000Z",
+      "status": "Accepted",
+      "submissions": 1,
+      "topics": [
+        "Array",
+        "Bit Manipulation"
+      ]
+    },
     {
       "id": "lc-ph-binary-search",
       "platform": "leetcode",
@@ -1587,7 +1592,7 @@
       "url": "https://leetcode.com/problems/maximum-product-of-three-numbers/",
       "difficulty": "Easy",
       "submittedAt": "2026-12-23T09:22:42.000Z",
-      "status": "Compile Error",
+      "status": "Accepted",
       "submissions": 4,
       "topics": [
         "Array",
