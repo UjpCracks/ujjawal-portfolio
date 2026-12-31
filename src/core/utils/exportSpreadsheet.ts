@@ -18,11 +18,18 @@ export const PLATFORM_SHEET_COLORS: Record<
   PracticeHistoryItem['platform'],
   { bg: string; badgeBg: string; text: string }
 > = {
-  leetcode: { bg: '#FFF6DF', badgeBg: '#FDE8B0', text: '#1F2937' },
-  geeksforgeeks: { bg: '#E6F6EA', badgeBg: '#C8EBD1', text: '#1F2937' },
-  codeforces: { bg: '#E6F0FC', badgeBg: '#C7DDF9', text: '#1F2937' },
-  hackerrank: { bg: '#E2F7F4', badgeBg: '#BDECE5', text: '#1F2937' },
-  codechef: { bg: '#F4EAE0', badgeBg: '#E7D1BC', text: '#1F2937' },
+  leetcode: { bg: '#FEF3C7', badgeBg: '#FDE68A', text: '#1E293B' }, // Warm amber
+  geeksforgeeks: { bg: '#DCFCE7', badgeBg: '#BBF7D0', text: '#1E293B' }, // Fresh mint green
+  codeforces: { bg: '#DBEAFE', badgeBg: '#BFDBFE', text: '#1E293B' }, // Crisp sky blue
+  hackerrank: { bg: '#EDE9FE', badgeBg: '#DDD6FE', text: '#1E293B' }, // Soft lavender
+  codechef: { bg: '#FFEDD5', badgeBg: '#FED7AA', text: '#1E293B' }, // Warm peach/sand
+};
+
+export const SHEET_HEADER_COLORS = {
+  bg: '#1E3A5F',
+  borderBottom: '#162C46',
+  borderRight: '#2B4C7E',
+  text: '#FFFFFF',
 };
 
 // Compact widths in Excel character units
@@ -70,16 +77,25 @@ export async function downloadSolvedProblemsXls(rows: SheetRow[]): Promise<void>
     width: col.width,
   }));
 
-  // Header row styling
+  // Header row styling (deep slate navy — softer and cleaner than black)
   const headerRow = sheet.getRow(1);
   headerRow.height = 24;
   headerRow.eachCell((cell) => {
-    cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
-    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF18181B' } };
+    cell.font = {
+      name: 'Calibri',
+      size: 10,
+      bold: true,
+      color: { argb: toArgb(SHEET_HEADER_COLORS.text) },
+    };
+    cell.fill = {
+      type: 'pattern',
+      pattern: 'solid',
+      fgColor: { argb: toArgb(SHEET_HEADER_COLORS.bg) },
+    };
     cell.alignment = { horizontal: 'center', vertical: 'middle' };
     cell.border = {
-      bottom: { style: 'medium', color: { argb: 'FF111827' } },
-      right: { style: 'thin', color: { argb: 'FF374151' } },
+      bottom: { style: 'medium', color: { argb: toArgb(SHEET_HEADER_COLORS.borderBottom) } },
+      right: { style: 'thin', color: { argb: toArgb(SHEET_HEADER_COLORS.borderRight) } },
     };
   });
 

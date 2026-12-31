@@ -1799,14 +1799,14 @@ export function PracticeHistoryPage({
                       </th>
                     ))}
                   </tr>
-                  <tr className="bg-[#18181B] text-[10.5px] font-semibold text-white">
-                    <th className="border-b border-r border-[#374151] px-2 py-1.5 text-center font-mono-num text-zinc-400">
+                  <tr className="bg-[#1E3A5F] text-[10.5px] font-semibold text-white">
+                    <th className="border-b border-r border-[#2B4C7E] px-2 py-1.5 text-center font-mono-num text-blue-200/80">
                       1
                     </th>
                     {SHEET_COLUMNS.map((col) => (
                       <th
                         key={col.key}
-                        className="whitespace-nowrap border-b border-r border-[#374151] px-2.5 py-1.5 text-center"
+                        className="whitespace-nowrap border-b border-r border-[#2B4C7E] px-2.5 py-1.5 text-center"
                       >
                         {col.label}
                       </th>
