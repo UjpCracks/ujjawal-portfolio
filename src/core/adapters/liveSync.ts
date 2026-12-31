@@ -38,7 +38,41 @@ export interface LiveSnapshot {
   practiceHistory?: PracticeHistoryItem[];
 }
 
-export const LIVE_SNAPSHOT_CACHE_KEY = 'ujjawal_portfolio_live_snapshot_v3';
+export const LIVE_SNAPSHOT_CACHE_KEY = 'ujjawal_portfolio_live_snapshot_v4';
+
+function mergeHistoryLists(
+  a: PracticeHistoryItem[] = [],
+  b: PracticeHistoryItem[] = []
+): PracticeHistoryItem[] {
+  const byId = new Map<string, PracticeHistoryItem>();
+  for (const item of a) {
+    if (item && item.id) byId.set(item.id, item);
+  }
+  for (const item of b) {
+    if (!item || !item.id) continue;
+    const prev = byId.get(item.id);
+    if (!prev) {
+      byId.set(item.id, item);
+      continue;
+    }
+    const prevTs = Date.parse(prev.submittedAt) || 0;
+    const nextTs = Date.parse(item.submittedAt) || 0;
+    const useNewTime = !item.timeUnknown && (prev.timeUnknown || nextTs >= prevTs);
+    byId.set(item.id, {
+      ...prev,
+      ...item,
+      submittedAt: useNewTime ? item.submittedAt : prev.submittedAt,
+      timeUnknown: useNewTime ? item.timeUnknown : prev.timeUnknown && item.timeUnknown,
+      submissions: Math.max(prev.submissions ?? 0, item.submissions ?? 0) || 1,
+      topics: item.topics && item.topics.length > 0 ? item.topics : prev.topics,
+      venue: prev.venue === 'college' ? 'college' : item.venue ?? prev.venue,
+      category: item.category ?? prev.category,
+    });
+  }
+  return Array.from(byId.values()).sort(
+    (x, y) => (Date.parse(y.submittedAt) || 0) - (Date.parse(x.submittedAt) || 0)
+  );
+}
 
 export function readCachedSnapshot(): LiveSnapshot | null {
   try {
@@ -104,7 +138,12 @@ export async function fetchStaticSnapshot(): Promise<LiveSnapshot | null> {
   const cachedTs = cached ? new Date(cached.fetchedAt).getTime() : 0;
   const staticTs = new Date(data.fetchedAt).getTime();
   if (cached && Number.isFinite(cachedTs) && cachedTs > staticTs) {
-    return cached;
+    const merged: LiveSnapshot = {
+      ...cached,
+      practiceHistory: mergeHistoryLists(data.practiceHistory, cached.practiceHistory),
+    };
+    writeCachedSnapshot(merged);
+    return merged;
   }
   writeCachedSnapshot(data);
   return data;
