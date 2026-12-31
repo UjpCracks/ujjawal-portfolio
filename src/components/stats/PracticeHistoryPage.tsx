@@ -1449,7 +1449,7 @@ export function PracticeHistoryPage({
           {/* Mobile Card List View — minimal, uncluttered */}
           <div className="space-y-2 md:hidden">
             {filtered.map((item) => {
-              const { date } = formatIstDateTime(item.submittedAt);
+              const { date, time } = formatIstDateTime(item.submittedAt);
               const shortDate = date.replace(/\s+\d{4}$/, '');
               const isAccepted = item.status === 'Accepted';
               const safeUrl = getSafeHref(item.url);
@@ -1506,15 +1506,18 @@ export function PracticeHistoryPage({
                     )}
                   </div>
 
-                  {/* Row 2: quiet metadata line (platform · date · venue) */}
-                  <div className="mt-1.5 flex items-center justify-between gap-2 pl-[22px] text-[10.5px] text-zinc-500">
-                    <div className="flex min-w-0 items-center gap-1.5 whitespace-nowrap">
+                  {/* Row 2: quiet metadata line (platform · date · time · venue) */}
+                  <div className="mt-1.5 flex items-center justify-between gap-2 pl-[22px] text-[10px] text-zinc-500">
+                    <div className="flex min-w-0 items-center gap-1 whitespace-nowrap">
                       <PlatformLogo platform={item.platform} className="h-3 w-3 shrink-0" />
                       <span className="text-zinc-400">
                         {item.platform === 'geeksforgeeks' ? 'GFG' : PLATFORM_LABELS[item.platform]}
                       </span>
                       <span aria-hidden="true">·</span>
-                      <span className="font-mono-num">{shortDate}</span>
+                      <span className="font-mono-num">
+                        {shortDate}
+                        {time ? `, ${time}` : ''}
+                      </span>
                       {showPill ? (
                         <span
                           role="group"
