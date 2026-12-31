@@ -1394,14 +1394,14 @@ export function PracticeHistoryPage({
         <>
           {/* Desktop Table View: Problem | Venue | Platform | Submissions | Date & Time | Result */}
           <div className="hidden overflow-visible rounded-2xl border border-white/10 bg-[#161616] md:block">
-            <table className="w-full border-collapse text-left">
+            <table className="w-full table-fixed border-collapse text-left">
               <thead>
                 <tr className="border-b border-white/8 text-[11px] font-medium text-zinc-400">
                   <th className="px-4 py-3">Problem</th>
                   <th className="w-[92px] px-3 py-3 text-center">Venue</th>
                   <th className="w-[155px] px-4 py-3">Platform</th>
-                  <th className="w-[105px] px-4 py-3 text-center">Submissions</th>
-                  <th className="w-[150px] px-4 py-3">
+                  <th className="w-[100px] px-4 py-3 text-center">Submissions</th>
+                  <th className="w-[140px] px-4 py-3">
                     <button
                       type="button"
                       onClick={() => setSortDir((prev) => (prev === 'desc' ? 'asc' : 'desc'))}
@@ -1415,7 +1415,7 @@ export function PracticeHistoryPage({
                       )}
                     </button>
                   </th>
-                  <th className="w-[110px] px-4 py-3 text-right">Result</th>
+                  <th className="w-[140px] px-4 py-3 text-right">Result</th>
                 </tr>
               </thead>
               <tbody>
@@ -1444,12 +1444,13 @@ export function PracticeHistoryPage({
                               aria-hidden="true"
                             />
                           )}
-                          <div className="min-w-0">
+                          <div className="min-w-0 flex-1">
                             <a
                               href={getSafeHref(item.url)}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-baseline gap-1.5 text-sm font-medium text-zinc-100 transition-colors hover:text-[#22c55e]"
+                              title={item.title}
+                              className="inline-flex max-w-full items-baseline gap-1.5 text-sm font-medium text-zinc-100 transition-colors hover:text-[#22c55e]"
                             >
                               {(() => {
                                 const { name, code } = formatProblemTitle(item.title);
