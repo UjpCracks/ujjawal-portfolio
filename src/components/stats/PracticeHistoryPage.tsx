@@ -1446,9 +1446,9 @@ export function PracticeHistoryPage({
             </table>
           </div>
 
-          {/* Mobile Card List View — minimal, uncluttered */}
-          <div className="space-y-2 md:hidden">
-            {filtered.map((item) => {
+          {/* Mobile List View — single container with inset horizontal dividers */}
+          <div className="rounded-2xl border border-white/[0.07] bg-[#141414] md:hidden">
+            {filtered.map((item, idx) => {
               const { date, time } = formatIstDateTime(item.submittedAt);
               const shortDate = date.replace(/\s+\d{4}$/, '');
               const isAccepted = item.status === 'Accepted';
@@ -1456,10 +1456,8 @@ export function PracticeHistoryPage({
               const venue = resolveVenue(item);
               const showPill = isOwner && Boolean(onSetVenue) && isWithinVenuePillWindow(item.submittedAt);
               return (
-                <article
-                  key={item.id}
-                  className="rounded-xl border border-white/[0.06] bg-[#141414] px-3 py-2.5 transition-colors hover:border-white/12"
-                >
+                <div key={item.id}>
+                  <article className="px-3.5 py-3">
                   {/* Row 1: tick + title + difficulty */}
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex min-w-0 items-center gap-2">
@@ -1581,7 +1579,11 @@ export function PracticeHistoryPage({
                       <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </a>
                   </div>
-                </article>
+                  </article>
+                  {idx < filtered.length - 1 && (
+                    <div aria-hidden="true" className="mx-3.5 h-px bg-white/[0.06]" />
+                  )}
+                </div>
               );
             })}
           </div>
