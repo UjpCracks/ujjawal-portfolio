@@ -541,6 +541,22 @@ export function PracticeHistoryPage({
     };
   }, [hovered]);
 
+  const effectiveItems = useMemo(
+    () =>
+      items.map((item) => {
+        const overrideKey = sheetDateOverrides?.[item.id];
+        if (overrideKey && /^\d{4}-\d{2}-\d{2}$/.test(overrideKey)) {
+          return {
+            ...item,
+            submittedAt: `${overrideKey}T12:00:00+05:30`,
+            timeUnknown: true,
+          };
+        }
+        return item;
+      }),
+    [items, sheetDateOverrides]
+  );
+
   const filtered = useMemo(() => {
     const todayKey = toIstDateKey(new Date());
     const todayDay = dateKeyToDayNumber(todayKey);
@@ -566,7 +582,7 @@ export function PracticeHistoryPage({
         ? Math.max(dateKeyToDayNumber(dateFrom), dateKeyToDayNumber(dateTo))
         : null;
 
-    return items
+    return effectiveItems
       .filter((item) => {
         const cat = getItemCategory(item);
         // Selecting "All" (none selected) intentionally excludes SQL / Database problems.
@@ -640,7 +656,7 @@ export function PracticeHistoryPage({
         const diff = new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime();
         return sortDir === 'desc' ? diff : -diff;
       });
-  }, [items, categoryFilters, platformFilters, difficultyFilters, venueFilters, statusFilters, topicFilters, searchQuery, venueOverrides, datePreset, dateFrom, dateTo, sortDir]);
+  }, [effectiveItems, categoryFilters, platformFilters, difficultyFilters, venueFilters, statusFilters, topicFilters, searchQuery, venueOverrides, datePreset, dateFrom, dateTo, sortDir]);
 
   const availableTopics = useMemo(() => {
     const counts = new Map<string, number>();
