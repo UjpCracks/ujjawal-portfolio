@@ -35,15 +35,15 @@ export const SHEET_HEADER_COLORS = {
 // Compact widths in Excel character units
 export const SHEET_COLUMNS: Array<{ key: keyof SheetRow; label: string; width: number }> = [
   { key: 'index', label: '#', width: 5 },
-  { key: 'title', label: 'Problem', width: 32 },
-  { key: 'platformLabel', label: 'Platform', width: 14 },
-  { key: 'topics', label: 'Topics', width: 28 },
-  { key: 'difficulty', label: 'Difficulty', width: 10 },
+  { key: 'title', label: 'Problem', width: 38 },
+  { key: 'platformLabel', label: 'Platform', width: 15 },
+  { key: 'topics', label: 'Topics', width: 30 },
+  { key: 'difficulty', label: 'Difficulty', width: 11 },
   { key: 'category', label: 'Category', width: 12 },
   { key: 'venue', label: 'Venue', width: 9 },
   { key: 'dateTimeIst', label: 'Date & Time (IST)', width: 22 },
   { key: 'result', label: 'Result', width: 10 },
-  { key: 'url', label: 'Full Link', width: 42 },
+  { key: 'url', label: 'Full Link', width: 44 },
 ];
 
 export const SHEET_FILENAME = 'DSA_SolvedProblems_sheet.xlsx';
@@ -187,17 +187,24 @@ function escapeHtml(value: string | number): string {
  * borders, and clickable hyperlinks when pasted from text/html.
  */
 export function buildSpreadsheetHtml(rows: SheetRow[]): string {
+  const colWidthsPx = [38, 250, 108, 200, 82, 86, 72, 165, 82, 260];
+  const colgroup = `<colgroup>${colWidthsPx
+    .map((w) => `<col width="${w}" style="width:${w}px;">`)
+    .join('')}</colgroup>`;
+
   const headerCells = SHEET_COLUMNS.map(
-    (col) =>
-      `<th style="background-color:${SHEET_HEADER_COLORS.bg};color:${SHEET_HEADER_COLORS.text};font-family:Calibri,Arial,sans-serif;font-size:10pt;font-weight:bold;text-align:center;vertical-align:middle;padding:6px 8px;border:1px solid ${SHEET_HEADER_COLORS.borderRight};border-bottom:2px solid ${SHEET_HEADER_COLORS.borderBottom};white-space:nowrap;">${escapeHtml(col.label)}</th>`
+    (col, idx) =>
+      `<th width="${colWidthsPx[idx]}" style="width:${colWidthsPx[idx]}px;background-color:${SHEET_HEADER_COLORS.bg};color:${SHEET_HEADER_COLORS.text};font-family:Calibri,Arial,sans-serif;font-size:10pt;font-weight:bold;text-align:center;vertical-align:middle;padding:6px 8px;border:1px solid ${SHEET_HEADER_COLORS.borderRight};border-bottom:2px solid ${SHEET_HEADER_COLORS.borderBottom};white-space:nowrap;">${escapeHtml(col.label)}</th>`
   ).join('');
 
   const bodyRows = rows
     .map((r) => {
       const c = PLATFORM_SHEET_COLORS[r.platform];
       const href = safeSpreadsheetUrl(r.url);
-      const td = (content: string, align: 'left' | 'center' = 'left') =>
-        `<td style="background-color:${c.bg};color:${c.text};font-family:Calibri,Arial,sans-serif;font-size:10pt;text-align:${align};vertical-align:middle;padding:4px 8px;border:1px solid #D1D5DB;">${content}</td>`;
+      const td = (content: string, align: 'left' | 'center' = 'left', wrap = false) =>
+        `<td bgcolor="${c.bg}" style="background-color:${c.bg};color:${c.text};font-family:Calibri,Arial,sans-serif;font-size:10pt;text-align:${align};vertical-align:middle;padding:4px 8px;border:1px solid #D1D5DB;${
+          wrap ? 'white-space:normal;word-wrap:break-word;overflow-wrap:anywhere;' : 'white-space:nowrap;'
+        }">${content}</td>`;
 
       const problemCell = href
         ? `<a href="${escapeHtml(href)}" style="color:${c.text};text-decoration:none;">${escapeHtml(r.title)} ↗</a>`
@@ -208,18 +215,18 @@ export function buildSpreadsheetHtml(rows: SheetRow[]): string {
 
       return `<tr>${[
         td(String(r.index), 'center'),
-        td(problemCell, 'left'),
+        td(problemCell, 'left', true),
         td(escapeHtml(r.platformLabel), 'left'),
-        td(escapeHtml(r.topics), 'left'),
+        td(escapeHtml(r.topics), 'left', true),
         td(escapeHtml(r.difficulty), 'left'),
         td(escapeHtml(r.category), 'center'),
         td(escapeHtml(r.venue), 'center'),
         td(escapeHtml(r.dateTimeIst), 'left'),
         td(escapeHtml(r.result), 'center'),
-        td(fullLinkCell, 'left'),
+        td(fullLinkCell, 'left', true),
       ].join('')}</tr>`;
     })
     .join('');
 
-  return `<table style="border-collapse:collapse;"><thead><tr>${headerCells}</tr></thead><tbody>${bodyRows}</tbody></table>`;
+  return `<table border="1" cellspacing="0" cellpadding="4" style="border-collapse:collapse;table-layout:fixed;">${colgroup}<thead><tr>${headerCells}</tr></thead><tbody>${bodyRows}</tbody></table>`;
 }
