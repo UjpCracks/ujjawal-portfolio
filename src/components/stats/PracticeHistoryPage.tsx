@@ -685,7 +685,6 @@ export function PracticeHistoryPage({
     difficultyFilters.length +
     venueFilters.length +
     topicFilters.length +
-    (searchQuery.trim() ? 1 : 0) +
     (datePreset !== 'all' && (datePreset !== 'custom' || dateFrom || dateTo) ? 1 : 0);
 
   const ringStats = useMemo(() => {
@@ -863,7 +862,32 @@ export function PracticeHistoryPage({
           </SimpleTooltip>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
+          <div className="relative flex w-full items-center sm:w-[210px] md:w-[240px]">
+            <Search
+              className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-zinc-500"
+              aria-hidden="true"
+            />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search problems..."
+              aria-label="Search problems"
+              className="w-full rounded-full border border-white/12 bg-[#181818] py-1.5 pl-8 pr-7 text-xs text-zinc-100 placeholder:text-zinc-500 transition-colors focus:border-[#22c55e]/50 focus:outline-none"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                aria-label="Clear search"
+                className="absolute right-2 inline-flex h-4 w-4 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-white/10 hover:text-zinc-200"
+              >
+                <X className="h-3 w-3" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+
           <div
             role="group"
             aria-label="Spreadsheet actions"
@@ -947,29 +971,6 @@ export function PracticeHistoryPage({
               </div>
 
               <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3 sm:overflow-visible">
-                {/* Search input */}
-                <div className="relative flex items-center">
-                  <Search className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-zinc-500" aria-hidden="true" />
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search problem, code, or topic..."
-                    aria-label="Search problems"
-                    className="w-full rounded-lg border border-white/[0.09] bg-[#1b1b1b] py-1.5 pl-8 pr-8 text-[11.5px] text-zinc-100 placeholder:text-zinc-500 focus:border-[#22c55e]/50 focus:outline-none"
-                  />
-                  {searchQuery && (
-                    <button
-                      type="button"
-                      onClick={() => setSearchQuery('')}
-                      aria-label="Clear search"
-                      className="absolute right-2 inline-flex h-4 w-4 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-white/10 hover:text-zinc-200"
-                    >
-                      <X className="h-3 w-3" aria-hidden="true" />
-                    </button>
-                  )}
-                </div>
-
                 {/* Row 1: Category | Venue */}
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1.4fr_0.9fr]">
                   <div>
