@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, Calendar, Check, ChevronDown, ChevronRight, Clock, Copy, Database, Download, ExternalLink, Eye, Filter, GraduationCap, Home, Info, RotateCcw, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Calendar, Check, ChevronDown, ChevronRight, Copy, Database, Download, ExternalLink, Eye, Filter, GraduationCap, Home, Info, RotateCcw, X } from 'lucide-react';
 import { getHeatmapIntensityLevel, HEATMAP_LEVEL_COLORS } from '../../core/config';
 import { dateKeyToDayNumber, formatReadableDate, shiftDateKey, toTimezoneDateKey } from '../../core/activity/normalize';
 import {
@@ -1446,10 +1446,11 @@ export function PracticeHistoryPage({
             </table>
           </div>
 
-          {/* Mobile Card List View */}
-          <div className="space-y-2.5 md:hidden">
+          {/* Mobile Card List View — minimal, uncluttered */}
+          <div className="space-y-2 md:hidden">
             {filtered.map((item) => {
-              const { date, time } = formatIstDateTime(item.submittedAt);
+              const { date } = formatIstDateTime(item.submittedAt);
+              const shortDate = date.replace(/\s+\d{4}$/, '');
               const isAccepted = item.status === 'Accepted';
               const safeUrl = getSafeHref(item.url);
               const venue = resolveVenue(item);
@@ -1457,20 +1458,21 @@ export function PracticeHistoryPage({
               return (
                 <article
                   key={item.id}
-                  className="rounded-2xl border border-white/[0.08] bg-[#141414] px-3.5 py-3 transition-colors hover:border-white/15"
+                  className="rounded-xl border border-white/[0.06] bg-[#141414] px-3 py-2.5 transition-colors hover:border-white/12"
                 >
-                  <div className="flex items-start justify-between gap-2.5">
-                    <div className="flex min-w-0 items-start gap-2.5">
+                  {/* Row 1: tick + title + difficulty */}
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex min-w-0 items-center gap-2">
                       {isAccepted ? (
                         <Check
-                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#22c55e]"
-                          strokeWidth={2.75}
+                          className="h-3.5 w-3.5 shrink-0 text-[#22c55e]"
+                          strokeWidth={2.5}
                           aria-hidden="true"
                         />
                       ) : (
                         <X
-                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#ef4444]"
-                          strokeWidth={2.75}
+                          className="h-3.5 w-3.5 shrink-0 text-[#ef4444]"
+                          strokeWidth={2.5}
                           aria-hidden="true"
                         />
                       )}
@@ -1478,7 +1480,7 @@ export function PracticeHistoryPage({
                         href={safeUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="min-w-0 text-[13.5px] font-semibold leading-snug text-zinc-100 hover:text-[#22c55e]"
+                        className="truncate text-[13px] font-medium text-zinc-100 hover:text-[#22c55e]"
                       >
                         {(() => {
                           const { name, code } = formatProblemTitle(item.title);
@@ -1486,7 +1488,7 @@ export function PracticeHistoryPage({
                             <>
                               {name}
                               {code && (
-                                <span className="ml-1 font-mono-num text-[11px] font-normal text-zinc-500">
+                                <span className="ml-1 font-mono-num text-[10.5px] font-normal text-zinc-500">
                                   ({code})
                                 </span>
                               )}
@@ -1497,64 +1499,54 @@ export function PracticeHistoryPage({
                     </div>
                     {item.difficulty && (
                       <span
-                        className={`shrink-0 text-[11px] font-semibold leading-tight ${DIFFICULTY_STYLES[item.difficulty]}`}
+                        className={`shrink-0 text-[10.5px] font-semibold ${DIFFICULTY_STYLES[item.difficulty]}`}
                       >
                         {item.difficulty}
                       </span>
                     )}
                   </div>
 
-                  {item.topics && item.topics.length > 0 && (
-                    <div className="mt-2 pl-6">
-                      <ProblemTopicPills topics={item.topics} />
-                    </div>
-                  )}
-
-                  <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-white/[0.06] pt-2.5 text-[10.5px] text-zinc-400">
-                    <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-                      <span className="inline-flex items-center gap-1.5 font-medium text-zinc-300">
-                        <PlatformLogo platform={item.platform} className="h-3.5 w-3.5 shrink-0" />
-                        <span>
-                          {item.platform === 'geeksforgeeks' ? 'GFG' : PLATFORM_LABELS[item.platform]}
-                        </span>
+                  {/* Row 2: quiet metadata line (platform · date · venue) */}
+                  <div className="mt-1.5 flex items-center justify-between gap-2 pl-[22px] text-[10.5px] text-zinc-500">
+                    <div className="flex min-w-0 items-center gap-1.5 whitespace-nowrap">
+                      <PlatformLogo platform={item.platform} className="h-3 w-3 shrink-0" />
+                      <span className="text-zinc-400">
+                        {item.platform === 'geeksforgeeks' ? 'GFG' : PLATFORM_LABELS[item.platform]}
                       </span>
-                      <span className="text-white/15" aria-hidden="true">|</span>
-                      <span className="inline-flex items-center gap-1 font-mono-num text-zinc-400">
-                        <Calendar className="h-3 w-3 shrink-0 text-zinc-500" aria-hidden="true" />
-                        {date}
-                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-mono-num">{shortDate}</span>
                       {showPill ? (
                         <span
                           role="group"
                           aria-label="Select venue"
-                          className="inline-flex items-center overflow-hidden rounded-full border border-white/12 bg-[#121212]"
+                          className="ml-0.5 inline-flex items-center overflow-hidden rounded-full border border-white/12 bg-[#121212]"
                         >
                           <button
                             type="button"
                             onClick={() => onSetVenue?.(item.id, 'college')}
                             aria-label="Mark as College"
                             aria-pressed={venue === 'college'}
-                            className={`inline-flex h-5 w-6 items-center justify-center transition-colors ${
+                            className={`inline-flex h-[18px] w-5 items-center justify-center transition-colors ${
                               venue === 'college'
                                 ? 'bg-[#22c55e]/20 text-[#22c55e]'
                                 : 'text-zinc-500'
                             }`}
                           >
-                            <GraduationCap className="h-3 w-3" aria-hidden="true" />
+                            <GraduationCap className="h-2.5 w-2.5" aria-hidden="true" />
                           </button>
-                          <span className="h-3 w-px bg-white/10" aria-hidden="true" />
+                          <span className="h-2.5 w-px bg-white/10" aria-hidden="true" />
                           <button
                             type="button"
                             onClick={() => onSetVenue?.(item.id, 'home')}
                             aria-label="Mark as Home"
                             aria-pressed={venue === 'home'}
-                            className={`inline-flex h-5 w-6 items-center justify-center transition-colors ${
+                            className={`inline-flex h-[18px] w-5 items-center justify-center transition-colors ${
                               venue === 'home'
                                 ? 'bg-white/15 text-white'
                                 : 'text-zinc-500'
                             }`}
                           >
-                            <Home className="h-3 w-3" aria-hidden="true" />
+                            <Home className="h-2.5 w-2.5" aria-hidden="true" />
                           </button>
                         </span>
                       ) : (
@@ -1565,23 +1557,14 @@ export function PracticeHistoryPage({
                               : undefined
                           }
                           aria-label={venue === 'college' ? 'Solved at college' : 'Solved at home'}
-                          className={`inline-flex items-center ${isOwner && onSetVenue ? 'cursor-context-menu' : ''}`}
+                          className={`ml-0.5 inline-flex items-center ${isOwner && onSetVenue ? 'cursor-context-menu' : ''}`}
                         >
                           {venue === 'college' ? (
-                            <GraduationCap className="h-3.5 w-3.5 shrink-0 text-[#22c55e]" aria-hidden="true" />
+                            <GraduationCap className="h-3 w-3 shrink-0 text-[#22c55e]" aria-hidden="true" />
                           ) : (
-                            <Home className="h-3.5 w-3.5 shrink-0 text-zinc-400" aria-hidden="true" />
+                            <Home className="h-3 w-3 shrink-0 text-zinc-500" aria-hidden="true" />
                           )}
                         </span>
-                      )}
-                      {time && (
-                        <>
-                          <span className="text-white/15" aria-hidden="true">|</span>
-                          <span className="inline-flex items-center gap-1 font-mono-num text-zinc-400">
-                            <Clock className="h-3 w-3 shrink-0 text-zinc-500" aria-hidden="true" />
-                            {time}
-                          </span>
-                        </>
                       )}
                     </div>
 
@@ -1590,7 +1573,7 @@ export function PracticeHistoryPage({
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`Open ${item.title}`}
-                      className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-white/[0.06] hover:text-zinc-200"
+                      className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-zinc-600 transition-colors hover:text-zinc-200"
                     >
                       <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </a>
