@@ -126,10 +126,78 @@ async function fetchJsonEndpoint(
   return null;
 }
 
+function isValidCodeChefStats(cc: CodeChefStats | null | undefined): cc is CodeChefStats {
+  if (!cc) return false;
+  return (
+    cc.rating > 0 ||
+    cc.globalRank > 0 ||
+    cc.problemsSolved > 0 ||
+    cc.contestsAttended > 0
+  );
+}
+
+/**
+ * Merges a freshly fetched live snapshot into a previous/static snapshot without
+ * overwriting valid platform stats with null or empty/zeroed scrapes.
+ */
+export function mergeSnapshots(
+  base: LiveSnapshot | null | undefined,
+  incoming: LiveSnapshot
+): LiveSnapshot {
+  if (!base) return incoming;
+
+  const codechef = isValidCodeChefStats(incoming.codechef)
+    ? incoming.codechef.contestsAttended === 0 &&
+      (base.codechef?.contestsAttended ?? 0) > 0 &&
+      incoming.codechef.rating === base.codechef?.rating
+      ? {
+          ...incoming.codechef,
+          contestsAttended: base.codechef!.contestsAttended,
+          latestContest:
+            incoming.codechef.latestContest?.name === 'No contests yet'
+              ? base.codechef!.latestContest
+              : incoming.codechef.latestContest,
+        }
+      : incoming.codechef
+    : isValidCodeChefStats(base.codechef)
+      ? base.codechef
+      : incoming.codechef;
+
+  return {
+    ...incoming,
+    github: incoming.github ?? base.github,
+    leetcode: incoming.leetcode ?? base.leetcode,
+    geeksforgeeks: incoming.geeksforgeeks ?? base.geeksforgeeks,
+    hackerrank: incoming.hackerrank ?? base.hackerrank,
+    codechef,
+    codeforces: incoming.codeforces ?? base.codeforces,
+    projects: incoming.projects?.length ? incoming.projects : base.projects,
+    topics: incoming.topics?.length ? incoming.topics : base.topics,
+    badges: incoming.badges?.length ? incoming.badges : base.badges,
+    credentials: incoming.credentials?.length ? incoming.credentials : base.credentials,
+    activities: incoming.activities?.length ? incoming.activities : base.activities,
+    practiceHistory: mergeHistoryLists(base.practiceHistory, incoming.practiceHistory),
+    sources: {
+      github: Boolean(incoming.sources?.github || incoming.github || base.github),
+      leetcode: Boolean(incoming.sources?.leetcode || incoming.leetcode || base.leetcode),
+      geeksforgeeks: Boolean(
+        incoming.sources?.geeksforgeeks || incoming.geeksforgeeks || base.geeksforgeeks
+      ),
+      hackerrank: Boolean(incoming.sources?.hackerrank || incoming.hackerrank || base.hackerrank),
+      codechef: Boolean(incoming.sources?.codechef || isValidCodeChefStats(codechef)),
+      credly: Boolean(incoming.sources?.credly || incoming.credentials?.length || base.credentials?.length),
+      codeforces: Boolean(
+        incoming.sources?.codeforces || incoming.codeforces || base.codeforces
+      ),
+    },
+  };
+}
+
 /**
  * Loads real static snapshot immediately (zero demo flash), then fetches live
  * `/api/live-sync` so fresh platform changes appear on every reload.
- * Never overwrites a newer cached snapshot with an older static file.
+ * Never overwrites a newer cached snapshot with an older static file, and never
+ * lets a broken/zeroed cached CodeChef scrape hide valid static stats.
  */
 export async function fetchStaticSnapshot(): Promise<LiveSnapshot | null> {
   const data = await fetchJsonEndpoint('/data/live-snapshot.json', 1, 300);
@@ -138,10 +206,7 @@ export async function fetchStaticSnapshot(): Promise<LiveSnapshot | null> {
   const cachedTs = cached ? new Date(cached.fetchedAt).getTime() : 0;
   const staticTs = new Date(data.fetchedAt).getTime();
   if (cached && Number.isFinite(cachedTs) && cachedTs > staticTs) {
-    const merged: LiveSnapshot = {
-      ...cached,
-      practiceHistory: mergeHistoryLists(data.practiceHistory, cached.practiceHistory),
-    };
+    const merged = mergeSnapshots(data, cached);
     writeCachedSnapshot(merged);
     return merged;
   }

@@ -613,7 +613,25 @@ async function fetchCodeChef() {
   const stars = (starRaw.match(/&#9733;|★/g) || []).length || (rating >= 1400 ? 2 : rating > 0 ? 1 : 0);
   const globalRank = Number(html.match(/ratings\/all">\s*<strong>\s*(\d+)\s*<\/strong>/i)?.[1] || 0);
   const problemsSolved = Number(html.match(/Total Problems Solved:\s*(\d+)/i)?.[1] || 0);
-  const contestsAttended = Number(html.match(/Contests\s*\((\d+)\)/i)?.[1] || 0);
+  let contestsAttended = Number(html.match(/Contests\s*\((\d+)\)/i)?.[1] || 0);
+  if (contestsAttended === 0) {
+    const ratingArrMatch = html.match(/var\s+all_rating\s*=\s*(\[[\s\S]*?\]);/i);
+    if (ratingArrMatch) {
+      try {
+        const parsedRatings = JSON.parse(ratingArrMatch[1]);
+        if (Array.isArray(parsedRatings)) {
+          contestsAttended = parsedRatings.length;
+        }
+      } catch {
+        // Ignore malformed inline JSON
+      }
+    }
+  }
+
+  // Guard against anti-bot / empty / changed HTML pages returning HTTP 200 with all zeros
+  if (rating === 0 && globalRank === 0 && problemsSolved === 0 && contestsAttended === 0) {
+    throw new Error('CodeChef profile HTML did not contain valid stats');
+  }
 
   const practiceMap = new Map();
   const contentHtml = typeof recentJson?.content === 'string' ? recentJson.content : '';

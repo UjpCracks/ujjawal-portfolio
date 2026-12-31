@@ -22,6 +22,7 @@ import {
   fetchFreshLiveSnapshot,
   fetchStaticSnapshot,
   formatSyncLabel,
+  mergeSnapshots,
   readCachedSnapshot,
   type LiveSnapshot,
 } from './core/adapters/liveSync';
@@ -51,7 +52,6 @@ import { ResumeSection } from './components/resume/ResumeSection';
 import { ContactSection, HelpSection } from './components/contact/ContactAndHelp';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { useAuth } from './core/auth/AuthContext';
-import type { PracticeHistoryItem } from './core/types';
 
 export default function App() {
   const { isOwner, ownerLogin, expiresAt, startLogin, logout, requireOwnerAuth } = useAuth();
@@ -146,53 +146,13 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  const mergePracticeHistoryItems = (
-    previous: PracticeHistoryItem[] = [],
-    fresh: PracticeHistoryItem[] = []
-  ): PracticeHistoryItem[] => {
-    const byId = new Map<string, PracticeHistoryItem>();
-    for (const item of previous) {
-      if (item && item.id) byId.set(item.id, item);
-    }
-    for (const item of fresh) {
-      if (!item || !item.id) continue;
-      const prev = byId.get(item.id);
-      if (!prev) {
-        byId.set(item.id, item);
-        continue;
-      }
-      const prevTs = Date.parse(prev.submittedAt) || 0;
-      const nextTs = Date.parse(item.submittedAt) || 0;
-      const useFreshTime = !item.timeUnknown && (prev.timeUnknown || nextTs >= prevTs);
-      byId.set(item.id, {
-        ...prev,
-        ...item,
-        submittedAt: useFreshTime ? item.submittedAt : prev.submittedAt,
-        timeUnknown: useFreshTime ? item.timeUnknown : prev.timeUnknown && item.timeUnknown,
-        submissions: Math.max(prev.submissions ?? 0, item.submissions ?? 0) || 1,
-        topics: item.topics && item.topics.length > 0 ? item.topics : prev.topics,
-        venue: prev.venue === 'college' ? 'college' : item.venue ?? prev.venue,
-        category: item.category ?? prev.category,
-      });
-    }
-    return Array.from(byId.values()).sort(
-      (a, b) => (Date.parse(b.submittedAt) || 0) - (Date.parse(a.submittedAt) || 0)
-    );
-  };
-
   const handleSync = async () => {
     setIsSyncing(true);
     setSyncError(null);
     try {
       const live = await fetchFreshLiveSnapshot(true);
       if (live) {
-        setSnapshot((prev) => ({
-          ...live,
-          practiceHistory: mergePracticeHistoryItems(
-            prev?.practiceHistory,
-            live.practiceHistory
-          ),
-        }));
+        setSnapshot((prev) => mergeSnapshots(prev, live));
       } else {
         const fallback = await fetchStaticSnapshot();
         if (fallback) {
@@ -217,13 +177,7 @@ export default function App() {
       try {
         const liveData = await fetchFreshLiveSnapshot();
         if (active && liveData) {
-          setSnapshot((prev) => ({
-            ...liveData,
-            practiceHistory: mergePracticeHistoryItems(
-              staticData?.practiceHistory ?? prev?.practiceHistory,
-              liveData.practiceHistory
-            ),
-          }));
+          setSnapshot((prev) => mergeSnapshots(staticData ?? prev, liveData));
           setSyncError(null);
         } else if (active && !staticData) {
           setSyncError('Could not load platform stats.');
