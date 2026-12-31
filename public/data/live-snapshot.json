@@ -1,7 +1,7 @@
 {
-  "fetchedAt": "2026-12-31T13:52:51.367Z",
+  "fetchedAt": "2026-12-31T23:08:41.585Z",
   "sources": {
-    "github": false,
+    "github": true,
     "leetcode": true,
     "geeksforgeeks": true,
     "hackerrank": true,
@@ -9,8 +9,112 @@
     "credly": true,
     "codeforces": true
   },
-  "github": null,
-  "projects": [],
+  "github": {
+    "publicRepos": 6,
+    "followers": 2,
+    "stars": 2,
+    "publicContributions": 0,
+    "topLanguages": [
+      {
+        "name": "HTML",
+        "share": 60
+      },
+      {
+        "name": "TypeScript",
+        "share": 20
+      },
+      {
+        "name": "Jupyter Notebook",
+        "share": 20
+      }
+    ],
+    "recentActivity": [
+      {
+        "repo": "ujjawal-portfolio",
+        "summary": "Personal developer portfolio & live coding analytics dashboard built with React, TypeScript, Vite & Tailwind CSS — auto-syncing LeetCode, GFG, CodeChef, Codeforces, HackerRank, GitHub & Credly stats.",
+        "date": "Dec 2026"
+      },
+      {
+        "repo": "Fake_news_detection",
+        "summary": "The project is inspired by the increasing spread of misinformation online and the need for automated systems that can help users quickly assess the credibility of news content.",
+        "date": "Sept 2026"
+      },
+      {
+        "repo": "Regenre",
+        "summary": "Re:Genre is an AI-powered movie recommendation system that suggests films based on similarity using content-based filtering. It provides a clean, modern UI and dynamically fetches movie posters using OMDb",
+        "date": "Sept 2026"
+      }
+    ]
+  },
+  "projects": [
+    {
+      "id": "gh-1512218424",
+      "name": "ujjawal-portfolio",
+      "description": "Personal developer portfolio & live coding analytics dashboard built with React, TypeScript, Vite & Tailwind CSS — auto-syncing LeetCode, GFG, CodeChef, Codeforces, HackerRank, GitHub & Credly stats.",
+      "technologies": [
+        "TypeScript"
+      ],
+      "status": "Active",
+      "repoUrl": "https://github.com/UjpCracks/ujjawal-portfolio",
+      "liveUrl": "https://ujjawal-portfolio-chi.vercel.app/",
+      "screenshotLabel": "UJJAWAL-PORTFOLIO • GITHUB",
+      "previewImageUrl": "https://raw.githubusercontent.com/UjpCracks/ujjawal-portfolio/main/dashboards_clips/Screenshot%202026-12-26%20171309.jpg",
+      "stars": 0
+    },
+    {
+      "id": "gh-1220912198",
+      "name": "Fake_news_detection",
+      "description": "The project is inspired by the increasing spread of misinformation online and the need for automated systems that can help users quickly assess the credibility of news content.",
+      "technologies": [
+        "Jupyter Notebook"
+      ],
+      "status": "Active",
+      "repoUrl": "https://github.com/UjpCracks/Fake_news_detection",
+      "screenshotLabel": "FAKE_NEWS_DETECTION • GITHUB",
+      "stars": 1
+    },
+    {
+      "id": "gh-1203466072",
+      "name": "Regenre",
+      "description": "Re:Genre is an AI-powered movie recommendation system that suggests films based on similarity using content-based filtering. It provides a clean, modern UI and dynamically fetches movie posters using OMDb",
+      "technologies": [
+        "HTML"
+      ],
+      "status": "Active",
+      "repoUrl": "https://github.com/UjpCracks/Regenre",
+      "liveUrl": "https://regenre.vercel.app/",
+      "screenshotLabel": "REGENRE • GITHUB",
+      "previewImageUrl": "https://raw.githubusercontent.com/UjpCracks/Regenre/main/dashboards_clips/Screenshot%202026-12-27%20110919.jpg",
+      "stars": 1
+    },
+    {
+      "id": "gh-1351887216",
+      "name": "ner_landslide",
+      "description": "Public repository by @UjpCracks.",
+      "technologies": [
+        "HTML"
+      ],
+      "status": "Active",
+      "repoUrl": "https://github.com/UjpCracks/ner_landslide",
+      "liveUrl": "https://ner-landslide-rust.vercel.app/",
+      "screenshotLabel": "NER_LANDSLIDE • GITHUB",
+      "stars": 0
+    },
+    {
+      "id": "gh-1335352376",
+      "name": "Kashi_a-quiet-listening-room",
+      "description": "Kashi — A Quiet Listening Room  Kashi is a minimalist, immersive music player inspired by the timeless atmosphere of Varanasi. Instead of streaming music from a server, it lets users select a local music folder and listen to their own collection directly in the browser.",
+      "technologies": [
+        "HTML"
+      ],
+      "status": "Active",
+      "repoUrl": "https://github.com/UjpCracks/Kashi_a-quiet-listening-room",
+      "liveUrl": "https://kashi-a-quiet-listening-room.vercel.app/",
+      "screenshotLabel": "KASHI_A-QUIET-LISTEN • GITHUB",
+      "previewImageUrl": "https://raw.githubusercontent.com/UjpCracks/Kashi_a-quiet-listening-room/main/dashboards_clips/Screenshot%202026-12-26%20172204.jpg",
+      "stars": 0
+    }
+  ],
   "leetcode": {
     "solved": 47,
     "easy": 43,
@@ -29,11 +133,11 @@
   "topics": [
     {
       "topic": "Math",
-      "count": 45
+      "count": 48
     },
     {
       "topic": "Array",
-      "count": 38
+      "count": 41
     },
     {
       "topic": "Hash Table",
@@ -41,7 +145,7 @@
     },
     {
       "topic": "Sorting",
-      "count": 9
+      "count": 7
     },
     {
       "topic": "String",
@@ -56,10 +160,6 @@
       "count": 6
     },
     {
-      "topic": "Pattern-Printing",
-      "count": 5
-    },
-    {
       "topic": "Two Pointers",
       "count": 4
     },
@@ -72,11 +172,11 @@
       "count": 3
     },
     {
-      "topic": "Binary Search",
-      "count": 2
+      "topic": "Pattern-Printing",
+      "count": 3
     },
     {
-      "topic": "Dynamic Programming",
+      "topic": "Binary Search",
       "count": 2
     },
     {
@@ -89,33 +189,33 @@
     },
     {
       "topic": "Numbers",
+      "count": 2
+    },
+    {
+      "topic": "Dynamic Programming",
       "count": 1
     },
     {
-      "topic": "Number Theory",
+      "topic": "Fibonacci",
       "count": 1
     },
     {
       "topic": "Palindrome",
       "count": 1
-    },
-    {
-      "topic": "Prime Number",
-      "count": 1
     }
   ],
   "geeksforgeeks": {
-    "solved": 39,
-    "codingScore": 59,
-    "basic": 23,
-    "easy": 14,
+    "solved": 53,
+    "codingScore": 77,
+    "basic": 33,
+    "easy": 18,
     "medium": 2,
     "hard": 0,
     "basicTotal": 466,
     "easyTotal": 1042,
     "mediumTotal": 1173,
     "hardTotal": 240,
-    "instituteRank": 452,
+    "instituteRank": 393,
     "badgesCount": 0
   },
   "hackerrank": {
@@ -839,9 +939,23 @@
       "accepted": true
     },
     {
+      "id": "gfg-Basic-700129",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-31",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
       "id": "gfg-Basic-700269",
       "platform": "geeksforgeeks",
       "occurredAt": "2026-12-19",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
+      "id": "gfg-Basic-700342",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-31",
       "solvedCount": 1,
       "accepted": true
     },
@@ -870,6 +984,27 @@
       "id": "gfg-Basic-701217",
       "platform": "geeksforgeeks",
       "occurredAt": "2026-12-16",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
+      "id": "gfg-Basic-703055",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-31",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
+      "id": "gfg-Basic-703085",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-31",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
+      "id": "gfg-Basic-703178",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-31",
       "solvedCount": 1,
       "accepted": true
     },
@@ -937,9 +1072,23 @@
       "accepted": true
     },
     {
+      "id": "gfg-Basic-703936",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-31",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
       "id": "gfg-Basic-704025",
       "platform": "geeksforgeeks",
       "occurredAt": "2026-12-25",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
+      "id": "gfg-Basic-704133",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-31",
       "solvedCount": 1,
       "accepted": true
     },
@@ -951,9 +1100,23 @@
       "accepted": true
     },
     {
+      "id": "gfg-Basic-704346",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-31",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
       "id": "gfg-Basic-704382",
       "platform": "geeksforgeeks",
       "occurredAt": "2026-12-29",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
+      "id": "gfg-Basic-704948",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-31",
       "solvedCount": 1,
       "accepted": true
     },
@@ -986,6 +1149,13 @@
       "accepted": true
     },
     {
+      "id": "gfg-Basic-898529",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-31",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
       "id": "gfg-Basic-923431",
       "platform": "geeksforgeeks",
       "occurredAt": "2026-12-15",
@@ -1000,6 +1170,13 @@
       "accepted": true
     },
     {
+      "id": "gfg-Easy-700312",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-31",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
       "id": "gfg-Easy-700714",
       "platform": "geeksforgeeks",
       "occurredAt": "2026-12-21",
@@ -1010,6 +1187,13 @@
       "id": "gfg-Easy-700889",
       "platform": "geeksforgeeks",
       "occurredAt": "2026-12-24",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
+      "id": "gfg-Easy-701166",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-31",
       "solvedCount": 1,
       "accepted": true
     },
@@ -1042,9 +1226,23 @@
       "accepted": true
     },
     {
+      "id": "gfg-Easy-703289",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-31",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
       "id": "gfg-Easy-703783",
       "platform": "geeksforgeeks",
       "occurredAt": "2026-12-15",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
+      "id": "gfg-Easy-703841",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2026-12-31",
       "solvedCount": 1,
       "accepted": true
     },
@@ -1113,6 +1311,185 @@
     }
   ],
   "practiceHistory": [
+    {
+      "id": "gfg-ph-Basic-898529",
+      "platform": "geeksforgeeks",
+      "title": "Buzz Number",
+      "url": "https://www.geeksforgeeks.org/problems/buzz-number/1",
+      "difficulty": "Basic",
+      "submittedAt": "2026-12-31T16:06:33.000Z",
+      "status": "Accepted",
+      "submissions": 1,
+      "topics": [
+        "Mathematics"
+      ]
+    },
+    {
+      "id": "gfg-ph-Easy-701166",
+      "platform": "geeksforgeeks",
+      "title": "Mean And Median of Array",
+      "url": "https://www.geeksforgeeks.org/problems/mean-and-median-1587115620/1",
+      "difficulty": "Easy",
+      "submittedAt": "2026-12-31T15:49:48.000Z",
+      "status": "Accepted",
+      "submissions": 1,
+      "topics": [
+        "Mathematics"
+      ]
+    },
+    {
+      "id": "gfg-ph-Easy-703841",
+      "platform": "geeksforgeeks",
+      "title": "Nth Fibonacci Number",
+      "url": "https://www.geeksforgeeks.org/problems/nth-fibonacci-number1335/1",
+      "difficulty": "Easy",
+      "submittedAt": "2026-12-31T15:41:30.000Z",
+      "status": "Accepted",
+      "submissions": 1
+    },
+    {
+      "id": "gfg-ph-Easy-703289",
+      "platform": "geeksforgeeks",
+      "title": "Segregate 0s and 1s",
+      "url": "https://www.geeksforgeeks.org/problems/segregate-0s-and-1s5106/1",
+      "difficulty": "Easy",
+      "submittedAt": "2026-12-31T15:35:20.000Z",
+      "status": "Accepted",
+      "submissions": 1
+    },
+    {
+      "id": "gfg-ph-Easy-700312",
+      "platform": "geeksforgeeks",
+      "title": "Third Largest",
+      "url": "https://www.geeksforgeeks.org/problems/third-largest-element/1",
+      "difficulty": "Easy",
+      "submittedAt": "2026-12-31T15:27:37.000Z",
+      "status": "Accepted",
+      "submissions": 1,
+      "topics": [
+        "Arrays"
+      ]
+    },
+    {
+      "id": "gfg-ph-Basic-703055",
+      "platform": "geeksforgeeks",
+      "title": "Sum of Distinct in Array",
+      "url": "https://www.geeksforgeeks.org/problems/sum-of-distinct-elements4801/1",
+      "difficulty": "Basic",
+      "submittedAt": "2026-12-31T15:11:57.000Z",
+      "status": "Accepted",
+      "submissions": 1,
+      "topics": [
+        "Arrays"
+      ]
+    },
+    {
+      "id": "gfg-ph-Basic-703178",
+      "platform": "geeksforgeeks",
+      "title": "Max and Min Product from 2 Arrays",
+      "url": "https://www.geeksforgeeks.org/problems/product-of-maximum-in-first-array-and-minimum-in-second3943/1",
+      "difficulty": "Basic",
+      "submittedAt": "2026-12-31T14:28:25.000Z",
+      "status": "Accepted",
+      "submissions": 1,
+      "topics": [
+        "Arrays"
+      ]
+    },
+    {
+      "id": "gfg-ph-Basic-703085",
+      "platform": "geeksforgeeks",
+      "title": "Swap kth elements",
+      "url": "https://www.geeksforgeeks.org/problems/swap-kth-elements5500/1",
+      "difficulty": "Basic",
+      "submittedAt": "2026-12-31T14:25:26.000Z",
+      "status": "Accepted",
+      "submissions": 1,
+      "topics": [
+        "Arrays"
+      ]
+    },
+    {
+      "id": "gfg-ph-Basic-700342",
+      "platform": "geeksforgeeks",
+      "title": "Sum Except First and Last",
+      "url": "https://www.geeksforgeeks.org/problems/max-length-chain/1",
+      "difficulty": "Basic",
+      "submittedAt": "2026-12-31T14:21:56.000Z",
+      "status": "Accepted",
+      "submissions": 1,
+      "topics": [
+        "Arrays"
+      ]
+    },
+    {
+      "id": "gfg-ph-Basic-700129",
+      "platform": "geeksforgeeks",
+      "title": "Power of Four",
+      "url": "https://www.geeksforgeeks.org/problems/power-of-four/1",
+      "difficulty": "Basic",
+      "submittedAt": "2026-12-31T14:19:58.000Z",
+      "status": "Accepted",
+      "submissions": 1,
+      "topics": [
+        "Mathematics"
+      ]
+    },
+    {
+      "id": "gfg-ph-Basic-704346",
+      "platform": "geeksforgeeks",
+      "title": "Check For Fibonacci",
+      "url": "https://www.geeksforgeeks.org/problems/check-if-the-number-is-fibonacci4654/1",
+      "difficulty": "Basic",
+      "submittedAt": "2026-12-31T14:15:27.000Z",
+      "status": "Accepted",
+      "submissions": 1,
+      "topics": [
+        "Mathematics",
+        "Fibonacci"
+      ]
+    },
+    {
+      "id": "gfg-ph-Basic-703936",
+      "platform": "geeksforgeeks",
+      "title": "Sum of n Even Squares",
+      "url": "https://www.geeksforgeeks.org/problems/power-of-pow-even-number5440/1",
+      "difficulty": "Basic",
+      "submittedAt": "2026-12-31T14:08:14.000Z",
+      "status": "Accepted",
+      "submissions": 1,
+      "topics": [
+        "Mathematics",
+        "Numbers"
+      ]
+    },
+    {
+      "id": "gfg-ph-Basic-704133",
+      "platform": "geeksforgeeks",
+      "title": "Opposite Side of Dice",
+      "url": "https://www.geeksforgeeks.org/problems/the-dice-problem2316/1",
+      "difficulty": "Basic",
+      "submittedAt": "2026-12-31T14:01:14.000Z",
+      "status": "Accepted",
+      "submissions": 1,
+      "topics": [
+        "Mathematics"
+      ]
+    },
+    {
+      "id": "gfg-ph-Basic-704948",
+      "platform": "geeksforgeeks",
+      "title": "Reverse Sum Palindrome",
+      "url": "https://www.geeksforgeeks.org/problems/sum-palindrome3857/1",
+      "difficulty": "Basic",
+      "submittedAt": "2026-12-31T13:59:22.000Z",
+      "status": "Accepted",
+      "submissions": 1,
+      "topics": [
+        "Mathematics",
+        "palindrome"
+      ]
+    },
     {
       "id": "gfg-ph-Basic-703672",
       "platform": "geeksforgeeks",
