@@ -22,7 +22,7 @@ export const PLATFORM_SHEET_COLORS: Record<
   geeksforgeeks: { bg: '#DCFCE7', badgeBg: '#BBF7D0', text: '#1E293B' }, // Fresh mint green
   codeforces: { bg: '#DBEAFE', badgeBg: '#BFDBFE', text: '#1E293B' }, // Crisp sky blue
   hackerrank: { bg: '#EDE9FE', badgeBg: '#DDD6FE', text: '#1E293B' }, // Soft lavender
-  codechef: { bg: '#FFEDD5', badgeBg: '#FED7AA', text: '#1E293B' }, // Warm peach/sand
+  codechef: { bg: '#FFE4E6', badgeBg: '#FECDD3', text: '#1E293B' }, // Soft rose
 };
 
 export const SHEET_HEADER_COLORS = {
