@@ -76,13 +76,6 @@ const DIFFICULTY_STYLES: Record<NonNullable<PracticeHistoryItem['difficulty']>, 
   Hard: 'text-[#ef4444]',
 };
 
-const DIFFICULTY_PILL_STYLES: Record<NonNullable<PracticeHistoryItem['difficulty']>, string> = {
-  Basic: 'border-zinc-500/35 bg-zinc-500/10 text-zinc-300',
-  Easy: 'border-[#22c55e]/40 bg-[#22c55e]/10 text-[#22c55e]',
-  Medium: 'border-[#f5b301]/40 bg-[#f5b301]/10 text-[#f5b301]',
-  Hard: 'border-[#ef4444]/40 bg-[#ef4444]/10 text-[#ef4444]',
-};
-
 function formatProblemTitle(raw: string): { name: string; code: string | null } {
   const match = raw.trim().match(/^([A-Za-z0-9]+)\.\s+(.+)$/);
   if (match) {
@@ -1504,7 +1497,7 @@ export function PracticeHistoryPage({
                     </div>
                     {item.difficulty && (
                       <span
-                        className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[10.5px] font-semibold leading-tight ${DIFFICULTY_PILL_STYLES[item.difficulty]}`}
+                        className={`shrink-0 text-[11px] font-semibold leading-tight ${DIFFICULTY_STYLES[item.difficulty]}`}
                       >
                         {item.difficulty}
                       </span>
