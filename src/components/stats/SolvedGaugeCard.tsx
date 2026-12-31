@@ -251,11 +251,11 @@ export function SolvedGauge({
               className={`font-bold text-white transition-all duration-150 ${
                 activeDiff
                   ? compact
+                    ? 'text-[0.9rem]'
+                    : 'text-[1.05rem]'
+                  : compact
                     ? 'text-[1.05rem]'
                     : 'text-[1.25rem]'
-                  : compact
-                    ? 'text-[1.35rem]'
-                    : 'text-[1.65rem]'
               }`}
             >
               {centerSolved}
@@ -265,11 +265,11 @@ export function SolvedGauge({
                 className={`font-medium text-zinc-400 ${
                   activeDiff
                     ? compact
+                      ? 'text-[8px]'
+                      : 'text-[9px]'
+                    : compact
                       ? 'text-[8.5px]'
                       : 'text-[9.5px]'
-                    : compact
-                      ? 'text-[9.5px]'
-                      : 'text-[10.5px]'
                 }`}
               >
                 /{centerTotal}
