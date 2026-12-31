@@ -1626,7 +1626,8 @@
       "difficulty": "Medium",
       "submittedAt": "2026-12-23T06:30:00.000Z",
       "status": "Runtime Error",
-      "submissions": 1
+      "submissions": 1,
+      "timeUnknown": true
     },
     {
       "id": "lc-ph-minimum-moves-to-reach-target-score",
@@ -1733,7 +1734,8 @@
       "difficulty": "Easy",
       "submittedAt": "2026-12-22T06:30:00.000Z",
       "status": "Accepted",
-      "submissions": 1
+      "submissions": 1,
+      "timeUnknown": true
     },
     {
       "id": "lc-ph-power-of-two",
@@ -1743,7 +1745,8 @@
       "difficulty": "Easy",
       "submittedAt": "2026-12-22T06:30:00.000Z",
       "status": "Accepted",
-      "submissions": 3
+      "submissions": 3,
+      "timeUnknown": true
     },
     {
       "id": "lc-ph-sqrtx",
@@ -1753,7 +1756,8 @@
       "difficulty": "Easy",
       "submittedAt": "2026-12-22T06:30:00.000Z",
       "status": "Restrictions Failed",
-      "submissions": 2
+      "submissions": 2,
+      "timeUnknown": true
     },
     {
       "id": "lc-ph-divide-two-integers",
@@ -1763,7 +1767,8 @@
       "difficulty": "Medium",
       "submittedAt": "2026-12-22T06:30:00.000Z",
       "status": "Restrictions Failed",
-      "submissions": 1
+      "submissions": 1,
+      "timeUnknown": true
     },
     {
       "id": "lc-ph-plus-one",
@@ -1773,7 +1778,8 @@
       "difficulty": "Easy",
       "submittedAt": "2026-12-22T06:30:00.000Z",
       "status": "Accepted",
-      "submissions": 6
+      "submissions": 6,
+      "timeUnknown": true
     },
     {
       "id": "hr-ph-c-tutorial-basic-data-types",
@@ -1863,7 +1869,8 @@
       "difficulty": "Hard",
       "submittedAt": "2026-12-21T06:30:00.000Z",
       "status": "Time Limit Exceeded",
-      "submissions": 2
+      "submissions": 2,
+      "timeUnknown": true
     },
     {
       "id": "lc-ph-neither-minimum-nor-maximum",
@@ -1873,7 +1880,8 @@
       "difficulty": "Easy",
       "submittedAt": "2026-12-21T06:30:00.000Z",
       "status": "Accepted",
-      "submissions": 2
+      "submissions": 2,
+      "timeUnknown": true
     },
     {
       "id": "lc-ph-fizz-buzz",
@@ -1883,7 +1891,8 @@
       "difficulty": "Easy",
       "submittedAt": "2026-12-21T06:30:00.000Z",
       "status": "Accepted",
-      "submissions": 1
+      "submissions": 1,
+      "timeUnknown": true
     },
     {
       "id": "gfg-ph-Basic-705382",
@@ -1919,7 +1928,8 @@
       "difficulty": "Easy",
       "submittedAt": "2026-12-20T06:30:00.000Z",
       "status": "Accepted",
-      "submissions": 2
+      "submissions": 2,
+      "timeUnknown": true
     },
     {
       "id": "lc-ph-find-numbers-with-even-number-of-digits",
@@ -1929,7 +1939,8 @@
       "difficulty": "Easy",
       "submittedAt": "2026-12-20T06:30:00.000Z",
       "status": "Accepted",
-      "submissions": 2
+      "submissions": 2,
+      "timeUnknown": true
     },
     {
       "id": "lc-ph-third-maximum-number",
@@ -1939,7 +1950,8 @@
       "difficulty": "Easy",
       "submittedAt": "2026-12-20T06:30:00.000Z",
       "status": "Accepted",
-      "submissions": 5
+      "submissions": 5,
+      "timeUnknown": true
     },
     {
       "id": "lc-ph-subtract-the-product-and-sum-of-digits-of-an-integer",
@@ -1949,7 +1961,8 @@
       "difficulty": "Easy",
       "submittedAt": "2026-12-20T06:30:00.000Z",
       "status": "Accepted",
-      "submissions": 2
+      "submissions": 2,
+      "timeUnknown": true
     },
     {
       "id": "lc-ph-running-sum-of-1d-array",
@@ -1959,7 +1972,8 @@
       "difficulty": "Easy",
       "submittedAt": "2026-12-19T06:30:00.000Z",
       "status": "Accepted",
-      "submissions": 2
+      "submissions": 2,
+      "timeUnknown": true
     },
     {
       "id": "lc-ph-divisible-and-non-divisible-sums-difference",
@@ -1969,7 +1983,8 @@
       "difficulty": "Easy",
       "submittedAt": "2026-12-19T06:30:00.000Z",
       "status": "Accepted",
-      "submissions": 2
+      "submissions": 2,
+      "timeUnknown": true
     },
     {
       "id": "lc-ph-convert-the-temperature",
@@ -1979,7 +1994,8 @@
       "difficulty": "Easy",
       "submittedAt": "2026-12-19T06:30:00.000Z",
       "status": "Accepted",
-      "submissions": 1
+      "submissions": 1,
+      "timeUnknown": true
     },
     {
       "id": "lc-ph-add-two-integers",
@@ -1989,7 +2005,8 @@
       "difficulty": "Easy",
       "submittedAt": "2026-12-19T06:30:00.000Z",
       "status": "Accepted",
-      "submissions": 1
+      "submissions": 1,
+      "timeUnknown": true
     },
     {
       "id": "gfg-ph-Basic-700269",
@@ -2081,7 +2098,8 @@
       "difficulty": "Easy",
       "submittedAt": "2026-12-16T06:30:00.000Z",
       "status": "Accepted",
-      "submissions": 2
+      "submissions": 2,
+      "timeUnknown": true
     },
     {
       "id": "lc-ph-number-of-steps-to-reduce-a-number-to-zero",
@@ -2091,7 +2109,8 @@
       "difficulty": "Easy",
       "submittedAt": "2026-12-16T06:30:00.000Z",
       "status": "Accepted",
-      "submissions": 1
+      "submissions": 1,
+      "timeUnknown": true
     },
     {
       "id": "gfg-ph-Easy-703783",
@@ -2153,7 +2172,8 @@
       "difficulty": "Medium",
       "submittedAt": "2026-12-15T06:30:00.000Z",
       "status": "Accepted",
-      "submissions": 3
+      "submissions": 3,
+      "timeUnknown": true
     },
     {
       "id": "gfg-ph-Basic-705359",
@@ -2228,7 +2248,8 @@
       "difficulty": "Easy",
       "submittedAt": "2026-12-14T06:30:00.000Z",
       "status": "Accepted",
-      "submissions": 2
+      "submissions": 2,
+      "timeUnknown": true
     },
     {
       "id": "lc-ph-sum-multiples",
@@ -2238,7 +2259,8 @@
       "difficulty": "Easy",
       "submittedAt": "2026-12-14T06:30:00.000Z",
       "status": "Accepted",
-      "submissions": 1
+      "submissions": 1,
+      "timeUnknown": true
     },
     {
       "id": "lc-ph-count-the-digits-that-divide-a-number",
@@ -2248,7 +2270,8 @@
       "difficulty": "Easy",
       "submittedAt": "2026-12-14T06:30:00.000Z",
       "status": "Accepted",
-      "submissions": 1
+      "submissions": 1,
+      "timeUnknown": true
     },
     {
       "id": "lc-ph-palindrome-number",
@@ -2258,7 +2281,8 @@
       "difficulty": "Easy",
       "submittedAt": "2026-12-14T06:30:00.000Z",
       "status": "Accepted",
-      "submissions": 1
+      "submissions": 1,
+      "timeUnknown": true
     },
     {
       "id": "lc-ph-two-sum",
@@ -2268,7 +2292,8 @@
       "difficulty": "Easy",
       "submittedAt": "2026-06-11T06:30:00.000Z",
       "status": "Accepted",
-      "submissions": 2
+      "submissions": 2,
+      "timeUnknown": true
     },
     {
       "id": "lc-ph-majority-element",
@@ -2278,7 +2303,8 @@
       "difficulty": "Easy",
       "submittedAt": "2026-05-09T06:30:00.000Z",
       "status": "Accepted",
-      "submissions": 1
+      "submissions": 1,
+      "timeUnknown": true
     },
     {
       "id": "hr-ph-python-print",

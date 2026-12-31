@@ -674,7 +674,7 @@ export function PracticeHistoryPage({
           venue: venue === 'college' ? 'College' : 'Home',
           platform: item.platform,
           platformLabel: PLATFORM_LABELS[item.platform],
-          dateTimeIst: time ? `${date}, ${time} IST` : date,
+          dateTimeIst: !item.timeUnknown && time ? `${date}, ${time} IST` : date,
           result: item.status,
           url: getSafeHref(item.url),
         };
@@ -1575,9 +1575,11 @@ export function PracticeHistoryPage({
                       </td>
                       <td className="px-4 py-3.5 align-middle">
                         <p className="font-mono-num text-[13px] font-semibold text-zinc-100">{date}</p>
-                        <p className="mt-0.5 font-mono-num text-[11px] text-zinc-400">
-                          {time} IST
-                        </p>
+                        {!item.timeUnknown && time && (
+                          <p className="mt-0.5 font-mono-num text-[11px] text-zinc-400">
+                            {time} IST
+                          </p>
+                        )}
                       </td>
                       <td
                         className={`px-4 py-3.5 text-right align-middle text-[13px] font-semibold ${
@@ -1661,7 +1663,7 @@ export function PracticeHistoryPage({
                       <span aria-hidden="true">·</span>
                       <span className="font-mono-num">
                         {shortDate}
-                        {time ? `, ${time}` : ''}
+                        {!item.timeUnknown && time ? `, ${time}` : ''}
                       </span>
                       {showPill ? (
                         <span

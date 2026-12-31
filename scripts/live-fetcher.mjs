@@ -904,10 +904,12 @@ export function mergePracticeHistory(previous = [], fresh = []) {
       }
       const prevTs = Date.parse(prev.submittedAt) || 0;
       const nextTs = Date.parse(item.submittedAt) || 0;
+      const useFreshTime = !item.timeUnknown && (prev.timeUnknown || nextTs >= prevTs);
       byId.set(item.id, {
         ...prev,
         ...item,
-        submittedAt: nextTs >= prevTs ? item.submittedAt : prev.submittedAt,
+        submittedAt: useFreshTime ? item.submittedAt : prev.submittedAt,
+        ...(useFreshTime ? (item.timeUnknown ? { timeUnknown: true } : {}) : prev.timeUnknown ? { timeUnknown: true } : {}),
         submissions: Math.max(Number(prev.submissions) || 0, Number(item.submissions) || 0) || 1,
         topics:
           Array.isArray(item.topics) && item.topics.length > 0

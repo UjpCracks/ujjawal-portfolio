@@ -187,6 +187,8 @@ export interface PracticeHistoryItem {
   category?: 'dsa' | 'competitive' | 'sql' | 'languages';
   /** Per-problem topic tags fetched from the platform */
   topics?: string[];
+  /** True when only the calendar date is known (clock time should be hidden) */
+  timeUnknown?: boolean;
 }
 
 export interface PlatformBadge {
