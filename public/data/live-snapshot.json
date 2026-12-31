@@ -129,19 +129,25 @@
     "certificatesCount": 0
   },
   "codechef": {
-    "rating": 0,
-    "maxRating": 0,
-    "stars": 0,
-    "contestsAttended": 0,
-    "globalRank": 0,
+    "rating": 771,
+    "maxRating": 771,
+    "stars": 1,
+    "contestsAttended": 1,
+    "globalRank": 186062,
     "problemsSolved": 11,
     "latestContest": {
-      "name": "No contests yet",
+      "name": "Latest Rated Contest",
       "date": "",
-      "rank": 0,
-      "rating": 0
+      "rank": 186062,
+      "rating": 771
     },
-    "ratingHistory": []
+    "ratingHistory": [
+      {
+        "label": "Now",
+        "rating": 771,
+        "date": "Current"
+      }
+    ]
   },
   "codeforces": {
     "rating": 0,
