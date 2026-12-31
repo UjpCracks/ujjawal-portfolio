@@ -126,6 +126,92 @@ async function fetchJsonEndpoint(
   return null;
 }
 
+function mergeCodeChefStats(
+  base: CodeChefStats | null | undefined,
+  incoming: CodeChefStats | null | undefined
+): CodeChefStats | null {
+  if (!incoming) return base ?? null;
+  if (!base) return incoming;
+  const rating = incoming.rating > 0 ? incoming.rating : base.rating || 0;
+  const maxRating = Math.max(incoming.maxRating || 0, base.maxRating || 0, rating);
+  const stars = incoming.stars > 0 ? incoming.stars : base.stars || 0;
+  const globalRank = incoming.globalRank > 0 ? incoming.globalRank : base.globalRank || 0;
+  const problemsSolved = Math.max(incoming.problemsSolved || 0, base.problemsSolved || 0);
+  const contestsAttended = Math.max(
+    incoming.contestsAttended || 0,
+    base.contestsAttended || 0
+  );
+  const incomingHasContest =
+    (incoming.contestsAttended || 0) > 0 &&
+    incoming.latestContest?.name &&
+    incoming.latestContest.name !== 'No contests yet';
+  const latestContest = incomingHasContest
+    ? incoming.latestContest
+    : base.latestContest || incoming.latestContest;
+  const ratingHistory =
+    incoming.ratingHistory?.length > 0 ? incoming.ratingHistory : base.ratingHistory || [];
+  return {
+    ...incoming,
+    rating,
+    maxRating,
+    stars,
+    globalRank,
+    problemsSolved,
+    contestsAttended,
+    latestContest,
+    ratingHistory,
+  };
+}
+
+function mergeLeetCodeStats(
+  base: LeetCodeStats | null | undefined,
+  incoming: LeetCodeStats | null | undefined
+): LeetCodeStats | null {
+  if (!incoming) return base ?? null;
+  if (!base) return incoming;
+  return {
+    ...incoming,
+    contestsAttended: Math.max(
+      incoming.contestsAttended || 0,
+      base.contestsAttended || 0
+    ),
+    contestRating:
+      incoming.contestRating > 0 ? incoming.contestRating : base.contestRating || 0,
+    contestSolved: Math.max(incoming.contestSolved || 0, base.contestSolved || 0),
+    globalRanking:
+      incoming.globalRanking > 0 ? incoming.globalRanking : base.globalRanking || 0,
+  };
+}
+
+function mergeCodeforcesStats(
+  base: CodeforcesStats | null | undefined,
+  incoming: CodeforcesStats | null | undefined
+): CodeforcesStats | null {
+  if (!incoming) return base ?? null;
+  if (!base) return incoming;
+  const rating = incoming.rating > 0 ? incoming.rating : base.rating || 0;
+  const maxRating = Math.max(incoming.maxRating || 0, base.maxRating || 0, rating);
+  const bestRank =
+    typeof incoming.bestRank === 'number' && incoming.bestRank > 0
+      ? incoming.bestRank
+      : base.bestRank;
+  const rank =
+    incoming.rank && incoming.rank !== 'Unrated'
+      ? incoming.rank
+      : base.rank || incoming.rank;
+  return {
+    ...incoming,
+    contestsAttended: Math.max(
+      incoming.contestsAttended || 0,
+      base.contestsAttended || 0
+    ),
+    rating,
+    maxRating,
+    rank,
+    ...(typeof bestRank === 'number' && bestRank > 0 ? { bestRank } : {}),
+  };
+}
+
 function isValidCodeChefStats(cc: CodeChefStats | null | undefined): cc is CodeChefStats {
   if (!cc) return false;
   return (
@@ -138,7 +224,7 @@ function isValidCodeChefStats(cc: CodeChefStats | null | undefined): cc is CodeC
 
 /**
  * Merges a freshly fetched live snapshot into a previous/static snapshot without
- * overwriting valid platform stats with null or empty/zeroed scrapes.
+ * overwriting valid platform stats or recorded contests with null or zeroed scrapes.
  */
 export function mergeSnapshots(
   base: LiveSnapshot | null | undefined,
@@ -146,31 +232,18 @@ export function mergeSnapshots(
 ): LiveSnapshot {
   if (!base) return incoming;
 
-  const codechef = isValidCodeChefStats(incoming.codechef)
-    ? incoming.codechef.contestsAttended === 0 &&
-      (base.codechef?.contestsAttended ?? 0) > 0 &&
-      incoming.codechef.rating === base.codechef?.rating
-      ? {
-          ...incoming.codechef,
-          contestsAttended: base.codechef!.contestsAttended,
-          latestContest:
-            incoming.codechef.latestContest?.name === 'No contests yet'
-              ? base.codechef!.latestContest
-              : incoming.codechef.latestContest,
-        }
-      : incoming.codechef
-    : isValidCodeChefStats(base.codechef)
-      ? base.codechef
-      : incoming.codechef;
+  const codechef = mergeCodeChefStats(base.codechef, incoming.codechef);
+  const leetcode = mergeLeetCodeStats(base.leetcode, incoming.leetcode);
+  const codeforces = mergeCodeforcesStats(base.codeforces, incoming.codeforces);
 
   return {
     ...incoming,
     github: incoming.github ?? base.github,
-    leetcode: incoming.leetcode ?? base.leetcode,
+    leetcode,
     geeksforgeeks: incoming.geeksforgeeks ?? base.geeksforgeeks,
     hackerrank: incoming.hackerrank ?? base.hackerrank,
     codechef,
-    codeforces: incoming.codeforces ?? base.codeforces,
+    codeforces,
     projects: incoming.projects?.length ? incoming.projects : base.projects,
     topics: incoming.topics?.length ? incoming.topics : base.topics,
     badges: incoming.badges?.length ? incoming.badges : base.badges,
@@ -179,16 +252,14 @@ export function mergeSnapshots(
     practiceHistory: mergeHistoryLists(base.practiceHistory, incoming.practiceHistory),
     sources: {
       github: Boolean(incoming.sources?.github || incoming.github || base.github),
-      leetcode: Boolean(incoming.sources?.leetcode || incoming.leetcode || base.leetcode),
+      leetcode: Boolean(incoming.sources?.leetcode || leetcode),
       geeksforgeeks: Boolean(
         incoming.sources?.geeksforgeeks || incoming.geeksforgeeks || base.geeksforgeeks
       ),
       hackerrank: Boolean(incoming.sources?.hackerrank || incoming.hackerrank || base.hackerrank),
       codechef: Boolean(incoming.sources?.codechef || isValidCodeChefStats(codechef)),
       credly: Boolean(incoming.sources?.credly || incoming.credentials?.length || base.credentials?.length),
-      codeforces: Boolean(
-        incoming.sources?.codeforces || incoming.codeforces || base.codeforces
-      ),
+      codeforces: Boolean(incoming.sources?.codeforces || codeforces),
     },
   };
 }
@@ -223,7 +294,11 @@ export async function fetchFreshLiveSnapshot(forceFresh = false): Promise<LiveSn
   const endpoint = forceFresh ? `/api/live-sync?fresh=1&t=${Date.now()}` : '/api/live-sync';
   const request = fetchJsonEndpoint(endpoint, 2, 500)
     .then((data) => {
-      if (data) writeCachedSnapshot(data);
+      if (data) {
+        const merged = mergeSnapshots(readCachedSnapshot(), data);
+        writeCachedSnapshot(merged);
+        return merged;
+      }
       return data;
     })
     .finally(() => {
