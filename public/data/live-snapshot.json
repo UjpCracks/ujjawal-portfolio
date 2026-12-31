@@ -1403,7 +1403,7 @@
       "difficulty": "Easy",
       "submittedAt": "2026-12-26T03:15:59.000Z",
       "status": "Accepted",
-      "submissions": 2,
+      "submissions": 4,
       "topics": [
         "Math",
         "String",
@@ -1472,7 +1472,7 @@
       "difficulty": "Easy",
       "submittedAt": "2026-12-24T18:24:38.000Z",
       "status": "Accepted",
-      "submissions": 1,
+      "submissions": 2,
       "topics": [
         "Array",
         "Two Pointers"
@@ -1486,7 +1486,7 @@
       "difficulty": "Medium",
       "submittedAt": "2026-12-24T17:46:48.000Z",
       "status": "Accepted",
-      "submissions": 1,
+      "submissions": 3,
       "topics": [
         "Array",
         "Math",
@@ -1583,8 +1583,8 @@
       "url": "https://leetcode.com/problems/maximum-product-of-three-numbers/",
       "difficulty": "Easy",
       "submittedAt": "2026-12-23T09:22:42.000Z",
-      "status": "Accepted",
-      "submissions": 1,
+      "status": "Compile Error",
+      "submissions": 4,
       "topics": [
         "Array",
         "Math",
@@ -1612,11 +1612,21 @@
       "difficulty": "Easy",
       "submittedAt": "2026-12-23T08:24:23.000Z",
       "status": "Accepted",
-      "submissions": 1,
+      "submissions": 2,
       "topics": [
         "Array",
         "Simulation"
       ]
+    },
+    {
+      "id": "lc-ph-number-of-steps-to-reduce-a-number-in-binary-representation-to-one",
+      "platform": "leetcode",
+      "title": "1404. Number of Steps to Reduce a Number in Binary Representation to One",
+      "url": "https://leetcode.com/problems/number-of-steps-to-reduce-a-number-in-binary-representation-to-one/",
+      "difficulty": "Medium",
+      "submittedAt": "2026-12-23T06:30:00.000Z",
+      "status": "Runtime Error",
+      "submissions": 1
     },
     {
       "id": "lc-ph-minimum-moves-to-reach-target-score",
@@ -1626,7 +1636,7 @@
       "difficulty": "Medium",
       "submittedAt": "2026-12-22T21:41:26.000Z",
       "status": "Accepted",
-      "submissions": 1,
+      "submissions": 3,
       "topics": [
         "Math",
         "Greedy"
@@ -1654,7 +1664,7 @@
       "difficulty": "Easy",
       "submittedAt": "2026-12-22T20:41:36.000Z",
       "status": "Accepted",
-      "submissions": 1,
+      "submissions": 2,
       "topics": [
         "Math",
         "Greedy"
@@ -1668,7 +1678,7 @@
       "difficulty": "Easy",
       "submittedAt": "2026-12-22T20:25:36.000Z",
       "status": "Accepted",
-      "submissions": 1,
+      "submissions": 2,
       "topics": [
         "Math",
         "Bit Manipulation",
@@ -1714,6 +1724,56 @@
       "topics": [
         "Arrays"
       ]
+    },
+    {
+      "id": "lc-ph-add-digits",
+      "platform": "leetcode",
+      "title": "258. Add Digits",
+      "url": "https://leetcode.com/problems/add-digits/",
+      "difficulty": "Easy",
+      "submittedAt": "2026-12-22T06:30:00.000Z",
+      "status": "Accepted",
+      "submissions": 1
+    },
+    {
+      "id": "lc-ph-power-of-two",
+      "platform": "leetcode",
+      "title": "231. Power of Two",
+      "url": "https://leetcode.com/problems/power-of-two/",
+      "difficulty": "Easy",
+      "submittedAt": "2026-12-22T06:30:00.000Z",
+      "status": "Accepted",
+      "submissions": 3
+    },
+    {
+      "id": "lc-ph-sqrtx",
+      "platform": "leetcode",
+      "title": "69. Sqrt(x)",
+      "url": "https://leetcode.com/problems/sqrtx/",
+      "difficulty": "Easy",
+      "submittedAt": "2026-12-22T06:30:00.000Z",
+      "status": "Restrictions Failed",
+      "submissions": 2
+    },
+    {
+      "id": "lc-ph-divide-two-integers",
+      "platform": "leetcode",
+      "title": "29. Divide Two Integers",
+      "url": "https://leetcode.com/problems/divide-two-integers/",
+      "difficulty": "Medium",
+      "submittedAt": "2026-12-22T06:30:00.000Z",
+      "status": "Restrictions Failed",
+      "submissions": 1
+    },
+    {
+      "id": "lc-ph-plus-one",
+      "platform": "leetcode",
+      "title": "66. Plus One",
+      "url": "https://leetcode.com/problems/plus-one/",
+      "difficulty": "Easy",
+      "submittedAt": "2026-12-22T06:30:00.000Z",
+      "status": "Accepted",
+      "submissions": 6
     },
     {
       "id": "hr-ph-c-tutorial-basic-data-types",
@@ -1796,6 +1856,36 @@
       ]
     },
     {
+      "id": "lc-ph-count-of-smaller-numbers-after-self",
+      "platform": "leetcode",
+      "title": "315. Count of Smaller Numbers After Self",
+      "url": "https://leetcode.com/problems/count-of-smaller-numbers-after-self/",
+      "difficulty": "Hard",
+      "submittedAt": "2026-12-21T06:30:00.000Z",
+      "status": "Time Limit Exceeded",
+      "submissions": 2
+    },
+    {
+      "id": "lc-ph-neither-minimum-nor-maximum",
+      "platform": "leetcode",
+      "title": "2733. Neither Minimum nor Maximum",
+      "url": "https://leetcode.com/problems/neither-minimum-nor-maximum/",
+      "difficulty": "Easy",
+      "submittedAt": "2026-12-21T06:30:00.000Z",
+      "status": "Accepted",
+      "submissions": 2
+    },
+    {
+      "id": "lc-ph-fizz-buzz",
+      "platform": "leetcode",
+      "title": "412. Fizz Buzz",
+      "url": "https://leetcode.com/problems/fizz-buzz/",
+      "difficulty": "Easy",
+      "submittedAt": "2026-12-21T06:30:00.000Z",
+      "status": "Accepted",
+      "submissions": 1
+    },
+    {
       "id": "gfg-ph-Basic-705382",
       "platform": "geeksforgeeks",
       "title": "Sum of Array",
@@ -1820,6 +1910,86 @@
       "topics": [
         "Mathematics"
       ]
+    },
+    {
+      "id": "lc-ph-how-many-numbers-are-smaller-than-the-current-number",
+      "platform": "leetcode",
+      "title": "1365. How Many Numbers Are Smaller Than the Current Number",
+      "url": "https://leetcode.com/problems/how-many-numbers-are-smaller-than-the-current-number/",
+      "difficulty": "Easy",
+      "submittedAt": "2026-12-20T06:30:00.000Z",
+      "status": "Accepted",
+      "submissions": 2
+    },
+    {
+      "id": "lc-ph-find-numbers-with-even-number-of-digits",
+      "platform": "leetcode",
+      "title": "1295. Find Numbers with Even Number of Digits",
+      "url": "https://leetcode.com/problems/find-numbers-with-even-number-of-digits/",
+      "difficulty": "Easy",
+      "submittedAt": "2026-12-20T06:30:00.000Z",
+      "status": "Accepted",
+      "submissions": 2
+    },
+    {
+      "id": "lc-ph-third-maximum-number",
+      "platform": "leetcode",
+      "title": "414. Third Maximum Number",
+      "url": "https://leetcode.com/problems/third-maximum-number/",
+      "difficulty": "Easy",
+      "submittedAt": "2026-12-20T06:30:00.000Z",
+      "status": "Accepted",
+      "submissions": 5
+    },
+    {
+      "id": "lc-ph-subtract-the-product-and-sum-of-digits-of-an-integer",
+      "platform": "leetcode",
+      "title": "1281. Subtract the Product and Sum of Digits of an Integer",
+      "url": "https://leetcode.com/problems/subtract-the-product-and-sum-of-digits-of-an-integer/",
+      "difficulty": "Easy",
+      "submittedAt": "2026-12-20T06:30:00.000Z",
+      "status": "Accepted",
+      "submissions": 2
+    },
+    {
+      "id": "lc-ph-running-sum-of-1d-array",
+      "platform": "leetcode",
+      "title": "1480. Running Sum of 1d Array",
+      "url": "https://leetcode.com/problems/running-sum-of-1d-array/",
+      "difficulty": "Easy",
+      "submittedAt": "2026-12-19T06:30:00.000Z",
+      "status": "Accepted",
+      "submissions": 2
+    },
+    {
+      "id": "lc-ph-divisible-and-non-divisible-sums-difference",
+      "platform": "leetcode",
+      "title": "2894. Divisible and Non-divisible Sums Difference",
+      "url": "https://leetcode.com/problems/divisible-and-non-divisible-sums-difference/",
+      "difficulty": "Easy",
+      "submittedAt": "2026-12-19T06:30:00.000Z",
+      "status": "Accepted",
+      "submissions": 2
+    },
+    {
+      "id": "lc-ph-convert-the-temperature",
+      "platform": "leetcode",
+      "title": "2469. Convert the Temperature",
+      "url": "https://leetcode.com/problems/convert-the-temperature/",
+      "difficulty": "Easy",
+      "submittedAt": "2026-12-19T06:30:00.000Z",
+      "status": "Accepted",
+      "submissions": 1
+    },
+    {
+      "id": "lc-ph-add-two-integers",
+      "platform": "leetcode",
+      "title": "2235. Add Two Integers",
+      "url": "https://leetcode.com/problems/add-two-integers/",
+      "difficulty": "Easy",
+      "submittedAt": "2026-12-19T06:30:00.000Z",
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "gfg-ph-Basic-700269",
@@ -1904,6 +2074,26 @@
       ]
     },
     {
+      "id": "lc-ph-missing-number",
+      "platform": "leetcode",
+      "title": "268. Missing Number",
+      "url": "https://leetcode.com/problems/missing-number/",
+      "difficulty": "Easy",
+      "submittedAt": "2026-12-16T06:30:00.000Z",
+      "status": "Accepted",
+      "submissions": 2
+    },
+    {
+      "id": "lc-ph-number-of-steps-to-reduce-a-number-to-zero",
+      "platform": "leetcode",
+      "title": "1342. Number of Steps to Reduce a Number to Zero",
+      "url": "https://leetcode.com/problems/number-of-steps-to-reduce-a-number-to-zero/",
+      "difficulty": "Easy",
+      "submittedAt": "2026-12-16T06:30:00.000Z",
+      "status": "Accepted",
+      "submissions": 1
+    },
+    {
       "id": "gfg-ph-Easy-703783",
       "platform": "geeksforgeeks",
       "title": "Armstrong Numbers",
@@ -1954,6 +2144,16 @@
       "topics": [
         "pattern-printing"
       ]
+    },
+    {
+      "id": "lc-ph-reverse-integer",
+      "platform": "leetcode",
+      "title": "7. Reverse Integer",
+      "url": "https://leetcode.com/problems/reverse-integer/",
+      "difficulty": "Medium",
+      "submittedAt": "2026-12-15T06:30:00.000Z",
+      "status": "Accepted",
+      "submissions": 3
     },
     {
       "id": "gfg-ph-Basic-705359",
@@ -2019,6 +2219,66 @@
       "topics": [
         "Number Theory"
       ]
+    },
+    {
+      "id": "lc-ph-check-divisibility-by-digit-sum-and-product",
+      "platform": "leetcode",
+      "title": "3622. Check Divisibility by Digit Sum and Product",
+      "url": "https://leetcode.com/problems/check-divisibility-by-digit-sum-and-product/",
+      "difficulty": "Easy",
+      "submittedAt": "2026-12-14T06:30:00.000Z",
+      "status": "Accepted",
+      "submissions": 2
+    },
+    {
+      "id": "lc-ph-sum-multiples",
+      "platform": "leetcode",
+      "title": "2652. Sum Multiples",
+      "url": "https://leetcode.com/problems/sum-multiples/",
+      "difficulty": "Easy",
+      "submittedAt": "2026-12-14T06:30:00.000Z",
+      "status": "Accepted",
+      "submissions": 1
+    },
+    {
+      "id": "lc-ph-count-the-digits-that-divide-a-number",
+      "platform": "leetcode",
+      "title": "2520. Count the Digits That Divide a Number",
+      "url": "https://leetcode.com/problems/count-the-digits-that-divide-a-number/",
+      "difficulty": "Easy",
+      "submittedAt": "2026-12-14T06:30:00.000Z",
+      "status": "Accepted",
+      "submissions": 1
+    },
+    {
+      "id": "lc-ph-palindrome-number",
+      "platform": "leetcode",
+      "title": "9. Palindrome Number",
+      "url": "https://leetcode.com/problems/palindrome-number/",
+      "difficulty": "Easy",
+      "submittedAt": "2026-12-14T06:30:00.000Z",
+      "status": "Accepted",
+      "submissions": 1
+    },
+    {
+      "id": "lc-ph-two-sum",
+      "platform": "leetcode",
+      "title": "1. Two Sum",
+      "url": "https://leetcode.com/problems/two-sum/",
+      "difficulty": "Easy",
+      "submittedAt": "2026-06-11T06:30:00.000Z",
+      "status": "Accepted",
+      "submissions": 2
+    },
+    {
+      "id": "lc-ph-majority-element",
+      "platform": "leetcode",
+      "title": "169. Majority Element",
+      "url": "https://leetcode.com/problems/majority-element/",
+      "difficulty": "Easy",
+      "submittedAt": "2026-05-09T06:30:00.000Z",
+      "status": "Accepted",
+      "submissions": 1
     },
     {
       "id": "hr-ph-python-print",
