@@ -373,6 +373,7 @@ export function PracticeHistoryPage({
   const [categoryFilters, setCategoryFilters] = useState<Array<Exclude<CategoryFilter, 'all'>>>([]);
   const [difficultyFilters, setDifficultyFilters] = useState<Array<Exclude<DifficultyFilter, 'all'>>>([]);
   const [venueFilters, setVenueFilters] = useState<Array<Exclude<VenueFilter, 'all'>>>([]);
+  const [statusFilters, setStatusFilters] = useState<Array<'accepted' | 'failed'>>([]);
   const [topicFilters, setTopicFilters] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [datePreset, setDatePreset] = useState<DatePreset>('all');
@@ -388,6 +389,7 @@ export function PracticeHistoryPage({
     setCategoryFilters([]);
     setDifficultyFilters([]);
     setVenueFilters([]);
+    setStatusFilters([]);
     setTopicFilters([]);
     setSearchQuery('');
     setDatePreset('all');
@@ -579,6 +581,11 @@ export function PracticeHistoryPage({
         return venueFilters.includes(venue);
       })
       .filter((item) => {
+        if (statusFilters.length === 0) return true;
+        const bucket = item.status === 'Accepted' ? 'accepted' : 'failed';
+        return statusFilters.includes(bucket);
+      })
+      .filter((item) => {
         if (topicFilters.length === 0) return true;
         return (
           Array.isArray(item.topics) &&
@@ -627,7 +634,7 @@ export function PracticeHistoryPage({
         const diff = new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime();
         return sortDir === 'desc' ? diff : -diff;
       });
-  }, [items, categoryFilters, platformFilters, difficultyFilters, venueFilters, topicFilters, searchQuery, venueOverrides, datePreset, dateFrom, dateTo, sortDir]);
+  }, [items, categoryFilters, platformFilters, difficultyFilters, venueFilters, statusFilters, topicFilters, searchQuery, venueOverrides, datePreset, dateFrom, dateTo, sortDir]);
 
   const availableTopics = useMemo(() => {
     const counts = new Map<string, number>();
@@ -660,7 +667,9 @@ export function PracticeHistoryPage({
 
   const sheetRows = useMemo<SheetRow[]>(
     () =>
-      filtered.map((item, idx) => {
+      filtered
+        .filter((item) => item.status === 'Accepted')
+        .map((item, idx) => {
         const { name, code } = formatProblemTitle(item.title);
         const { date, time } = formatIstDateTime(item.submittedAt);
         const venue = venueOverrides?.[item.id] ?? (item.venue === 'college' ? 'college' : 'home');
@@ -741,6 +750,7 @@ export function PracticeHistoryPage({
     categoryFilters.length +
     difficultyFilters.length +
     venueFilters.length +
+    statusFilters.length +
     topicFilters.length +
     (datePreset !== 'all' && (datePreset !== 'custom' || dateFrom || dateTo) ? 1 : 0);
 
@@ -1159,6 +1169,48 @@ export function PracticeHistoryPage({
                         );
                       })}
                     </div>
+                  </div>
+                </div>
+
+                {/* Result filter (Accepted / Rejected & Failed) */}
+                <div className="border-t border-white/[0.06] pt-2.5">
+                  <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+                    Result
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {(
+                      [
+                        { id: 'all', label: 'All' },
+                        { id: 'accepted', label: 'Accepted' },
+                        { id: 'failed', label: 'Rejected / Failed' },
+                      ] as const
+                    ).map((opt) => {
+                      const active =
+                        opt.id === 'all'
+                          ? statusFilters.length === 0
+                          : statusFilters.includes(opt.id);
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() =>
+                            opt.id === 'all'
+                              ? setStatusFilters([])
+                              : setStatusFilters((prev) => toggleItem(prev, opt.id))
+                          }
+                          aria-pressed={active}
+                          className={`rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                            active
+                              ? opt.id === 'failed'
+                                ? 'border-[#ef4444]/50 bg-[#ef4444]/15 text-red-200'
+                                : 'border-[#22c55e]/50 bg-[#22c55e]/15 text-white'
+                              : 'border-white/[0.08] bg-[#1b1b1b] text-zinc-400 hover:border-white/20 hover:text-zinc-200'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 
