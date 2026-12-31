@@ -586,14 +586,25 @@ export function PracticeHistoryPage({
         );
       })
       .filter((item) => {
-        const q = searchQuery.trim().toLowerCase();
-        if (!q) return true;
-        const inTitle = item.title.toLowerCase().includes(q);
-        const inPlatform = PLATFORM_LABELS[item.platform].toLowerCase().includes(q);
+        const rawQ = searchQuery.trim().toLowerCase();
+        if (!rawQ) return true;
+        const cleanQ = rawQ.replace(/^[#(\s]+|[)\s]+$/g, '').replace(/\s+/g, ' ');
+        if (!cleanQ) return true;
+        const { name, code } = formatProblemTitle(item.title);
+        const nameLower = name.toLowerCase();
+        const codeLower = (code ?? '').toLowerCase();
+        const displayLower = code ? `${nameLower} (${codeLower})` : nameLower;
+        const inTitle =
+          item.title.toLowerCase().includes(cleanQ) ||
+          nameLower.includes(cleanQ) ||
+          displayLower.includes(cleanQ);
+        const inCode = codeLower !== '' && codeLower.includes(cleanQ);
+        const inUrl = (item.url || '').toLowerCase().includes(cleanQ);
+        const inPlatform = PLATFORM_LABELS[item.platform].toLowerCase().includes(cleanQ);
         const inTopics =
           Array.isArray(item.topics) &&
-          item.topics.some((t) => t.toLowerCase().includes(q));
-        return inTitle || inPlatform || inTopics;
+          item.topics.some((t) => t.toLowerCase().includes(cleanQ));
+        return inTitle || inCode || inUrl || inPlatform || inTopics;
       })
       .filter((item) => {
         const itemDate = toIstDateKey(item.submittedAt);
