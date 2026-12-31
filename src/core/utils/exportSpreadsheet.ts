@@ -1,6 +1,8 @@
 import type { PracticeHistoryItem } from '../types';
 
 export interface SheetRow {
+  id?: string;
+  dateKey?: string;
   index: number;
   title: string;
   category: string;
@@ -168,7 +170,7 @@ export function buildSpreadsheetTsv(rows: SheetRow[]): string {
   const header = SHEET_COLUMNS.map((c) => c.label).join('\t');
   const sanitizeCell = (v: string | number) => String(v).replace(/[\t\r\n]+/g, ' ');
   const body = rows.map((r) =>
-    SHEET_COLUMNS.map((c) => sanitizeCell(r[c.key])).join('\t')
+    SHEET_COLUMNS.map((c) => sanitizeCell(r[c.key] ?? '')).join('\t')
   );
   return [header, ...body].join('\n');
 }

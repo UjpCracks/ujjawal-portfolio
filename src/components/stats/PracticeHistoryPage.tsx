@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, Calendar, Check, ChevronDown, ChevronRight, Copy, Database, Download, ExternalLink, Eye, Filter, GraduationCap, Home, Info, RotateCcw, Search, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Calendar, Check, ChevronDown, ChevronRight, Copy, Database, Download, ExternalLink, Eye, Filter, GraduationCap, Home, Info, Pencil, RotateCcw, Search, X } from 'lucide-react';
 import { getHeatmapIntensityLevel, HEATMAP_LEVEL_COLORS } from '../../core/config';
 import { dateKeyToDayNumber, formatReadableDate, shiftDateKey, toTimezoneDateKey } from '../../core/activity/normalize';
 import {
@@ -340,6 +340,8 @@ export function PracticeHistoryPage({
   isOwner = false,
   venueOverrides,
   onSetVenue,
+  sheetDateOverrides,
+  onSetSheetDate,
 }: {
   items: PracticeHistoryItem[];
   streak: StreakEngineResult;
@@ -349,6 +351,8 @@ export function PracticeHistoryPage({
   isOwner?: boolean;
   venueOverrides?: Record<string, 'home' | 'college'>;
   onSetVenue?: (id: string, venue: 'home' | 'college') => void;
+  sheetDateOverrides?: Record<string, string>;
+  onSetSheetDate?: (id: string, dateKey: string | null) => void;
 }) {
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const filterRef = useRef<HTMLDivElement | null>(null);
@@ -369,6 +373,8 @@ export function PracticeHistoryPage({
   const [previewOpen, setPreviewOpen] = useState(false);
   const [sheetsGuideOpen, setSheetsGuideOpen] = useState(false);
   const [copiedSheet, setCopiedSheet] = useState(false);
+  const [editingDateRowId, setEditingDateRowId] = useState<string | null>(null);
+  const [editingDateValue, setEditingDateValue] = useState('');
   const [platformFilters, setPlatformFilters] = useState<Array<Exclude<PlatformFilter, 'all'>>>([]);
   const [categoryFilters, setCategoryFilters] = useState<Array<Exclude<CategoryFilter, 'all'>>>([]);
   const [difficultyFilters, setDifficultyFilters] = useState<Array<Exclude<DifficultyFilter, 'all'>>>([]);
@@ -676,20 +682,28 @@ export function PracticeHistoryPage({
           const cat = getItemCategory(item);
 
           // For College problems in the spreadsheet ONLY: map Tuesday -> Monday, Thursday -> Wednesday, date only.
+          // If the Owner saved a manual date override for this row, always use that.
+          const istKey = toIstDateKey(item.submittedAt);
+          const manualDateKey = sheetDateOverrides?.[item.id];
+          let resolvedDateKey = istKey;
           let sheetDateTime = !item.timeUnknown && time ? `${date}, ${time} IST` : date;
-          if (venue === 'college') {
-            const istKey = toIstDateKey(item.submittedAt);
+          if (manualDateKey && /^\d{4}-\d{2}-\d{2}$/.test(manualDateKey)) {
+            resolvedDateKey = manualDateKey;
+            sheetDateTime = formatReadableDate(manualDateKey);
+          } else if (venue === 'college') {
             if (istKey) {
               const [y, m, d] = istKey.split('-').map(Number);
               const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
-              const adjustedKey = dow === 2 || dow === 4 ? shiftDateKey(istKey, -1) : istKey;
-              sheetDateTime = formatReadableDate(adjustedKey);
+              resolvedDateKey = dow === 2 || dow === 4 ? shiftDateKey(istKey, -1) : istKey;
+              sheetDateTime = formatReadableDate(resolvedDateKey);
             } else {
               sheetDateTime = date;
             }
           }
 
           return {
+            id: item.id,
+            dateKey: resolvedDateKey,
             index: idx + 1,
             title: code ? `${name} (${code})` : name,
             category: CATEGORY_LABELS[cat],
@@ -703,7 +717,7 @@ export function PracticeHistoryPage({
             url: getSafeHref(item.url),
           };
         }),
-    [filtered, venueOverrides]
+    [filtered, venueOverrides, sheetDateOverrides]
   );
 
   const copyRichTableForSheets = async (): Promise<boolean> => {
@@ -2005,7 +2019,69 @@ export function PracticeHistoryPage({
                           {row.venue}
                         </td>
                         <td className="whitespace-nowrap border-b border-r border-[#E5E7EB] px-2.5 py-1 font-mono-num">
-                          {row.dateTimeIst}
+                          {isOwner && onSetSheetDate && row.id && editingDateRowId === row.id ? (
+                            <div className="inline-flex items-center gap-1">
+                              <input
+                                type="date"
+                                value={editingDateValue}
+                                onChange={(e) => setEditingDateValue(e.target.value)}
+                                className="rounded border border-[#1E3A5F]/40 bg-white px-1.5 py-0.5 text-[10.5px] text-[#1E293B] focus:outline-none"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (row.id && /^\d{4}-\d{2}-\d{2}$/.test(editingDateValue)) {
+                                    onSetSheetDate(row.id, editingDateValue);
+                                  }
+                                  setEditingDateRowId(null);
+                                }}
+                                aria-label="Save sheet date"
+                                className="inline-flex h-5 w-5 items-center justify-center rounded bg-[#22c55e] text-black hover:opacity-90"
+                              >
+                                <Check className="h-3 w-3" />
+                              </button>
+                              {sheetDateOverrides?.[row.id] && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    if (row.id) onSetSheetDate(row.id, null);
+                                    setEditingDateRowId(null);
+                                  }}
+                                  aria-label="Reset to auto date"
+                                  title="Reset to auto date"
+                                  className="inline-flex h-5 w-5 items-center justify-center rounded bg-zinc-200 text-zinc-700 hover:bg-zinc-300"
+                                >
+                                  <RotateCcw className="h-2.5 w-2.5" />
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => setEditingDateRowId(null)}
+                                aria-label="Cancel date edit"
+                                className="inline-flex h-5 w-5 items-center justify-center rounded bg-zinc-200 text-zinc-700 hover:bg-zinc-300"
+                              >
+                                <X className="h-3 w-3" />
+                              </button>
+                            </div>
+                          ) : (
+                            <span className="inline-flex items-center gap-1.5">
+                              <span>{row.dateTimeIst}</span>
+                              {isOwner && onSetSheetDate && row.id && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setEditingDateRowId(row.id ?? null);
+                                    setEditingDateValue(row.dateKey ?? '');
+                                  }}
+                                  aria-label="Edit spreadsheet date"
+                                  title="Edit spreadsheet date"
+                                  className="inline-flex h-4 w-4 items-center justify-center rounded text-[#475569] opacity-60 transition-opacity hover:bg-black/10 hover:opacity-100"
+                                >
+                                  <Pencil className="h-2.5 w-2.5" />
+                                </button>
+                              )}
+                            </span>
+                          )}
                         </td>
                         <td className="border-b border-r border-[#E5E7EB] px-2 py-1 text-center">
                           {row.result}

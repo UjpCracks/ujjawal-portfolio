@@ -71,6 +71,23 @@ function sanitizeFeaturedPayload(body) {
     out.venueOverrides = cleaned;
   }
 
+  if ('sheetDateOverrides' in body) {
+    if (!body.sheetDateOverrides || typeof body.sheetDateOverrides !== 'object' || Array.isArray(body.sheetDateOverrides)) {
+      return null;
+    }
+    const entries = Object.entries(body.sheetDateOverrides);
+    if (entries.length > MAX_VENUE_OVERRIDES) return null;
+    const cleaned = {};
+    for (const [rawKey, rawVal] of entries) {
+      const key = sanitizeId(rawKey);
+      if (!key) continue;
+      if (typeof rawVal === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(rawVal.trim())) {
+        cleaned[key] = rawVal.trim();
+      }
+    }
+    out.sheetDateOverrides = cleaned;
+  }
+
   return out;
 }
 

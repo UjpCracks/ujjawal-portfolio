@@ -100,6 +100,7 @@ export default function App() {
   });
   const [hiddenProjectIdsState, setHiddenProjectIdsState] = useState<string[]>([]);
   const [venueOverrides, setVenueOverrides] = useState<Record<string, 'home' | 'college'>>({});
+  const [sheetDateOverrides, setSheetDateOverrides] = useState<Record<string, string>>({});
 
   // Always land at the Hero section (top of page) on fresh open or reload
   useEffect(() => {
@@ -451,6 +452,7 @@ export default function App() {
             featuredProjectId?: string | null;
             hiddenProjectIds?: string[];
             venueOverrides?: Record<string, unknown>;
+            sheetDateOverrides?: Record<string, unknown>;
           } | null
         ) => {
           if (!active || !data) return;
@@ -473,6 +475,13 @@ export default function App() {
             }
             setVenueOverrides(cleanVenues);
           }
+          if (data.sheetDateOverrides && typeof data.sheetDateOverrides === 'object' && !Array.isArray(data.sheetDateOverrides)) {
+            const cleanDates: Record<string, string> = {};
+            for (const [k, v] of Object.entries(data.sheetDateOverrides)) {
+              if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) cleanDates[k] = v;
+            }
+            setSheetDateOverrides(cleanDates);
+          }
         }
       )
       .catch(() => {
@@ -489,6 +498,7 @@ export default function App() {
     featuredProjectId?: string | null;
     hiddenProjectIds?: string[];
     venueOverrides?: Record<string, 'home' | 'college'>;
+    sheetDateOverrides?: Record<string, string>;
   }) => {
     try {
       const res = await fetch('/api/featured', {
@@ -553,6 +563,20 @@ export default function App() {
     setVenueOverrides((prev) => {
       const next = { ...prev, [id]: venue };
       void persistFeaturedPatch({ venueOverrides: next });
+      return next;
+    });
+  };
+
+  const handleSetSheetDate = (id: string, dateKey: string | null) => {
+    if (!isOwner) return;
+    setSheetDateOverrides((prev) => {
+      const next = { ...prev };
+      if (dateKey && /^\d{4}-\d{2}-\d{2}$/.test(dateKey)) {
+        next[id] = dateKey;
+      } else {
+        delete next[id];
+      }
+      void persistFeaturedPatch({ sheetDateOverrides: next });
       return next;
     });
   };
@@ -1079,6 +1103,8 @@ export default function App() {
                 isOwner={isOwner}
                 venueOverrides={venueOverrides}
                 onSetVenue={handleSetProblemVenue}
+                sheetDateOverrides={sheetDateOverrides}
+                onSetSheetDate={handleSetSheetDate}
               />
             )}
 
