@@ -1781,11 +1781,11 @@ export function PracticeHistoryPage({
                     type="button"
                     onClick={() => void handleOpenInGoogleSheets()}
                     aria-label="Open in Google Sheets"
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/12 bg-white/[0.06] transition-colors hover:border-[#0F9D58]/50 hover:bg-[#0F9D58]/15"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:border-[#0F9D58]/50 hover:bg-[#0F9D58]/15 hover:text-white"
                   >
                     <svg
                       viewBox="0 0 24 24"
-                      className="h-4.5 w-4.5"
+                      className="h-4 w-4 shrink-0"
                       aria-hidden="true"
                     >
                       <path
@@ -1798,6 +1798,7 @@ export function PracticeHistoryPage({
                         d="M7.5 11.5h9v7h-9v-7Zm1 1v2h3v-2h-3Zm4 0v2h3v-2h-3Zm-4 3v2h3v-2h-3Zm4 0v2h3v-2h-3Z"
                       />
                     </svg>
+                    <span>Sheets</span>
                   </button>
                 </SimpleTooltip>
                 <button
