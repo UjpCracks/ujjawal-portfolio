@@ -1463,13 +1463,13 @@ export function PracticeHistoryPage({
                     <div className="flex min-w-0 items-center gap-2">
                       {isAccepted ? (
                         <Check
-                          className="h-4 w-4 shrink-0 text-[#22c55e]"
+                          className="h-[14.5px] w-[14.5px] shrink-0 text-[#22c55e]"
                           strokeWidth={2.5}
                           aria-hidden="true"
                         />
                       ) : (
                         <X
-                          className="h-4 w-4 shrink-0 text-[#ef4444]"
+                          className="h-[14.5px] w-[14.5px] shrink-0 text-[#ef4444]"
                           strokeWidth={2.5}
                           aria-hidden="true"
                         />
@@ -1478,7 +1478,7 @@ export function PracticeHistoryPage({
                         href={safeUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="truncate text-[14.5px] font-medium text-zinc-100 hover:text-[#22c55e]"
+                        className="truncate text-[13.5px] font-medium text-zinc-100 hover:text-[#22c55e]"
                       >
                         {(() => {
                           const { name, code } = formatProblemTitle(item.title);
@@ -1486,7 +1486,7 @@ export function PracticeHistoryPage({
                             <>
                               {name}
                               {code && (
-                                <span className="ml-1 font-mono-num text-[12px] font-normal text-zinc-500">
+                                <span className="ml-1 font-mono-num text-[11px] font-normal text-zinc-500">
                                   ({code})
                                 </span>
                               )}
@@ -1497,7 +1497,7 @@ export function PracticeHistoryPage({
                     </div>
                     {item.difficulty && (
                       <span
-                        className={`shrink-0 text-[12px] font-semibold ${DIFFICULTY_STYLES[item.difficulty]}`}
+                        className={`shrink-0 text-[11px] font-semibold ${DIFFICULTY_STYLES[item.difficulty]}`}
                       >
                         {item.difficulty}
                       </span>
@@ -1505,9 +1505,9 @@ export function PracticeHistoryPage({
                   </div>
 
                   {/* Row 2: quiet metadata line (platform · date · time · venue) */}
-                  <div className="mt-1.5 flex items-center justify-between gap-2 pl-6 text-[11.5px] text-zinc-500">
+                  <div className="mt-1.5 flex items-center justify-between gap-2 pl-[22.5px] text-[10.5px] text-zinc-500">
                     <div className="flex min-w-0 items-center gap-1.5 whitespace-nowrap">
-                      <PlatformLogo platform={item.platform} className="h-3.5 w-3.5 shrink-0" />
+                      <PlatformLogo platform={item.platform} className="h-[12.5px] w-[12.5px] shrink-0" />
                       <span className="text-zinc-400">
                         {item.platform === 'geeksforgeeks' ? 'GFG' : PLATFORM_LABELS[item.platform]}
                       </span>
@@ -1561,9 +1561,9 @@ export function PracticeHistoryPage({
                           className={`ml-0.5 inline-flex items-center ${isOwner && onSetVenue ? 'cursor-context-menu' : ''}`}
                         >
                           {venue === 'college' ? (
-                            <GraduationCap className="h-3.5 w-3.5 shrink-0 text-[#22c55e]" aria-hidden="true" />
+                            <GraduationCap className="h-[12.5px] w-[12.5px] shrink-0 text-[#22c55e]" aria-hidden="true" />
                           ) : (
-                            <Home className="h-3.5 w-3.5 shrink-0 text-zinc-500" aria-hidden="true" />
+                            <Home className="h-[12.5px] w-[12.5px] shrink-0 text-zinc-500" aria-hidden="true" />
                           )}
                         </span>
                       )}
