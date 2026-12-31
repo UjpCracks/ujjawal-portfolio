@@ -841,29 +841,82 @@ export function PracticeHistoryPage({
         })()}
       </SectionCard>
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <h3 className="text-lg font-semibold tracking-tight text-white">
-            Practice History
-          </h3>
-          <SimpleTooltip
-            content={
-              categoryFilters.length === 1 && categoryFilters[0] === 'sql'
-                ? `Showing ${filtered.length} SQL / Database ${filtered.length === 1 ? 'problem' : 'problems'}.`
-                : `Showing ${filtered.length} ${filtered.length === 1 ? 'problem' : 'problems'} across LeetCode, GeeksforGeeks, Codeforces, HackerRank, and CodeChef${categoryFilters.length === 0 && sqlCount > 0 ? ` (excludes ${sqlCount} SQL)` : ''}.`
-            }
-          >
-            <span
-              aria-label={`Showing ${filtered.length} problems`}
-              className="inline-flex text-zinc-500 transition-colors hover:text-zinc-300"
-            >
-              <Info className="h-3.5 w-3.5" />
+      <div className="space-y-2.5 sm:flex sm:items-center sm:justify-between sm:gap-3 sm:space-y-0">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <h3 className="whitespace-nowrap text-[17px] font-semibold tracking-tight text-white sm:text-lg">
+              Practice History
+            </h3>
+            <span className="hidden sm:inline-flex">
+              <SimpleTooltip
+                content={
+                  categoryFilters.length === 1 && categoryFilters[0] === 'sql'
+                    ? `Showing ${filtered.length} SQL / Database ${filtered.length === 1 ? 'problem' : 'problems'}.`
+                    : `Showing ${filtered.length} ${filtered.length === 1 ? 'problem' : 'problems'} across LeetCode, GeeksforGeeks, Codeforces, HackerRank, and CodeChef${categoryFilters.length === 0 && sqlCount > 0 ? ` (excludes ${sqlCount} SQL)` : ''}.`
+                }
+              >
+                <span
+                  aria-label={`Showing ${filtered.length} problems`}
+                  className="inline-flex text-zinc-500 transition-colors hover:text-zinc-300"
+                >
+                  <Info className="h-3.5 w-3.5" />
+                </span>
+              </SimpleTooltip>
             </span>
-          </SimpleTooltip>
+          </div>
+
+          {/* Mobile-only right controls on the same row as Practice History */}
+          <div className="flex shrink-0 items-center gap-1.5 sm:hidden">
+            <div
+              role="group"
+              aria-label="Spreadsheet actions"
+              className="inline-flex items-center overflow-hidden rounded-full border border-white/12 bg-[#181818]"
+            >
+              <button
+                type="button"
+                disabled={sheetRows.length === 0}
+                onClick={() => downloadSolvedProblemsXls(sheetRows)}
+                aria-label={`Download ${SHEET_FILENAME}`}
+                className="inline-flex items-center justify-center px-2.5 py-1.5 text-zinc-300 transition-colors hover:bg-white/[0.06] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <Download className="h-3.5 w-3.5" />
+              </button>
+              <span className="h-3.5 w-px bg-white/12" aria-hidden="true" />
+              <button
+                type="button"
+                disabled={sheetRows.length === 0}
+                onClick={() => setPreviewOpen(true)}
+                aria-label="Preview spreadsheet"
+                className="inline-flex items-center justify-center px-2.5 py-1.5 text-zinc-300 transition-colors hover:bg-white/[0.06] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <Eye className="h-3.5 w-3.5" />
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setFilterOpen((prev) => !prev)}
+              aria-expanded={filterOpen}
+              aria-haspopup="dialog"
+              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                filterOpen || activeFiltersCount > 0
+                  ? 'border-[#22c55e]/45 bg-[#22c55e]/12 text-white'
+                  : 'border-white/12 bg-[#181818] text-zinc-300 hover:border-white/25 hover:text-white'
+              }`}
+            >
+              <Filter className="h-3.5 w-3.5" />
+              Filter
+              {activeFiltersCount > 0 && (
+                <span className="inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#22c55e] px-1 font-mono-num text-[10px] font-bold text-black">
+                  {activeFiltersCount}
+                </span>
+              )}
+            </button>
+          </div>
         </div>
 
-        <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
-          <div className="relative order-2 flex w-full items-center sm:order-1 sm:w-[210px] md:w-[240px]">
+        <div className="flex w-full items-center justify-end gap-2 sm:w-auto">
+          <div className="relative flex w-full items-center sm:w-[210px] md:w-[240px]">
             <Search
               className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-zinc-500"
               aria-hidden="true"
@@ -891,7 +944,7 @@ export function PracticeHistoryPage({
           <div
             role="group"
             aria-label="Spreadsheet actions"
-            className="order-1 inline-flex items-center overflow-hidden rounded-full border border-white/12 bg-[#181818] sm:order-2"
+            className="hidden items-center overflow-hidden rounded-full border border-white/12 bg-[#181818] sm:inline-flex"
           >
             <SimpleTooltip content={`Download ${SHEET_FILENAME} (${filtered.length})`}>
               <button
@@ -902,7 +955,7 @@ export function PracticeHistoryPage({
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-300 transition-colors hover:bg-white/[0.06] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <Download className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Sheet</span>
+                <span>Sheet</span>
               </button>
             </SimpleTooltip>
             <span className="h-3.5 w-px bg-white/12" aria-hidden="true" />
@@ -919,13 +972,13 @@ export function PracticeHistoryPage({
             </SimpleTooltip>
           </div>
 
-          <div ref={filterRef} className="relative order-1 sm:order-3">
+          <div ref={filterRef} className="relative">
           <button
             type="button"
             onClick={() => setFilterOpen((prev) => !prev)}
             aria-expanded={filterOpen}
             aria-haspopup="dialog"
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
+            className={`hidden items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors sm:inline-flex ${
               filterOpen || activeFiltersCount > 0
                 ? 'border-[#22c55e]/45 bg-[#22c55e]/12 text-white'
                 : 'border-white/12 bg-[#181818] text-zinc-300 hover:border-white/25 hover:text-white'
