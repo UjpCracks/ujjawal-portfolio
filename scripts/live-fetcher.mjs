@@ -880,6 +880,49 @@ function mergeTopics(...lists) {
  * Fetches all 7 platforms in parallel. Partial failures degrade gracefully
  * while reporting which sources succeeded.
  */
+/**
+ * Permanently merges newly fetched practiceHistory items with previously saved
+ * items (keyed by id), so older LeetCode / CodeChef problems never disappear
+ * once they fall off the platform's public "recent submissions" cap.
+ */
+export function mergePracticeHistory(previous = [], fresh = []) {
+  const byId = new Map();
+  if (Array.isArray(previous)) {
+    for (const item of previous) {
+      if (item && typeof item.id === 'string' && item.id) {
+        byId.set(item.id, item);
+      }
+    }
+  }
+  if (Array.isArray(fresh)) {
+    for (const item of fresh) {
+      if (!item || typeof item.id !== 'string' || !item.id) continue;
+      const prev = byId.get(item.id);
+      if (!prev) {
+        byId.set(item.id, item);
+        continue;
+      }
+      const prevTs = Date.parse(prev.submittedAt) || 0;
+      const nextTs = Date.parse(item.submittedAt) || 0;
+      byId.set(item.id, {
+        ...prev,
+        ...item,
+        submittedAt: nextTs >= prevTs ? item.submittedAt : prev.submittedAt,
+        submissions: Math.max(Number(prev.submissions) || 0, Number(item.submissions) || 0) || 1,
+        topics:
+          Array.isArray(item.topics) && item.topics.length > 0
+            ? item.topics
+            : prev.topics,
+        venue: prev.venue === 'college' ? 'college' : item.venue ?? prev.venue,
+        category: item.category ?? prev.category,
+      });
+    }
+  }
+  return Array.from(byId.values()).sort(
+    (a, b) => (Date.parse(b.submittedAt) || 0) - (Date.parse(a.submittedAt) || 0)
+  );
+}
+
 export async function fetchAllLivePortfolioData() {
   const catalog = await loadPlatformCatalog();
   const results = await Promise.allSettled([
