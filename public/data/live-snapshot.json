@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2027-01-01T05:18:13.196Z",
+  "fetchedAt": "2027-01-01T14:28:47.381Z",
   "sources": {
     "github": true,
     "leetcode": true,
@@ -116,8 +116,8 @@
     }
   ],
   "leetcode": {
-    "solved": 47,
-    "easy": 43,
+    "solved": 48,
+    "easy": 44,
     "easyTotal": 983,
     "medium": 4,
     "mediumTotal": 2168,
@@ -126,9 +126,9 @@
     "contestRating": 0,
     "contestsAttended": 0,
     "contestSolved": 0,
-    "globalRanking": 3242321,
+    "globalRanking": 2992859,
     "badgesCount": 0,
-    "annualSubmissions": 95
+    "annualSubmissions": 97
   },
   "topics": [
     {
@@ -137,7 +137,7 @@
     },
     {
       "topic": "Array",
-      "count": 41
+      "count": 42
     },
     {
       "topic": "Hash Table",
@@ -161,7 +161,7 @@
     },
     {
       "topic": "Two Pointers",
-      "count": 4
+      "count": 5
     },
     {
       "topic": "Greedy",
@@ -229,22 +229,22 @@
     "certificatesCount": 0
   },
   "codechef": {
-    "rating": 771,
-    "maxRating": 771,
+    "rating": 763,
+    "maxRating": 773,
     "stars": 1,
     "contestsAttended": 1,
-    "globalRank": 186062,
+    "globalRank": 189141,
     "problemsSolved": 11,
     "latestContest": {
       "name": "Latest Rated Contest",
       "date": "",
-      "rank": 186062,
-      "rating": 771
+      "rank": 189141,
+      "rating": 763
     },
     "ratingHistory": [
       {
         "label": "Now",
-        "rating": 771,
+        "rating": 763,
         "date": "Current"
       }
     ]
@@ -257,11 +257,11 @@
     "problemsSolved": 0,
     "contestSolved": 0,
     "easy": 0,
-    "easyTotal": 3203,
+    "easyTotal": 3116,
     "medium": 0,
-    "mediumTotal": 2980,
+    "mediumTotal": 3014,
     "hard": 0,
-    "hardTotal": 5460
+    "hardTotal": 5522
   },
   "badges": [
     {
@@ -939,6 +939,13 @@
       "accepted": true
     },
     {
+      "id": "lc-1798761600",
+      "platform": "leetcode",
+      "occurredAt": "2027-01-01T00:00:00.000Z",
+      "solvedCount": 2,
+      "accepted": true
+    },
+    {
       "id": "gfg-Basic-700129",
       "platform": "geeksforgeeks",
       "occurredAt": "2026-12-31",
@@ -1311,6 +1318,20 @@
     }
   ],
   "practiceHistory": [
+    {
+      "id": "lc-ph-remove-duplicates-from-sorted-array",
+      "platform": "leetcode",
+      "title": "26. Remove Duplicates from Sorted Array",
+      "url": "https://leetcode.com/problems/remove-duplicates-from-sorted-array/",
+      "difficulty": "Easy",
+      "submittedAt": "2027-01-01T14:09:01.000Z",
+      "status": "Accepted",
+      "submissions": 1,
+      "topics": [
+        "Array",
+        "Two Pointers"
+      ]
+    },
     {
       "id": "gfg-ph-Basic-898529",
       "platform": "geeksforgeeks",
