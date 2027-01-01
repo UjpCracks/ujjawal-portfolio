@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-27T07:31:33.455Z",
+  "updatedAt": "2027-01-01T06:23:21.258Z",
   "sources": {
     "leetcode": true,
     "geeksforgeeks": true,
@@ -8,17 +8,17 @@
   "leetcode": {
     "easyTotal": 983,
     "mediumTotal": 2168,
-    "hardTotal": 1005
+    "hardTotal": 1006
   },
   "geeksforgeeks": {
     "basicTotal": 466,
-    "easyTotal": 1041,
-    "mediumTotal": 1174,
+    "easyTotal": 1042,
+    "mediumTotal": 1173,
     "hardTotal": 240
   },
   "codeforces": {
-    "easyTotal": 3203,
-    "mediumTotal": 2980,
-    "hardTotal": 5460
+    "easyTotal": 3116,
+    "mediumTotal": 3014,
+    "hardTotal": 5522
   }
 }
