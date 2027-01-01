@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2027-01-01T14:28:47.381Z",
+  "fetchedAt": "2027-01-01T23:15:20.903Z",
   "sources": {
     "github": true,
     "leetcode": true,
@@ -116,8 +116,8 @@
     }
   ],
   "leetcode": {
-    "solved": 48,
-    "easy": 44,
+    "solved": 49,
+    "easy": 45,
     "easyTotal": 983,
     "medium": 4,
     "mediumTotal": 2168,
@@ -128,7 +128,7 @@
     "contestSolved": 0,
     "globalRanking": 2992859,
     "badgesCount": 0,
-    "annualSubmissions": 97
+    "annualSubmissions": 98
   },
   "topics": [
     {
@@ -137,7 +137,7 @@
     },
     {
       "topic": "Array",
-      "count": 42
+      "count": 43
     },
     {
       "topic": "Hash Table",
@@ -168,16 +168,16 @@
       "count": 3
     },
     {
+      "topic": "Binary Search",
+      "count": 3
+    },
+    {
       "topic": "Recursion",
       "count": 3
     },
     {
       "topic": "Pattern-Printing",
       "count": 3
-    },
-    {
-      "topic": "Binary Search",
-      "count": 2
     },
     {
       "topic": "Divide And Conquer",
@@ -202,20 +202,24 @@
     {
       "topic": "Palindrome",
       "count": 1
+    },
+    {
+      "topic": "Implementation",
+      "count": 1
     }
   ],
   "geeksforgeeks": {
-    "solved": 53,
-    "codingScore": 77,
+    "solved": 55,
+    "codingScore": 85,
     "basic": 33,
     "easy": 18,
-    "medium": 2,
+    "medium": 4,
     "hard": 0,
     "basicTotal": 466,
     "easyTotal": 1042,
     "mediumTotal": 1173,
     "hardTotal": 240,
-    "instituteRank": 393,
+    "instituteRank": 370,
     "badgesCount": 0
   },
   "hackerrank": {
@@ -229,22 +233,22 @@
     "certificatesCount": 0
   },
   "codechef": {
-    "rating": 763,
+    "rating": 771,
     "maxRating": 773,
     "stars": 1,
     "contestsAttended": 1,
-    "globalRank": 189141,
+    "globalRank": 186062,
     "problemsSolved": 11,
     "latestContest": {
       "name": "Latest Rated Contest",
       "date": "",
-      "rank": 189141,
-      "rating": 763
+      "rank": 186062,
+      "rating": 771
     },
     "ratingHistory": [
       {
         "label": "Now",
-        "rating": 763,
+        "rating": 771,
         "date": "Current"
       }
     ]
@@ -254,9 +258,9 @@
     "maxRating": 0,
     "rank": "Unrated",
     "contestsAttended": 0,
-    "problemsSolved": 0,
+    "problemsSolved": 1,
     "contestSolved": 0,
-    "easy": 0,
+    "easy": 1,
     "easyTotal": 3116,
     "medium": 0,
     "mediumTotal": 3014,
@@ -942,7 +946,7 @@
       "id": "lc-1798761600",
       "platform": "leetcode",
       "occurredAt": "2027-01-01T00:00:00.000Z",
-      "solvedCount": 2,
+      "solvedCount": 3,
       "accepted": true
     },
     {
@@ -1310,14 +1314,82 @@
       "accepted": true
     },
     {
+      "id": "gfg-Medium-704348",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2027-01-02",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
+      "id": "gfg-Medium-897411",
+      "platform": "geeksforgeeks",
+      "occurredAt": "2027-01-01",
+      "solvedCount": 1,
+      "accepted": true
+    },
+    {
       "id": "gfg-Medium-937452",
       "platform": "geeksforgeeks",
       "occurredAt": "2026-12-30",
       "solvedCount": 1,
       "accepted": true
+    },
+    {
+      "id": "cf-404290448",
+      "platform": "codeforces",
+      "occurredAt": "2027-01-01T15:13:35.000Z",
+      "solvedCount": 1,
+      "accepted": true
     }
   ],
   "practiceHistory": [
+    {
+      "id": "lc-ph-search-insert-position",
+      "platform": "leetcode",
+      "title": "35. Search Insert Position",
+      "url": "https://leetcode.com/problems/search-insert-position/",
+      "difficulty": "Easy",
+      "submittedAt": "2027-01-01T21:01:29.000Z",
+      "status": "Accepted",
+      "submissions": 1,
+      "topics": [
+        "Array",
+        "Binary Search"
+      ]
+    },
+    {
+      "id": "gfg-ph-Medium-704348",
+      "platform": "geeksforgeeks",
+      "title": "Fibonacci Sum",
+      "url": "https://www.geeksforgeeks.org/problems/fibonacci-sum1423/1",
+      "difficulty": "Medium",
+      "submittedAt": "2027-01-01T18:35:33.000Z",
+      "status": "Accepted",
+      "submissions": 1
+    },
+    {
+      "id": "gfg-ph-Medium-897411",
+      "platform": "geeksforgeeks",
+      "title": "Divisible by 13",
+      "url": "https://www.geeksforgeeks.org/problems/divisible-by-13/1",
+      "difficulty": "Medium",
+      "submittedAt": "2027-01-01T17:32:28.000Z",
+      "status": "Accepted",
+      "submissions": 1
+    },
+    {
+      "id": "cf-ph-404290448",
+      "platform": "codeforces",
+      "title": "A. Wrong Subtraction",
+      "url": "https://codeforces.com/problemset/problem/977/A",
+      "difficulty": "Easy",
+      "submittedAt": "2027-01-01T15:13:35.000Z",
+      "status": "Accepted",
+      "submissions": 1,
+      "topics": [
+        "implementation"
+      ]
+    },
     {
       "id": "lc-ph-remove-duplicates-from-sorted-array",
       "platform": "leetcode",
