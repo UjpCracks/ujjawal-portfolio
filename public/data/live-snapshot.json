@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2027-01-02T04:48:20.166Z",
+  "fetchedAt": "2027-01-02T12:59:13.207Z",
   "sources": {
     "github": true,
     "leetcode": true,
@@ -126,7 +126,7 @@
     "contestRating": 0,
     "contestsAttended": 0,
     "contestSolved": 0,
-    "globalRanking": 2992859,
+    "globalRanking": 2920097,
     "badgesCount": 0,
     "annualSubmissions": 98
   },
@@ -216,8 +216,8 @@
     "medium": 4,
     "hard": 0,
     "basicTotal": 466,
-    "easyTotal": 1042,
-    "mediumTotal": 1173,
+    "easyTotal": 1043,
+    "mediumTotal": 1172,
     "hardTotal": 240,
     "instituteRank": 370,
     "badgesCount": 0
